@@ -17,6 +17,27 @@ const integer = (value: number, minimum = 0): number => {if (!Number.isSafeInteg
 const rgba = (color: Color): [number, number, number, number] => [color.r, color.g, color.b, color.a];
 const meshFillColor = (fill: FillStyle, fallback: Color): Color => fill.kind === 'empty' ? ColorRGBA(0, 0, 0, 0) : fill.getColor?.() ?? fallback;
 const finiteVertex = (values: ArrayLike<number>, index: number) => Number.isFinite(values[index * 3]) && Number.isFinite(values[index * 3 + 1]) && Number.isFinite(values[index * 3 + 2]);
+/** Preserve the original triangle traversal order while avoiding edge hashing for full grids. */
+function structuredWireEdges(indices: Uint32Array, count: number): Uint32Array | undefined {
+  const columns = indices[1], rows = count / columns;
+  if (!Number.isInteger(columns) || columns < 2 || !Number.isInteger(rows) || rows < 2 || indices.length !== (rows - 1) * (columns - 1) * 6) return undefined;
+  let offset = 0;
+  for (let row = 0; row + 1 < rows; row++) for (let col = 0; col + 1 < columns; col++, offset += 6) {
+    const i = row * columns + col, below = i + columns;
+    if (indices[offset] !== i || indices[offset + 1] !== below || indices[offset + 2] !== i + 1 || indices[offset + 3] !== i + 1 || indices[offset + 4] !== below || indices[offset + 5] !== below + 1) return undefined;
+  }
+  const pairs = new Uint32Array((rows * (columns - 1) + (rows - 1) * columns + (rows - 1) * (columns - 1)) * 2);
+  let length = 0;
+  for (let row = 0; row + 1 < rows; row++) for (let col = 0; col + 1 < columns; col++) {
+    const i = row * columns + col, below = i + columns;
+    if (col === 0) { pairs[length++] = i; pairs[length++] = below; }
+    pairs[length++] = below; pairs[length++] = i + 1;
+    if (row === 0) { pairs[length++] = i + 1; pairs[length++] = i; }
+    pairs[length++] = below; pairs[length++] = below + 1;
+    pairs[length++] = below + 1; pairs[length++] = i + 1;
+  }
+  return pairs;
+}
 function mergedRanges(ranges: readonly DirtyRange[], width = 1): DirtyRange[] {
   const sorted = ranges.filter(range => range.count > 0).map(range => ({start: range.start, count: range.count})).sort((a, b) => a.start - b.start), out: DirtyRange[] = [];
   for (const range of sorted) {const previous = out.at(-1); if (previous && range.start <= previous.start + previous.count) previous.count = Math.max(previous.start + previous.count, range.start + range.count) - previous.start; else out.push({...range});}
@@ -92,15 +113,25 @@ export class MeshSeries3D extends Series3DBase {
   protected vertices = new Float64Array(0); protected indices = new Uint32Array(0); protected scalarValues?: Float32Array; protected vertexColors?: Float32Array;
   protected topologyRevision = 0; protected geometryRevision = 0; protected dirty: DirtyRange[] = []; protected styleDirty = true;
   private compiled?: {key: string; revision: number; packet: DrawPacket3D; wire?: DrawPacket3D; packets: DrawPacket3D[]; invalidVertices: number};
+  private wireTopology?: {indices: Uint32Array; valid: Uint8Array; pairs: Uint32Array};
   private boundsCache?: {revision: number; values: Array<Interval | undefined>};
   setGeometry(input: MeshGeometry3D): this {
     this.assertAlive(); if (!input?.positions || input.positions.length % 3) throw new RangeError('Mesh positions require complete XYZ vertices');
     const positions = Float64Array.from(input.positions), count = positions.length / 3;
-    const indices = input.indices ? Uint32Array.from(input.indices, index => {if (!Number.isSafeInteger(index) || index < 0 || index >= count) throw new RangeError('Mesh index outside vertex range'); return index;}) : Uint32Array.from({length: Math.floor(count / 3) * 3}, (_, index) => index);
+    const unsignedIndices = input.indices instanceof Uint32Array;
+    if (input.indices) for (let i = 0; i < input.indices.length; i++) {
+      const index = input.indices[i];
+      if (index >= count || !unsignedIndices && (!Number.isSafeInteger(index) || index < 0)) throw new RangeError('Mesh index outside vertex range');
+    }
+    const indices = input.indices ? Uint32Array.from(input.indices) : Uint32Array.from({length: Math.floor(count / 3) * 3}, (_, index) => index);
     if (indices.length % 3) throw new RangeError('Mesh indices require complete triangles');
     if (input.values && input.values.length !== count || input.colors && input.colors.length !== count * 4) throw new RangeError('Mesh values/colors do not match vertex count');
     const colors = input.colors ? Float32Array.from(input.colors) : undefined; if (colors && !colors.every(value => Number.isFinite(value) && value >= 0 && value <= 1)) throw new RangeError('Mesh colors require normalized finite RGBA');
-    this.vertices = positions; this.indices = indices; this.scalarValues = input.values ? Float32Array.from(input.values) : undefined; this.vertexColors = colors; this.topologyRevision++; this.geometryRevision++; this.dirty = [{start: 0, count}]; this.styleDirty = true; this.compiled = undefined; this.changed(); return this;
+    const sameTopology = positions.length === this.vertices.length && indices.length === this.indices.length && indices.every((value, index) => value === this.indices[index]);
+    this.vertices = positions;
+    if (!sameTopology) { this.indices = indices; this.topologyRevision++; this.compiled = undefined; }
+    this.scalarValues = input.values ? Float32Array.from(input.values) : undefined; this.vertexColors = colors;
+    this.geometryRevision++; this.dirty = [{start: 0, count}]; this.styleDirty = true; this.changed(); return this;
   }
   setData(input: MeshGeometry3D | readonly MeshVertex3D[]): this {if (!Array.isArray(input)) return this.setGeometry(input as MeshGeometry3D); const rows = input as readonly MeshVertex3D[]; return this.setGeometry({positions: rows.flatMap(row => [row.x, row.y, row.z]), values: rows.map(row => row.value ?? NaN), colors: rows.some(row => row.color) ? rows.flatMap(row => rgba(row.color ?? ColorRGBA(255, 255, 255))) : undefined});}
   getGeometry(): {positions: Float64Array; indices: Uint32Array; values?: Float32Array; colors?: Float32Array} {return {positions: this.vertices.slice(), indices: this.indices.slice(), values: this.scalarValues?.slice(), colors: this.vertexColors?.slice()};}
@@ -127,18 +158,48 @@ export class MeshSeries3D extends Series3DBase {
     const previous = this.compiled, all = !previous || previous.key !== axisKey || previous.packet.count !== count;
     const ranges = all ? [{start: 0, count}] : mergedRanges(this.dirty), positions = all ? new Float32Array(count * 3) : previous.packet.positions, colors = all ? new Float32Array(count * 4) : previous.packet.colors!;
     let invalidVertices = all ? 0 : previous.invalidVertices;
-    for (const range of ranges) for (let i = range.start; i < range.start + range.count; i++) {if (!all && !finiteVertex(positions, i)) invalidVertices--; const point = this.normalizedVertex(i, normalize); positions.set([point.x, point.y, point.z], i * 3); if (!finiteVertex(positions, i)) invalidVertices++;}
-    const colorRanges = all || this.styleDirty ? [{start: 0, count}] : ranges; for (const range of colorRanges) for (let i = range.start; i < range.start + range.count; i++) colors.set(rgba(this.colorAt(i)), i * 4);
+    for (const range of ranges) for (let i = range.start; i < range.start + range.count; i++) {if (!all && !finiteVertex(positions, i)) invalidVertices--; const point = this.normalizedVertex(i, normalize); positions[i * 3] = point.x; positions[i * 3 + 1] = point.y; positions[i * 3 + 2] = point.z; if (!finiteVertex(positions, i)) invalidVertices++;}
+    const colorRanges = all || this.styleDirty ? [{start: 0, count}] : ranges; for (const range of colorRanges) for (let i = range.start; i < range.start + range.count; i++) {const color = this.colorAt(i); colors[i * 4] = color.r; colors[i * 4 + 1] = color.g; colors[i * 4 + 2] = color.b; colors[i * 4 + 3] = color.a;}
     const normal = ranges.length ? this.updateNormals(positions, all ? undefined : previous?.packet.normals, ranges) : {values: previous?.packet.normals ?? meshNormals(positions, this.indices), ranges: []};
     const packet: DrawPacket3D = {id: this.id, revision: ++this.packetRevision, previousRevision: previous?.packet.revision, count, mode: 'triangles', positions, colors, normals: normal.values, indices: this.indices, indexRevision: this.topologyRevision, allFinite: invalidVertices === 0, lighting: this.lighting, ...this.renderingState(), color: [1, 1, 1, 1], thickness: 0, pointSize: 0, positionUpdateRanges: all ? undefined : mergedRanges(ranges, 3), colorUpdateRanges: all ? undefined : mergedRanges(colorRanges, 4), normalUpdateRanges: all ? undefined : normal.ranges};
     const packets = [packet]; let wire: DrawPacket3D | undefined;
     if (this.wireframe.getThickness() > 0 && meshFillColor(this.wireframe.getFillStyle(), ColorRGBA(0, 0, 0)).a > 0) {
-      const edges = new Set<string>(), values: number[] = []; for (let i = 0; i < this.indices.length; i += 3) {const triangle = [this.indices[i], this.indices[i + 1], this.indices[i + 2]]; if (!triangle.every(index => finiteVertex(positions, index))) continue; for (let j = 0; j < 3; j++) {const a = triangle[j], b = triangle[(j + 1) % 3], key = a < b ? `${a}:${b}` : `${b}:${a}`; if (edges.has(key)) continue; edges.add(key); values.push(positions[a * 3], positions[a * 3 + 1], positions[a * 3 + 2], positions[b * 3], positions[b * 3 + 1], positions[b * 3 + 2], NaN, NaN, NaN);}}
-      wire = {id: -this.id, revision: packet.revision, count: values.length / 3, mode: 'line', positions: Float32Array.from(values), ...this.renderingState(), color: rgba(meshFillColor(this.wireframe.getFillStyle(), ColorRGBA(0, 0, 0))), thickness: this.wireframe.getThickness(), pointSize: 0}; packets.push(wire);
+      const valid = new Uint8Array(this.indices.length / 3);
+      if (invalidVertices === 0) valid.fill(1);
+      else for (let i = 0; i < this.indices.length; i += 3) valid[i / 3] = finiteVertex(positions, this.indices[i]) && finiteVertex(positions, this.indices[i + 1]) && finiteVertex(positions, this.indices[i + 2]) ? 1 : 0;
+      let topology = this.wireTopology;
+      if (!topology || topology.indices.length !== this.indices.length || !this.indices.every((value, index) => value === topology!.indices[index]) || !valid.every((value, index) => value === topology!.valid[index])) {
+        const gridPairs = invalidVertices === 0 ? structuredWireEdges(this.indices, count) : undefined;
+        if (gridPairs) topology = this.wireTopology = {indices: this.indices.slice(), valid, pairs: gridPairs};
+        else {
+        const edges = new Set<number | string>(), pairs = new Uint32Array(this.indices.length * 2);
+        const numericKeys = Number.isSafeInteger(count * count);
+        let length = 0;
+        for (let i = 0; i < this.indices.length; i += 3) {
+          if (!valid[i / 3]) continue;
+          for (let j = 0; j < 3; j++) {
+            const a = this.indices[i + j], b = this.indices[i + (j + 1) % 3];
+            const low = Math.min(a, b), high = Math.max(a, b);
+            const key = numericKeys ? low * count + high : `${low}:${high}`;
+            if (edges.has(key)) continue;
+            edges.add(key); pairs[length++] = a; pairs[length++] = b;
+          }
+        }
+        topology = this.wireTopology = { indices: this.indices.slice(), valid, pairs: pairs.subarray(0, length) };
+        }
+      }
+      const values = new Float32Array(topology.pairs.length / 2 * 9);
+      for (let i = 0, out = 0; i < topology.pairs.length; i += 2, out += 9) {
+        const a = topology.pairs[i] * 3, b = topology.pairs[i + 1] * 3;
+        values[out] = positions[a]; values[out + 1] = positions[a + 1]; values[out + 2] = positions[a + 2];
+        values[out + 3] = positions[b]; values[out + 4] = positions[b + 1]; values[out + 5] = positions[b + 2];
+        values[out + 6] = values[out + 7] = values[out + 8] = NaN;
+      }
+      wire = {id: -this.id, revision: packet.revision, count: values.length / 3, mode: 'line', positions: values, ...this.renderingState(), color: rgba(meshFillColor(this.wireframe.getFillStyle(), ColorRGBA(0, 0, 0))), thickness: this.wireframe.getThickness(), pointSize: 0}; packets.push(wire);
     }
     this.compiled = {key: axisKey, revision: this.revision, packet, wire, packets, invalidVertices}; this.dirty = []; this.styleDirty = false; return packets;
   }
-  override dispose(): this {this.compiled = undefined; this.vertices = new Float64Array(0); this.indices = new Uint32Array(0); this.scalarValues = undefined; this.vertexColors = undefined; return super.dispose();}
+  override dispose(): this {this.compiled = undefined; this.wireTopology = undefined; this.vertices = new Float64Array(0); this.indices = new Uint32Array(0); this.scalarValues = undefined; this.vertexColors = undefined; return super.dispose();}
 }
 
 export interface SurfaceGridOptions3D extends MeshOptions3D {columns?: number; rows?: number; start?: {x: number; z: number}; step?: {x: number; z: number}; transposeXZ?: boolean;}
