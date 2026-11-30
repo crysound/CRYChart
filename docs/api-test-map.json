@@ -4072,7 +4072,12 @@
       "scenarios": [
         "tests/mesh-public-api.test.ts::3D series styles axes event removal and disposal affect packets and chart membership",
         "tests/mesh-public-api.test.ts::mesh replacement APIs update owned geometry colors scalar values and normalized packets",
-        "tests/mesh-public-values.test.ts::public 3D series base fields identify axis ownership material lighting event changes and disposal"
+        "tests/mesh-public-values.test.ts::public 3D series base fields identify axis ownership material lighting event changes and disposal",
+        "tests/mesh-wireframe-cache.test.ts::complete structured grids build exact ordered wire edges without a hash Set",
+        "tests/mesh-wireframe-cache.test.ts::height-only snapshots reuse edge topology without rebuilding a Set",
+        "tests/mesh-wireframe-cache.test.ts::same-topology snapshots retain render buffers and validate indices before mutation",
+        "tests/mesh-wireframe-cache.test.ts::unchanged indices rebuild wire edges when vertices become missing and recover",
+        "tests/mesh-wireframe-cache.test.ts::wireframe matches original ordered edges across topology, height, and finite-mask changes"
       ]
     },
     {
@@ -4164,6 +4169,11 @@
         "tests/mesh-public-api.test.ts::model alignment and location copies move world bounds without mutating retained model vertices",
         "tests/mesh-public-values.test.ts::public 3D grid dimensions transform and transpose fields correspond to retained XYZ vertices",
         "tests/mesh-public-values.test.ts::public 3D series base fields identify axis ownership material lighting event changes and disposal",
+        "tests/mesh-wireframe-cache.test.ts::complete structured grids build exact ordered wire edges without a hash Set",
+        "tests/mesh-wireframe-cache.test.ts::height-only snapshots reuse edge topology without rebuilding a Set",
+        "tests/mesh-wireframe-cache.test.ts::same-topology snapshots retain render buffers and validate indices before mutation",
+        "tests/mesh-wireframe-cache.test.ts::unchanged indices rebuild wire edges when vertices become missing and recover",
+        "tests/mesh-wireframe-cache.test.ts::wireframe matches original ordered edges across topology, height, and finite-mask changes",
         "tests/mesh3d.test.ts::box instances keep centers, dimensions and height-gradient endpoints across ring retention",
         "tests/mesh3d.test.ts::height and intensity encode independently and bounded surface rows remain chronological",
         "tests/mesh3d.test.ts::indexed geometry copies its source and rejected updates are atomic",
@@ -4250,6 +4260,11 @@
         "tests/mesh-public-api.test.ts::model alignment and location copies move world bounds without mutating retained model vertices",
         "tests/mesh-public-values.test.ts::public 3D grid dimensions transform and transpose fields correspond to retained XYZ vertices",
         "tests/mesh-public-values.test.ts::public 3D series base fields identify axis ownership material lighting event changes and disposal",
+        "tests/mesh-wireframe-cache.test.ts::complete structured grids build exact ordered wire edges without a hash Set",
+        "tests/mesh-wireframe-cache.test.ts::height-only snapshots reuse edge topology without rebuilding a Set",
+        "tests/mesh-wireframe-cache.test.ts::same-topology snapshots retain render buffers and validate indices before mutation",
+        "tests/mesh-wireframe-cache.test.ts::unchanged indices rebuild wire edges when vertices become missing and recover",
+        "tests/mesh-wireframe-cache.test.ts::wireframe matches original ordered edges across topology, height, and finite-mask changes",
         "tests/mesh3d.test.ts::box instances keep centers, dimensions and height-gradient endpoints across ring retention",
         "tests/mesh3d.test.ts::height and intensity encode independently and bounded surface rows remain chronological",
         "tests/mesh3d.test.ts::indexed geometry copies its source and rejected updates are atomic",
@@ -9082,6 +9097,11 @@
         "tests/map.test.ts::point-only fitting aligns dateline neighbors and preserves per-point immutable colors",
         "tests/mesh-public-api.test.ts::3D series styles axes event removal and disposal affect packets and chart membership",
         "tests/mesh-public-values.test.ts::public 3D series base fields identify axis ownership material lighting event changes and disposal",
+        "tests/mesh-wireframe-cache.test.ts::complete structured grids build exact ordered wire edges without a hash Set",
+        "tests/mesh-wireframe-cache.test.ts::height-only snapshots reuse edge topology without rebuilding a Set",
+        "tests/mesh-wireframe-cache.test.ts::same-topology snapshots retain render buffers and validate indices before mutation",
+        "tests/mesh-wireframe-cache.test.ts::unchanged indices rebuild wire edges when vertices become missing and recover",
+        "tests/mesh-wireframe-cache.test.ts::wireframe matches original ordered edges across topology, height, and finite-mask changes",
         "tests/mesh3d.test.ts::box instances keep centers, dimensions and height-gradient endpoints across ring retention",
         "tests/mesh3d.test.ts::height and intensity encode independently and bounded surface rows remain chronological",
         "tests/native-legend.test.ts::8.2 observed auto mode only affects future registrations and preserves existing entries",
@@ -17453,6 +17473,11 @@
         "tests/mesh-public-api.test.ts::3D series styles axes event removal and disposal affect packets and chart membership",
         "tests/mesh-public-api.test.ts::mesh replacement APIs update owned geometry colors scalar values and normalized packets",
         "tests/mesh-public-values.test.ts::public 3D series base fields identify axis ownership material lighting event changes and disposal",
+        "tests/mesh-wireframe-cache.test.ts::complete structured grids build exact ordered wire edges without a hash Set",
+        "tests/mesh-wireframe-cache.test.ts::height-only snapshots reuse edge topology without rebuilding a Set",
+        "tests/mesh-wireframe-cache.test.ts::same-topology snapshots retain render buffers and validate indices before mutation",
+        "tests/mesh-wireframe-cache.test.ts::unchanged indices rebuild wire edges when vertices become missing and recover",
+        "tests/mesh-wireframe-cache.test.ts::wireframe matches original ordered edges across topology, height, and finite-mask changes",
         "tests/mesh3d.test.ts::height and intensity encode independently and bounded surface rows remain chronological",
         "tests/mesh3d.test.ts::surface patches preserve unrelated heights and update only nearby normals; clear preserves topology",
         "tests/mesh3d.test.ts::transposed streaming surface advances time on X while frequency remains on Z"
@@ -17474,6 +17499,8 @@
         "tests/mesh-public-api.test.ts::mesh replacement APIs update owned geometry colors scalar values and normalized packets",
         "tests/mesh-public-api.test.ts::model alignment and location copies move world bounds without mutating retained model vertices",
         "tests/mesh-public-values.test.ts::public 3D grid dimensions transform and transpose fields correspond to retained XYZ vertices",
+        "tests/mesh-wireframe-cache.test.ts::same-topology snapshots retain render buffers and validate indices before mutation",
+        "tests/mesh-wireframe-cache.test.ts::wireframe matches original ordered edges across topology, height, and finite-mask changes",
         "tests/mesh3d.test.ts::indexed geometry copies its source and rejected updates are atomic",
         "tests/reference-specialty-contract.test.ts::Surface partial update preserves untouched values, independent extrema and NaN holes"
       ]
@@ -17560,7 +17587,8 @@
       "signature": "6d9a433f6ca7945205f7ede50310f14f43deb0633c7bdb7258e94e075afa711a",
       "status": "mapped",
       "scenarios": [
-        "tests/mesh-public-api.test.ts::mesh replacement APIs update owned geometry colors scalar values and normalized packets"
+        "tests/mesh-public-api.test.ts::mesh replacement APIs update owned geometry colors scalar values and normalized packets",
+        "tests/mesh-wireframe-cache.test.ts::unchanged indices rebuild wire edges when vertices become missing and recover"
       ]
     },
     {
@@ -17596,6 +17624,11 @@
         "tests/core-styles.test.ts::EmptyFill keeps 3D mesh, wire and box packets invisible without changing source positions",
         "tests/mesh-public-api.test.ts::3D series styles axes event removal and disposal affect packets and chart membership",
         "tests/mesh-public-values.test.ts::public 3D series base fields identify axis ownership material lighting event changes and disposal",
+        "tests/mesh-wireframe-cache.test.ts::complete structured grids build exact ordered wire edges without a hash Set",
+        "tests/mesh-wireframe-cache.test.ts::height-only snapshots reuse edge topology without rebuilding a Set",
+        "tests/mesh-wireframe-cache.test.ts::same-topology snapshots retain render buffers and validate indices before mutation",
+        "tests/mesh-wireframe-cache.test.ts::unchanged indices rebuild wire edges when vertices become missing and recover",
+        "tests/mesh-wireframe-cache.test.ts::wireframe matches original ordered edges across topology, height, and finite-mask changes",
         "tests/mesh3d.test.ts::indexed geometry copies its source and rejected updates are atomic"
       ]
     },
@@ -25863,7 +25896,12 @@
       "scenarios": [
         "tests/core-styles.test.ts::EmptyFill keeps 3D mesh, wire and box packets invisible without changing source positions",
         "tests/mesh-public-api.test.ts::3D series styles axes event removal and disposal affect packets and chart membership",
-        "tests/mesh-public-values.test.ts::public 3D series base fields identify axis ownership material lighting event changes and disposal"
+        "tests/mesh-public-values.test.ts::public 3D series base fields identify axis ownership material lighting event changes and disposal",
+        "tests/mesh-wireframe-cache.test.ts::complete structured grids build exact ordered wire edges without a hash Set",
+        "tests/mesh-wireframe-cache.test.ts::height-only snapshots reuse edge topology without rebuilding a Set",
+        "tests/mesh-wireframe-cache.test.ts::same-topology snapshots retain render buffers and validate indices before mutation",
+        "tests/mesh-wireframe-cache.test.ts::unchanged indices rebuild wire edges when vertices become missing and recover",
+        "tests/mesh-wireframe-cache.test.ts::wireframe matches original ordered edges across topology, height, and finite-mask changes"
       ]
     },
     {
@@ -26608,6 +26646,11 @@
         "tests/map.test.ts::point and line overlays retain original coordinates and provide separate picking and disposal",
         "tests/mesh-public-api.test.ts::3D series styles axes event removal and disposal affect packets and chart membership",
         "tests/mesh-public-values.test.ts::public 3D series base fields identify axis ownership material lighting event changes and disposal",
+        "tests/mesh-wireframe-cache.test.ts::complete structured grids build exact ordered wire edges without a hash Set",
+        "tests/mesh-wireframe-cache.test.ts::height-only snapshots reuse edge topology without rebuilding a Set",
+        "tests/mesh-wireframe-cache.test.ts::same-topology snapshots retain render buffers and validate indices before mutation",
+        "tests/mesh-wireframe-cache.test.ts::unchanged indices rebuild wire edges when vertices become missing and recover",
+        "tests/mesh-wireframe-cache.test.ts::wireframe matches original ordered edges across topology, height, and finite-mask changes",
         "tests/native-legend.test.ts::8.2 observed auto mode only affects future registrations and preserves existing entries",
         "tests/native-legend.test.ts::disposed/removal paths release entry references, and throwing departure still cleans legend resources",
         "tests/native-legend.test.ts::entry options have stable public identity, input options are copied and clear permits explicit add",
@@ -26875,6 +26918,11 @@
         "tests/map-public-values.test.ts::public map overlay fields expose owned geographic series revisions materials visibility and disposal used by the renderer",
         "tests/mesh-public-api.test.ts::3D series styles axes event removal and disposal affect packets and chart membership",
         "tests/mesh-public-values.test.ts::public 3D series base fields identify axis ownership material lighting event changes and disposal",
+        "tests/mesh-wireframe-cache.test.ts::complete structured grids build exact ordered wire edges without a hash Set",
+        "tests/mesh-wireframe-cache.test.ts::height-only snapshots reuse edge topology without rebuilding a Set",
+        "tests/mesh-wireframe-cache.test.ts::same-topology snapshots retain render buffers and validate indices before mutation",
+        "tests/mesh-wireframe-cache.test.ts::unchanged indices rebuild wire edges when vertices become missing and recover",
+        "tests/mesh-wireframe-cache.test.ts::wireframe matches original ordered edges across topology, height, and finite-mask changes",
         "tests/native-legend.test.ts::8.2 observed auto mode only affects future registrations and preserves existing entries",
         "tests/native-legend.test.ts::disposed/removal paths release entry references, and throwing departure still cleans legend resources",
         "tests/native-legend.test.ts::entry options have stable public identity, input options are copied and clear permits explicit add",
@@ -38245,6 +38293,7 @@
       "status": "mapped",
       "scenarios": [
         "tests/color-shading-3d.test.ts::Simple is a public immutable shading value and reaches actual mesh draw packets",
+        "tests/mesh-wireframe-cache.test.ts::same-topology snapshots retain render buffers and validate indices before mutation",
         "tests/mesh3d.test.ts::indexed geometry copies its source and rejected updates are atomic",
         "tests/mesh3d.test.ts::surface patches preserve unrelated heights and update only nearby normals; clear preserves topology"
       ]
@@ -40561,7 +40610,7 @@
       "paths": [
         "crychart:version"
       ],
-      "signature": "8aef7d8a5dab15f12c63538a11d1928aee6e7a325459f06f924c28ec6c568041",
+      "signature": "5cb4316afde7ff02f1e3d67b4a1bef2fab4b5c2fc53cfa58599faadc19c466bc",
       "status": "mapped",
       "scenarios": [
         "tests/gallery-catalog.test.ts::gallery identity follows the native package and points to its local entry"
@@ -45314,38 +45363,6 @@
         }
       ]
     },
-    "tests/axis-tick-strategy-type.test.ts::同类型styler重配置仍保留字体对象和formatter，公开getter保持字符串": {
-      "file": "tests/axis-tick-strategy-type.test.ts",
-      "name": "同类型styler重配置仍保留字体对象和formatter，公开getter保持字符串",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/axis-tick-strategy-type.test.ts",
-          "expression": "assert.equal(reconfigured,original)"
-        },
-        {
-          "file": "tests/axis-tick-strategy-type.test.ts",
-          "expression": "assert.equal(reconfigured!.getMajorTickStyle(),previousStyle)"
-        },
-        {
-          "file": "tests/axis-tick-strategy-type.test.ts",
-          "expression": "assert.equal(reconfigured!.getMajorTickStyle().getLabelFont(),font)"
-        },
-        {
-          "file": "tests/axis-tick-strategy-type.test.ts",
-          "expression": "assert.equal(reconfigured!.getCursorFormatter(),formatter)"
-        },
-        {
-          "file": "tests/axis-tick-strategy-type.test.ts",
-          "expression": "assert.equal(axis.getTickStrategy(),AxisTickStrategies.Time)"
-        },
-        {
-          "file": "tests/axis-tick-strategy-type.test.ts",
-          "expression": "assert.equal(axis.formatCursorValue(1.25),'V1.250')"
-        }
-      ]
-    },
     "tests/axis-tick-strategy-type.test.ts::类型由setter选择，白盒可见状态变化不伪造Empty或其他类型": {
       "file": "tests/axis-tick-strategy-type.test.ts",
       "name": "类型由setter选择，白盒可见状态变化不伪造Empty或其他类型",
@@ -45379,6 +45396,38 @@
         {
           "file": "tests/axis-tick-strategy-type.test.ts",
           "expression": "assert.equal(axis.getTickStrategy(),AxisTickStrategies[expected])"
+        }
+      ]
+    },
+    "tests/axis-tick-strategy-type.test.ts::同类型styler重配置仍保留字体对象和formatter，公开getter保持字符串": {
+      "file": "tests/axis-tick-strategy-type.test.ts",
+      "name": "同类型styler重配置仍保留字体对象和formatter，公开getter保持字符串",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/axis-tick-strategy-type.test.ts",
+          "expression": "assert.equal(reconfigured,original)"
+        },
+        {
+          "file": "tests/axis-tick-strategy-type.test.ts",
+          "expression": "assert.equal(reconfigured!.getMajorTickStyle(),previousStyle)"
+        },
+        {
+          "file": "tests/axis-tick-strategy-type.test.ts",
+          "expression": "assert.equal(reconfigured!.getMajorTickStyle().getLabelFont(),font)"
+        },
+        {
+          "file": "tests/axis-tick-strategy-type.test.ts",
+          "expression": "assert.equal(reconfigured!.getCursorFormatter(),formatter)"
+        },
+        {
+          "file": "tests/axis-tick-strategy-type.test.ts",
+          "expression": "assert.equal(axis.getTickStrategy(),AxisTickStrategies.Time)"
+        },
+        {
+          "file": "tests/axis-tick-strategy-type.test.ts",
+          "expression": "assert.equal(axis.formatCursorValue(1.25),'V1.250')"
         }
       ]
     },
@@ -51834,9 +51883,9 @@
         }
       ]
     },
-    "tests/cursor-empty-axis-title.test.ts::共享单调X仍使用原生X标题行和保留空中列的组件行": {
+    "tests/cursor-empty-axis-title.test.ts::标题和单位分别配置时各轴独立选列，显式X/Y标题继续显示": {
       "file": "tests/cursor-empty-axis-title.test.ts",
-      "name": "共享单调X仍使用原生X标题行和保留空中列的组件行",
+      "name": "标题和单位分别配置时各轴独立选列，显式X/Y标题继续显示",
       "dynamic": false,
       "explicit": false,
       "assertions": [
@@ -51850,27 +51899,15 @@
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.equal(rows.length,3)"
+          "expression": "assert.equal(rows[0][0].component,series)"
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.deepEqual(rows[0],[{text:'2.00 ms'}])"
+          "expression": "assert.deepEqual(rows.slice(1),specification.expected,JSON.stringify(specification))"
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.equal(row.length,3)"
-        },
-        {
-          "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.equal(row[0].component,component)"
-        },
-        {
-          "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.equal(row[1],'')"
-        },
-        {
-          "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.deepEqual(row[2],cell(text))"
+          "expression": "assert.deepEqual(series.getSample(1),{x:2,y:3.5})"
         }
       ]
     },
@@ -51914,9 +51951,9 @@
         }
       ]
     },
-    "tests/cursor-empty-axis-title.test.ts::无标题坐标行在百万点命中时保持单值结构": {
+    "tests/cursor-empty-axis-title.test.ts::共享单调X仍使用原生X标题行和保留空中列的组件行": {
       "file": "tests/cursor-empty-axis-title.test.ts",
-      "name": "无标题坐标行在百万点命中时保持单值结构",
+      "name": "共享单调X仍使用原生X标题行和保留空中列的组件行",
       "dynamic": false,
       "explicit": false,
       "assertions": [
@@ -51930,51 +51967,27 @@
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.equal(rows[0][0].component,series)"
+          "expression": "assert.equal(rows.length,3)"
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.deepEqual(rows.slice(1),[[cell('0')],[cell('0.64')]])"
+          "expression": "assert.deepEqual(rows[0],[{text:'2.00 ms'}])"
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.equal(hits[0].x,0)"
+          "expression": "assert.equal(row.length,3)"
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.equal(hits[0].y,y)"
+          "expression": "assert.equal(row[0].component,component)"
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.deepEqual(series.getSample(0),{x:0,y})"
-        }
-      ]
-    },
-    "tests/cursor-empty-axis-title.test.ts::标题和单位分别配置时各轴独立选列，显式X/Y标题继续显示": {
-      "file": "tests/cursor-empty-axis-title.test.ts",
-      "name": "标题和单位分别配置时各轴独立选列，显式X/Y标题继续显示",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.ok(hits.length>0)"
+          "expression": "assert.equal(row[1],'')"
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.ok(Array.isArray(rows))"
-        },
-        {
-          "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.equal(rows[0][0].component,series)"
-        },
-        {
-          "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.deepEqual(rows.slice(1),specification.expected,JSON.stringify(specification))"
-        },
-        {
-          "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.deepEqual(series.getSample(1),{x:2,y:3.5})"
+          "expression": "assert.deepEqual(row[2],cell(text))"
         }
       ]
     },
@@ -52055,6 +52068,42 @@
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
           "expression": "assert.equal(heat.solveNearest(chart.translateCoordinate({x:.5,y:.5},chart.coordsAxis,chart.coordsClient))!.intensity,3.5)"
+        }
+      ]
+    },
+    "tests/cursor-empty-axis-title.test.ts::无标题坐标行在百万点命中时保持单值结构": {
+      "file": "tests/cursor-empty-axis-title.test.ts",
+      "name": "无标题坐标行在百万点命中时保持单值结构",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/cursor-empty-axis-title.test.ts",
+          "expression": "assert.ok(hits.length>0)"
+        },
+        {
+          "file": "tests/cursor-empty-axis-title.test.ts",
+          "expression": "assert.ok(Array.isArray(rows))"
+        },
+        {
+          "file": "tests/cursor-empty-axis-title.test.ts",
+          "expression": "assert.equal(rows[0][0].component,series)"
+        },
+        {
+          "file": "tests/cursor-empty-axis-title.test.ts",
+          "expression": "assert.deepEqual(rows.slice(1),[[cell('0')],[cell('0.64')]])"
+        },
+        {
+          "file": "tests/cursor-empty-axis-title.test.ts",
+          "expression": "assert.equal(hits[0].x,0)"
+        },
+        {
+          "file": "tests/cursor-empty-axis-title.test.ts",
+          "expression": "assert.equal(hits[0].y,y)"
+        },
+        {
+          "file": "tests/cursor-empty-axis-title.test.ts",
+          "expression": "assert.deepEqual(series.getSample(0),{x:0,y})"
         }
       ]
     },
@@ -56826,15 +56875,31 @@
         }
       ]
     },
-    "tests/heatmap-default-fill.test.ts::custom dark 的三个显式热图字段优先于继承默认，dataColors 不暗中改写它们": {
+    "tests/heatmap-default-fill.test.ts::省略 theme 的 ChartXY 使用 darkGold 热图样式": {
       "file": "tests/heatmap-default-fill.test.ts",
-      "name": "custom dark 的三个显式热图字段优先于继承默认，dataColors 不暗中改写它们",
+      "name": "省略 theme 的 ChartXY 使用 darkGold 热图样式",
       "dynamic": false,
       "explicit": false,
       "assertions": [
         {
           "file": "tests/heatmap-default-fill.test.ts",
-          "expression": "assert.equal(add(chart, kind).getFillStyle(), fill)"
+          "expression": "assert.deepEqual(rgba(chart.addHeatmapGridSeries({columns: 1, rows: 1}).getFillStyle()), expected.darkGold[0])"
+        },
+        {
+          "file": "tests/heatmap-default-fill.test.ts",
+          "expression": "assert.ok(fill instanceof SolidFill, '真实存储必须是主题提供的 SolidFill')"
+        }
+      ]
+    },
+    "tests/heatmap-default-fill.test.ts::通用 dataColors 六色保持原样，不由热图默认色表替换": {
+      "file": "tests/heatmap-default-fill.test.ts",
+      "name": "通用 dataColors 六色保持原样，不由热图默认色表替换",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/heatmap-default-fill.test.ts",
+          "expression": "assert.deepEqual(theme.dataColors.map(c => [c.getR(), c.getG(), c.getB(), c.getA()]), original)"
         }
       ]
     },
@@ -56855,6 +56920,22 @@
         {
           "file": "tests/heatmap-default-fill.test.ts",
           "expression": "assert.deepEqual(rgba(b.addHeatmapGridSeries({columns: 1, rows: 1}).getFillStyle()), expected.darkGold[0])"
+        }
+      ]
+    },
+    "tests/heatmap-default-fill.test.ts::未取证的附加主题不注入猜测的热图默认值": {
+      "file": "tests/heatmap-default-fill.test.ts",
+      "name": "未取证的附加主题不注入猜测的热图默认值",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/heatmap-default-fill.test.ts",
+          "expression": "assert.equal(theme[field], undefined)"
+        },
+        {
+          "file": "tests/heatmap-default-fill.test.ts",
+          "expression": "assert.equal(chart.addHeatmapGridSeries({columns: 1, rows: 1}).getFillStyle(), undefined)"
         }
       ]
     },
@@ -56882,38 +56963,6 @@
         }
       ]
     },
-    "tests/heatmap-default-fill.test.ts::未取证的附加主题不注入猜测的热图默认值": {
-      "file": "tests/heatmap-default-fill.test.ts",
-      "name": "未取证的附加主题不注入猜测的热图默认值",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/heatmap-default-fill.test.ts",
-          "expression": "assert.equal(theme[field], undefined)"
-        },
-        {
-          "file": "tests/heatmap-default-fill.test.ts",
-          "expression": "assert.equal(chart.addHeatmapGridSeries({columns: 1, rows: 1}).getFillStyle(), undefined)"
-        }
-      ]
-    },
-    "tests/heatmap-default-fill.test.ts::省略 theme 的 ChartXY 使用 darkGold 热图样式": {
-      "file": "tests/heatmap-default-fill.test.ts",
-      "name": "省略 theme 的 ChartXY 使用 darkGold 热图样式",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/heatmap-default-fill.test.ts",
-          "expression": "assert.deepEqual(rgba(chart.addHeatmapGridSeries({columns: 1, rows: 1}).getFillStyle()), expected.darkGold[0])"
-        },
-        {
-          "file": "tests/heatmap-default-fill.test.ts",
-          "expression": "assert.ok(fill instanceof SolidFill, '真实存储必须是主题提供的 SolidFill')"
-        }
-      ]
-    },
     "tests/heatmap-default-fill.test.ts::自有 dark 别名和 custom dark 继承 darkGold 的热图色序": {
       "file": "tests/heatmap-default-fill.test.ts",
       "name": "自有 dark 别名和 custom dark 继承 darkGold 的热图色序",
@@ -56930,35 +56979,47 @@
         }
       ]
     },
-    "tests/heatmap-default-fill.test.ts::通用 dataColors 六色保持原样，不由热图默认色表替换": {
+    "tests/heatmap-default-fill.test.ts::custom dark 的三个显式热图字段优先于继承默认，dataColors 不暗中改写它们": {
       "file": "tests/heatmap-default-fill.test.ts",
-      "name": "通用 dataColors 六色保持原样，不由热图默认色表替换",
+      "name": "custom dark 的三个显式热图字段优先于继承默认，dataColors 不暗中改写它们",
       "dynamic": false,
       "explicit": false,
       "assertions": [
         {
           "file": "tests/heatmap-default-fill.test.ts",
-          "expression": "assert.deepEqual(theme.dataColors.map(c => [c.getR(), c.getG(), c.getB(), c.getA()]), original)"
+          "expression": "assert.equal(add(chart, kind).getFillStyle(), fill)"
         }
       ]
     },
-    "tests/heatmap-fill-style.test.ts::${kind}：SolidFill 与 emptyFill 原样读回且读取不修改数据": {
+    "tests/heatmap-fill-style.test.ts::${kind}：读取已设置的真实调色板对象": {
       "file": "tests/heatmap-fill-style.test.ts",
-      "name": "${kind}：SolidFill 与 emptyFill 原样读回且读取不修改数据",
+      "name": "${kind}：读取已设置的真实调色板对象",
       "dynamic": true,
       "explicit": false,
       "assertions": [
+        {
+          "file": "tests/heatmap-fill-style.test.ts",
+          "expression": "assert.equal(heat.setFillStyle(fill), heat)"
+        },
         {
           "file": "tests/heatmap-fill-style.test.ts",
           "expression": "assert.equal(heat.getFillStyle(), fill)"
         },
         {
           "file": "tests/heatmap-fill-style.test.ts",
-          "expression": "assert.deepEqual(state(heat), before)"
+          "expression": "assert.equal(heat.getFillStyle().getPalette(), fill.getPalette())"
         },
         {
           "file": "tests/heatmap-fill-style.test.ts",
-          "expression": "assert.deepEqual([...heat.data], originalData)"
+          "expression": "assert.equal(heat.getFillStyle().getPalette().getUnits(), 'dB')"
+        },
+        {
+          "file": "tests/heatmap-fill-style.test.ts",
+          "expression": "assert.deepEqual([fallback.getR(), fallback.getG(), fallback.getB(), fallback.getA()], [17, 19, 23, 77])"
+        },
+        {
+          "file": "tests/heatmap-fill-style.test.ts",
+          "expression": "assert.deepEqual(state(heat), before, 'getter 不修改数据或修订计数')"
         }
       ]
     },
@@ -56998,35 +57059,23 @@
         }
       ]
     },
-    "tests/heatmap-fill-style.test.ts::${kind}：读取已设置的真实调色板对象": {
+    "tests/heatmap-fill-style.test.ts::${kind}：SolidFill 与 emptyFill 原样读回且读取不修改数据": {
       "file": "tests/heatmap-fill-style.test.ts",
-      "name": "${kind}：读取已设置的真实调色板对象",
+      "name": "${kind}：SolidFill 与 emptyFill 原样读回且读取不修改数据",
       "dynamic": true,
       "explicit": false,
       "assertions": [
-        {
-          "file": "tests/heatmap-fill-style.test.ts",
-          "expression": "assert.equal(heat.setFillStyle(fill), heat)"
-        },
         {
           "file": "tests/heatmap-fill-style.test.ts",
           "expression": "assert.equal(heat.getFillStyle(), fill)"
         },
         {
           "file": "tests/heatmap-fill-style.test.ts",
-          "expression": "assert.equal(heat.getFillStyle().getPalette(), fill.getPalette())"
+          "expression": "assert.deepEqual(state(heat), before)"
         },
         {
           "file": "tests/heatmap-fill-style.test.ts",
-          "expression": "assert.equal(heat.getFillStyle().getPalette().getUnits(), 'dB')"
-        },
-        {
-          "file": "tests/heatmap-fill-style.test.ts",
-          "expression": "assert.deepEqual([fallback.getR(), fallback.getG(), fallback.getB(), fallback.getA()], [17, 19, 23, 77])"
-        },
-        {
-          "file": "tests/heatmap-fill-style.test.ts",
-          "expression": "assert.deepEqual(state(heat), before, 'getter 不修改数据或修订计数')"
+          "expression": "assert.deepEqual([...heat.data], originalData)"
         }
       ]
     },
@@ -61951,6 +62000,102 @@
         {
           "file": "tests/mesh-public-values.test.ts",
           "expression": "assert.equal(model.getTriangleCount(), 1)"
+        }
+      ]
+    },
+    "tests/mesh-wireframe-cache.test.ts::complete structured grids build exact ordered wire edges without a hash Set": {
+      "file": "tests/mesh-wireframe-cache.test.ts",
+      "name": "complete structured grids build exact ordered wire edges without a hash Set",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/mesh-wireframe-cache.test.ts",
+          "expression": "assert.deepEqual(wire.positions, reference(positions, indices))"
+        },
+        {
+          "file": "tests/mesh-wireframe-cache.test.ts",
+          "expression": "assert.equal(sets, 0)"
+        }
+      ]
+    },
+    "tests/mesh-wireframe-cache.test.ts::height-only snapshots reuse edge topology without rebuilding a Set": {
+      "file": "tests/mesh-wireframe-cache.test.ts",
+      "name": "height-only snapshots reuse edge topology without rebuilding a Set",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/mesh-wireframe-cache.test.ts",
+          "expression": "assert.equal(sets, 0)"
+        }
+      ]
+    },
+    "tests/mesh-wireframe-cache.test.ts::same-topology snapshots retain render buffers and validate indices before mutation": {
+      "file": "tests/mesh-wireframe-cache.test.ts",
+      "name": "same-topology snapshots retain render buffers and validate indices before mutation",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/mesh-wireframe-cache.test.ts",
+          "expression": "assert.equal(second.positions, first.positions)"
+        },
+        {
+          "file": "tests/mesh-wireframe-cache.test.ts",
+          "expression": "assert.equal(second.indices, first.indices)"
+        },
+        {
+          "file": "tests/mesh-wireframe-cache.test.ts",
+          "expression": "assert.deepEqual(Array.from(second.positions), next)"
+        },
+        {
+          "file": "tests/mesh-wireframe-cache.test.ts",
+          "expression": "assert.equal(mesh.getGeometry().positions[0], 0)"
+        },
+        {
+          "file": "tests/mesh-wireframe-cache.test.ts",
+          "expression": "assert.throws(() => mesh.setGeometry({ positions, indices: [0, 1, invalid] }), /index/)"
+        },
+        {
+          "file": "tests/mesh-wireframe-cache.test.ts",
+          "expression": "assert.equal(mesh.revision, revision)"
+        },
+        {
+          "file": "tests/mesh-wireframe-cache.test.ts",
+          "expression": "assert.equal(mesh.getGeometry().positions[1], 2)"
+        },
+        {
+          "file": "tests/mesh-wireframe-cache.test.ts",
+          "expression": "assert.notEqual(mesh.getDrawPackets(value => value, 'fixed')[0].indices, first.indices)"
+        }
+      ]
+    },
+    "tests/mesh-wireframe-cache.test.ts::unchanged indices rebuild wire edges when vertices become missing and recover": {
+      "file": "tests/mesh-wireframe-cache.test.ts",
+      "name": "unchanged indices rebuild wire edges when vertices become missing and recover",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/mesh-wireframe-cache.test.ts",
+          "expression": "assert.deepEqual(mesh.getDrawPackets(value => value, 'fixed')[1].positions, reference(next, indices))"
+        }
+      ]
+    },
+    "tests/mesh-wireframe-cache.test.ts::wireframe matches original ordered edges across topology, height, and finite-mask changes": {
+      "file": "tests/mesh-wireframe-cache.test.ts",
+      "name": "wireframe matches original ordered edges across topology, height, and finite-mask changes",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/mesh-wireframe-cache.test.ts",
+          "expression": "assert.deepEqual(packets[1].positions, reference(positions, indices))"
+        },
+        {
+          "file": "tests/mesh-wireframe-cache.test.ts",
+          "expression": "assert.deepEqual(Array.from(mesh.getGeometry().positions), positions)"
         }
       ]
     },
@@ -71918,6 +72063,82 @@
         }
       ]
     },
+    "tests/spline-default-points.test.ts::默认与独立chart从0开始，dark别名和custom dark不丢字段": {
+      "file": "tests/spline-default-points.test.ts",
+      "name": "默认与独立chart从0开始，dark别名和custom dark不丢字段",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.deepEqual(rgba(a.addSplineSeries().getPointFillStyle()),defaults.palettes.darkGold.pointSeriesFillStyle.values[1].rgba)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.deepEqual(rgba(b.addSplineSeries().getPointFillStyle()),defaults.palettes.darkGold.pointSeriesFillStyle.values[0].rgba)"
+        }
+      ]
+    },
+    "tests/spline-default-points.test.ts::完整custom Theme直接对象优先且不被dataColors改写": {
+      "file": "tests/spline-default-points.test.ts",
+      "name": "完整custom Theme直接对象优先且不被dataColors改写",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(s.getPointFillStyle(),fill)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(s.getPointStrokeStyle(),stroke)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(s.getPointSize(),7)"
+        }
+      ]
+    },
+    "tests/spline-default-points.test.ts::显式点覆盖和原样条线宽/31样本/非直线几何保持": {
+      "file": "tests/spline-default-points.test.ts",
+      "name": "显式点覆盖和原样条线宽/31样本/非直线几何保持",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(originalStroke.getThickness(),1.5)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(s.getStrokeStyle().getThickness(),5)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.deepEqual(Array.from({length:31},(_,i)=>s.getSample(i)),points)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.ok(s.drawPacket('line').positions.length>62)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(s.getPointSize(),0)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(s.getPointFillStyle(),emptyFill)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(s.getPointStrokeStyle(),emptyLine)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(s.getCurvePreprocessing(),undefined)"
+        }
+      ]
+    },
     "tests/spline-default-points.test.ts::custom Palette实际传入活跃索引且getter是返回的同一对象": {
       "file": "tests/spline-default-points.test.ts",
       "name": "custom Palette实际传入活跃索引且getter是返回的同一对象",
@@ -71983,82 +72204,6 @@
         {
           "file": "tests/spline-default-points.test.ts",
           "expression": "assert.equal(s.getPointFillStyle(),emptyFill)"
-        }
-      ]
-    },
-    "tests/spline-default-points.test.ts::完整custom Theme直接对象优先且不被dataColors改写": {
-      "file": "tests/spline-default-points.test.ts",
-      "name": "完整custom Theme直接对象优先且不被dataColors改写",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(s.getPointFillStyle(),fill)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(s.getPointStrokeStyle(),stroke)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(s.getPointSize(),7)"
-        }
-      ]
-    },
-    "tests/spline-default-points.test.ts::显式点覆盖和原样条线宽/31样本/非直线几何保持": {
-      "file": "tests/spline-default-points.test.ts",
-      "name": "显式点覆盖和原样条线宽/31样本/非直线几何保持",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(originalStroke.getThickness(),1.5)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(s.getStrokeStyle().getThickness(),5)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.deepEqual(Array.from({length:31},(_,i)=>s.getSample(i)),points)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.ok(s.drawPacket('line').positions.length>62)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(s.getPointSize(),0)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(s.getPointFillStyle(),emptyFill)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(s.getPointStrokeStyle(),emptyLine)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(s.getCurvePreprocessing(),undefined)"
-        }
-      ]
-    },
-    "tests/spline-default-points.test.ts::默认与独立chart从0开始，dark别名和custom dark不丢字段": {
-      "file": "tests/spline-default-points.test.ts",
-      "name": "默认与独立chart从0开始，dark别名和custom dark不丢字段",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.deepEqual(rgba(a.addSplineSeries().getPointFillStyle()),defaults.palettes.darkGold.pointSeriesFillStyle.values[1].rgba)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.deepEqual(rgba(b.addSplineSeries().getPointFillStyle()),defaults.palettes.darkGold.pointSeriesFillStyle.values[0].rgba)"
         }
       ]
     },
@@ -73342,6 +73487,122 @@
         }
       ]
     },
+    "tests/time-minor-integration.test.ts::同型styler保留用户显式字体与emptyFill，计算不会重新激活标签": {
+      "file": "tests/time-minor-integration.test.ts",
+      "name": "同型styler保留用户显式字体与emptyFill，计算不会重新激活标签",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(axis.tickStrategy,strategy)"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(strategy.minor.getLabelFont(),font)"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(strategy.minor.getLabelFillStyle(),emptyFill)"
+        }
+      ]
+    },
+    "tests/time-minor-integration.test.ts::显式emptyFill隐藏文字但保留完整一分钟基础格线，主格线不重复": {
+      "file": "tests/time-minor-integration.test.ts",
+      "name": "显式emptyFill隐藏文字但保留完整一分钟基础格线，主格线不重复",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.deepEqual(layout.minor.map(t=>t.value),Array.from({length:49},(_,i)=>i*60000).filter(v=>!major.has(v)))"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(axis.tickStrategy.minor.getLabelFillStyle(),emptyFill)"
+        }
+      ]
+    },
+    "tests/time-minor-integration.test.ts::小时和微小域不被新默认minor模型改变": {
+      "file": "tests/time-minor-integration.test.ts",
+      "name": "小时和微小域不被新默认minor模型改变",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.ok(axis.tickLayout(620,undefined,()=>1).minor.every(t=>t.label===''))"
+        }
+      ]
+    },
+    "tests/time-minor-integration.test.ts::真实测量入口保留负时间、origin和formatting offset原语义": {
+      "file": "tests/time-minor-integration.test.ts",
+      "name": "真实测量入口保留负时间、origin和formatting offset原语义",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.deepEqual(layout.minor.map(t=>t.value),[-2400000,-2100000,-1500000,-1200000,-600000,-300000])"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(layout.minor[0].label,'-00:40:00')"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(layout.minor[0].label,'23:21:00')"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(axis.formatValue(-2400000),'23:21:00')"
+        }
+      ]
+    },
+    "tests/time-minor-integration.test.ts::自定义formatters原值和完整文本原样输出，一次布局不重复调用同层同值": {
+      "file": "tests/time-minor-integration.test.ts",
+      "name": "自定义formatters原值和完整文本原样输出，一次布局不重复调用同层同值",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(t.label,'M:'+t.value)"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(t.label,'m:'+t.value)"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(new Set(calls).size,calls.length)"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.ok(calls.every(v=>Number(v.slice(1))>=0&&Number(v.slice(1))<=2880000))"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(axis.formatValue(.1234),'C:0.1234')"
+        }
+      ]
+    },
+    "tests/time-minor-integration.test.ts::自定义placement文字和自动peer不被新密度逻辑重排": {
+      "file": "tests/time-minor-integration.test.ts",
+      "name": "自定义placement文字和自动peer不被新密度逻辑重排",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.deepEqual(axis.tickLayout(620,undefined,()=>999),{major:[{value:123.25,label:'主原文'}],minor:[{value:456.75,label:'次原文'}]})"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.deepEqual(axis.tickLayout(620,undefined,()=>999).minor.map(t=>t.value),numericTickPositions(0,2880000,620).minor)"
+        }
+      ]
+    },
     "tests/time-minor-integration.test.ts::Canvas使用与密度计算相同的minor字体并实际绘制，emptyFill仍隐藏": {
       "file": "tests/time-minor-integration.test.ts",
       "name": "Canvas使用与密度计算相同的minor字体并实际绘制，emptyFill仍隐藏",
@@ -73422,162 +73683,6 @@
         }
       ]
     },
-    "tests/time-minor-integration.test.ts::同型styler保留用户显式字体与emptyFill，计算不会重新激活标签": {
-      "file": "tests/time-minor-integration.test.ts",
-      "name": "同型styler保留用户显式字体与emptyFill，计算不会重新激活标签",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(axis.tickStrategy,strategy)"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(strategy.minor.getLabelFont(),font)"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(strategy.minor.getLabelFillStyle(),emptyFill)"
-        }
-      ]
-    },
-    "tests/time-minor-integration.test.ts::小时和微小域不被新默认minor模型改变": {
-      "file": "tests/time-minor-integration.test.ts",
-      "name": "小时和微小域不被新默认minor模型改变",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.ok(axis.tickLayout(620,undefined,()=>1).minor.every(t=>t.label===''))"
-        }
-      ]
-    },
-    "tests/time-minor-integration.test.ts::显式emptyFill隐藏文字但保留完整一分钟基础格线，主格线不重复": {
-      "file": "tests/time-minor-integration.test.ts",
-      "name": "显式emptyFill隐藏文字但保留完整一分钟基础格线，主格线不重复",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.deepEqual(layout.minor.map(t=>t.value),Array.from({length:49},(_,i)=>i*60000).filter(v=>!major.has(v)))"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(axis.tickStrategy.minor.getLabelFillStyle(),emptyFill)"
-        }
-      ]
-    },
-    "tests/time-minor-integration.test.ts::真实测量入口保留负时间、origin和formatting offset原语义": {
-      "file": "tests/time-minor-integration.test.ts",
-      "name": "真实测量入口保留负时间、origin和formatting offset原语义",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.deepEqual(layout.minor.map(t=>t.value),[-2400000,-2100000,-1500000,-1200000,-600000,-300000])"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(layout.minor[0].label,'-00:40:00')"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(layout.minor[0].label,'23:21:00')"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(axis.formatValue(-2400000),'23:21:00')"
-        }
-      ]
-    },
-    "tests/time-minor-integration.test.ts::自定义formatters原值和完整文本原样输出，一次布局不重复调用同层同值": {
-      "file": "tests/time-minor-integration.test.ts",
-      "name": "自定义formatters原值和完整文本原样输出，一次布局不重复调用同层同值",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(t.label,'M:'+t.value)"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(t.label,'m:'+t.value)"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(new Set(calls).size,calls.length)"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.ok(calls.every(v=>Number(v.slice(1))>=0&&Number(v.slice(1))<=2880000))"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(axis.formatValue(.1234),'C:0.1234')"
-        }
-      ]
-    },
-    "tests/time-minor-integration.test.ts::自定义placement文字和自动peer不被新密度逻辑重排": {
-      "file": "tests/time-minor-integration.test.ts",
-      "name": "自定义placement文字和自动peer不被新密度逻辑重排",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.deepEqual(axis.tickLayout(620,undefined,()=>999),{major:[{value:123.25,label:'主原文'}],minor:[{value:456.75,label:'次原文'}]})"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.deepEqual(axis.tickLayout(620,undefined,()=>999).minor.map(t=>t.value),numericTickPositions(0,2880000,620).minor)"
-        }
-      ]
-    },
-    "tests/time-style-boundaries.test.ts::TIME-REVIEW-01：迟绑定主题真正用于Time测量与绘制，默认种子不标显式": {
-      "file": "tests/time-style-boundaries.test.ts",
-      "name": "TIME-REVIEW-01：迟绑定主题真正用于Time测量与绘制，默认种子不标显式",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.equal(r.resolvedMajorFont,'normal normal bold 20px Georgia')"
-        },
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.ok(r.drawn.length>0)"
-        },
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.ok(r.drawn.every((p:any)=>p.font==='normal normal bold 20px Georgia'||p.font==='normal normal bold 10px Georgia'))"
-        },
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.equal(axis.tickStrategy.major.hasLabelFontOverride(),false)"
-        },
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.equal(axis.tickStrategy.minor.hasLabelFontOverride(),false)"
-        },
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.ok(actual.drawn.some(p=>p.text==='00:03:00'&&p.font==='normal normal bold 10px Georgia'))"
-        },
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.ok(actual.measured.some(p=>p.text==='00:03:00'&&p.font==='normal normal bold 10px Georgia'))"
-        },
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.equal(axis.tickStrategy.getMinorTickStyle().getLabelFont().getFamily(),'Georgia')"
-        }
-      ]
-    },
     "tests/time-style-boundaries.test.ts::区间与placement来回切换不遗留默认minor可见性，保留原formatter": {
       "file": "tests/time-style-boundaries.test.ts",
       "name": "区间与placement来回切换不遗留默认minor可见性，保留原formatter",
@@ -73595,22 +73700,6 @@
         {
           "file": "tests/time-style-boundaries.test.ts",
           "expression": "assert.deepEqual(draw(axis,h.theme).drawn.map(p=>p.text),['only-major'])"
-        }
-      ]
-    },
-    "tests/time-style-boundaries.test.ts::域外用户显式开启minor仍生效，默认范围保护不屏蔽用户样式": {
-      "file": "tests/time-style-boundaries.test.ts",
-      "name": "域外用户显式开启minor仍生效，默认范围保护不屏蔽用户样式",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.ok(actual.drawn.some(p=>!['T0','T3600000','T7200000'].includes(p.text)))"
-        },
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.ok(actual.drawn.every(p=>p.font==='normal normal bold 20px Georgia'))"
         }
       ]
     },
@@ -73679,6 +73768,62 @@
         {
           "file": "tests/time-style-boundaries.test.ts",
           "expression": "assert.ok(actual.drawn.some(p=>p.text==='00:03:00'&&p.fill==='rgba(10, 40, 90, 1)'))"
+        }
+      ]
+    },
+    "tests/time-style-boundaries.test.ts::域外用户显式开启minor仍生效，默认范围保护不屏蔽用户样式": {
+      "file": "tests/time-style-boundaries.test.ts",
+      "name": "域外用户显式开启minor仍生效，默认范围保护不屏蔽用户样式",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.ok(actual.drawn.some(p=>!['T0','T3600000','T7200000'].includes(p.text)))"
+        },
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.ok(actual.drawn.every(p=>p.font==='normal normal bold 20px Georgia'))"
+        }
+      ]
+    },
+    "tests/time-style-boundaries.test.ts::TIME-REVIEW-01：迟绑定主题真正用于Time测量与绘制，默认种子不标显式": {
+      "file": "tests/time-style-boundaries.test.ts",
+      "name": "TIME-REVIEW-01：迟绑定主题真正用于Time测量与绘制，默认种子不标显式",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.equal(r.resolvedMajorFont,'normal normal bold 20px Georgia')"
+        },
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.ok(r.drawn.length>0)"
+        },
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.ok(r.drawn.every((p:any)=>p.font==='normal normal bold 20px Georgia'||p.font==='normal normal bold 10px Georgia'))"
+        },
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.equal(axis.tickStrategy.major.hasLabelFontOverride(),false)"
+        },
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.equal(axis.tickStrategy.minor.hasLabelFontOverride(),false)"
+        },
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.ok(actual.drawn.some(p=>p.text==='00:03:00'&&p.font==='normal normal bold 10px Georgia'))"
+        },
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.ok(actual.measured.some(p=>p.text==='00:03:00'&&p.font==='normal normal bold 10px Georgia'))"
+        },
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.equal(axis.tickStrategy.getMinorTickStyle().getLabelFont().getFamily(),'Georgia')"
         }
       ]
     },
