@@ -5,6 +5,7 @@ import { visibleSampleRange } from './viewport.js';
 import {LineStripRenderer} from './render-line-strip.js';
 import {containedRasterClip, requireRasterTarget, type GpuClipPolicy, type RasterTarget} from './raster-clip.js';
 import {Icon} from './custom-icon.js';
+import {sharedContextCore, type SharedWebGLContext} from './shared-webgl-context.js';
 
 // A separate, lazily compiled program keeps bitmap samplers out of ordinary
 // vector draws (which need no bound texture).
@@ -181,6 +182,8 @@ export class DataRenderer {
   private lost = false;
   private iconPipeline?:{program:WebGLProgram;vao:WebGLVertexArrayObject;uniforms:Record<string,WebGLUniformLocation|null>};
   private readonly iconTextures=new Map<Icon,{texture:WebGLTexture;unsubscribe:()=>void}>();
+  readonly sharedContext?: SharedWebGLContext;
+  readonly contextEvents: EventTarget;
   readonly stats = {
     frames: 0,
     uploads: 0,
@@ -190,13 +193,18 @@ export class DataRenderer {
     submittedSamples: 0,
     renderTimeMs: 0,
   };
-  constructor(readonly canvas: HTMLCanvasElement, options: { antialias?: boolean;renderer?:'auto'|'webgl2'|'canvas2d';lineCoverageUnion?:boolean;lineCoverageStateScope?:'draw'|'frame';ownedCoverageFrame?:boolean;gpuClipPolicy?:GpuClipPolicy } = {}) {
+  constructor(readonly canvas: HTMLCanvasElement, options: { antialias?: boolean;renderer?:'auto'|'webgl2'|'canvas2d';lineCoverageUnion?:boolean;lineCoverageStateScope?:'draw'|'frame';ownedCoverageFrame?:boolean;gpuClipPolicy?:GpuClipPolicy;sharedContext?:SharedWebGLContext } = {}) {
     this.lineCoverageUnion=options.lineCoverageUnion===true;
     this.lineCoverageStateScope=options.lineCoverageStateScope??'frame';
     this.ownedCoverageFrame=options.ownedCoverageFrame===true;
     this.gpuClipPolicy=options.gpuClipPolicy??'legacy';
     let gl: WebGL2RenderingContext | null = null;
-    try {
+    let contextEvents: EventTarget = canvas;
+    if(options.renderer!=='canvas2d'&&options.sharedContext){
+      const core=sharedContextCore(options.sharedContext);
+      gl=core.acquire();
+      if(gl&&core.canvas){this.sharedContext=options.sharedContext;contextEvents=core.canvas;}
+    }else try {
       if(options.renderer!=='canvas2d')gl = canvas.getContext("webgl2", {
         alpha: true,
         antialias: options.antialias ?? false,
@@ -206,11 +214,12 @@ export class DataRenderer {
     } catch {}
     if(options.renderer==='webgl2'&&!gl)throw new Error('CRYChart WebGL2 renderer is unavailable');
     this.gl = gl;
+    this.contextEvents = contextEvents;
     this.backend = gl ? "webgl2" : "canvas2d";
     if (gl) {
       this.init(gl);
-      canvas.addEventListener("webglcontextlost", this.onLost);
-      canvas.addEventListener("webglcontextrestored", this.onRestore);
+      this.contextEvents.addEventListener("webglcontextlost", this.onLost);
+      this.contextEvents.addEventListener("webglcontextrestored", this.onRestore);
     } else
       try {
         this.ctx = canvas.getContext("2d");
@@ -841,8 +850,8 @@ export class DataRenderer {
       this.attributeBuffers.clear();
       if (this.program) this.gl.deleteProgram(this.program);
     }
-    this.canvas.removeEventListener("webglcontextlost", this.onLost);
-    this.canvas.removeEventListener("webglcontextrestored", this.onRestore);
+    this.contextEvents.removeEventListener("webglcontextlost", this.onLost);
+    this.contextEvents.removeEventListener("webglcontextrestored", this.onRestore);
   }
 }
 

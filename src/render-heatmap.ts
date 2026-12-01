@@ -220,10 +220,11 @@ export class DataRendererHeatmap {
   private lost = false;
   private disposed = false;
 
-  constructor(readonly gl: WebGL2RenderingContext, readonly canvas: HTMLCanvasElement, readonly options: {clipPolicy?: GpuClipPolicy} = {}) {
+  constructor(readonly gl: WebGL2RenderingContext, readonly canvas: HTMLCanvasElement, readonly options: {clipPolicy?: GpuClipPolicy; contextEvents?: EventTarget} = {}) {
     this.initialize();
-    canvas.addEventListener('webglcontextlost', this.contextLost);
-    canvas.addEventListener('webglcontextrestored', this.contextRestored);
+    const events = this.options.contextEvents ?? this.canvas;
+    events.addEventListener('webglcontextlost', this.contextLost);
+    events.addEventListener('webglcontextrestored', this.contextRestored);
   }
 
   /** Undefined until data has reached the current, live WebGL context. */
@@ -393,6 +394,7 @@ export class DataRendererHeatmap {
     this.gl.bindVertexArray(null); this.gl.useProgram(null);
     if (this.vao) this.gl.deleteVertexArray(this.vao); if (this.program) this.gl.deleteProgram(this.program);
     this.vao = undefined; this.program = undefined; this.stats.cachedTextures = 0; this.stats.cacheBytes = 0;
-    this.canvas.removeEventListener('webglcontextlost', this.contextLost); this.canvas.removeEventListener('webglcontextrestored', this.contextRestored);
+    const events = this.options.contextEvents ?? this.canvas;
+    events.removeEventListener('webglcontextlost', this.contextLost); events.removeEventListener('webglcontextrestored', this.contextRestored);
   }
 }
