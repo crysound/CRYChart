@@ -4451,7 +4451,9 @@
       "status": "mapped",
       "scenarios": [
         "tests/chart-public-api-map.test.ts::3D camera diagnostics zoom policy and axis publication preserve requested source ranges",
-        "tests/shared-webgl-chart.test.ts::Chart3D rejects sharedContext with UnsupportedFeatureError and keeps default behavior unchanged"
+        "tests/shared-webgl-chart.test.ts::Chart3D rejects sharedContext with UnsupportedFeatureError and keeps default behavior unchanged",
+        "tests/shared-webgl-entry.test.ts::cryChart does not inject sharedContext into Chart3D",
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D"
       ]
     },
     {
@@ -7418,7 +7420,10 @@
         "tests/opentest-monitor-heavy-contract.test.ts::actual monitored acquired/filtered class uses two F32 active channels and two empty hidden interpolation companions",
         "tests/opentest-monitor-heavy-contract.test.ts::factory must apply the actual high-precision axis request, and hot snapshots do not query source bounds",
         "tests/opentest-monitor-heavy-contract.test.ts::monitor fixture preserves actual auto-X F64 three-column mapping and 60s cap, not an assumed 30s full ring",
-        "tests/shared-webgl-chart.test.ts::shared ChartXY renderNow follows resize -> baseline -> clear -> draw -> 2D drawImage order"
+        "tests/shared-webgl-chart.test.ts::shared ChartXY renderNow follows resize -> baseline -> clear -> draw -> 2D drawImage order",
+        "tests/shared-webgl-entry.test.ts::charts created under shared cryChart can opt out via sharedContext: null or renderer: canvas2d",
+        "tests/shared-webgl-entry.test.ts::createCRYChartAdapter forwards sharedContext to its underlying ChartXY",
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D"
       ]
     },
     {
@@ -7729,7 +7734,8 @@
         "tests/public-factory-lifecycle.test.ts::public Pyramid factory registers ownership and rejects creation after context disposal",
         "tests/public-factory-lifecycle.test.ts::public Spider factory registers ownership and rejects creation after context disposal",
         "tests/public-factory-lifecycle.test.ts::public SunBurstChart factory registers ownership and rejects creation after context disposal",
-        "tests/public-factory-lifecycle.test.ts::public TreeMapChart factory registers ownership and rejects creation after context disposal"
+        "tests/public-factory-lifecycle.test.ts::public TreeMapChart factory registers ownership and rejects creation after context disposal",
+        "tests/shared-webgl-entry.test.ts::cryChart dispose still disposes internally created sharedContext and throws AggregateError when a chart throws"
       ]
     },
     {
@@ -9247,7 +9253,8 @@
         "tests/opentest-adapter.test.ts::disposal is idempotent and exports reject asynchronously after disposal",
         "tests/opentest-adapter.test.ts::invalid replacement data does not erase the last valid frame",
         "tests/opentest-adapter.test.ts::non-finite data forms drawing gaps without corrupting original values or caller arrays",
-        "tests/opentest-adapter.test.ts::series visibility and independent clearing preserve the other channel"
+        "tests/opentest-adapter.test.ts::series visibility and independent clearing preserve the other channel",
+        "tests/shared-webgl-entry.test.ts::createCRYChartAdapter forwards sharedContext to its underlying ChartXY"
       ]
     },
     {
@@ -9257,7 +9264,7 @@
       "paths": [
         "crychart:cryChart"
       ],
-      "signature": "c67961929747b12a0fd67d5d0c780c6341362a5383eadc81cc7569fd36bc077a",
+      "signature": "cd56ecee3586a87fc5a0bda7dd74e0de62c7cefe5172d5d4a4074fd004f8cc50",
       "status": "mapped",
       "scenarios": [
         "tests/chart-ownership.test.ts::a failing data-disposal callback cannot strand other chart data or rectangle allocations",
@@ -9283,7 +9290,14 @@
         "tests/public-factory-lifecycle.test.ts::public Pyramid factory registers ownership and rejects creation after context disposal",
         "tests/public-factory-lifecycle.test.ts::public Spider factory registers ownership and rejects creation after context disposal",
         "tests/public-factory-lifecycle.test.ts::public SunBurstChart factory registers ownership and rejects creation after context disposal",
-        "tests/public-factory-lifecycle.test.ts::public TreeMapChart factory registers ownership and rejects creation after context disposal"
+        "tests/public-factory-lifecycle.test.ts::public TreeMapChart factory registers ownership and rejects creation after context disposal",
+        "tests/shared-webgl-entry.test.ts::charts created under shared cryChart can opt out via sharedContext: null or renderer: canvas2d",
+        "tests/shared-webgl-entry.test.ts::cryChart dispose still disposes internally created sharedContext and throws AggregateError when a chart throws",
+        "tests/shared-webgl-entry.test.ts::cryChart disposes internally created sharedContext on dispose() but leaves externally passed one alive",
+        "tests/shared-webgl-entry.test.ts::cryChart does not inject sharedContext into Chart3D",
+        "tests/shared-webgl-entry.test.ts::cryChart validates conflicting, invalid, and disposed sharedContext options",
+        "tests/shared-webgl-entry.test.ts::cryChart with sharedContextOptions shares 1 WebGL2 context across 24 ChartXY, Polar, and Dashboard charts",
+        "tests/shared-webgl-entry.test.ts::default cryChart() and cryChart({ license }) keep getSharedContext() undefined and use original path"
       ]
     },
     {
@@ -9310,7 +9324,8 @@
       "status": "mapped",
       "scenarios": [
         "tests/compatibility-types.test.ts::3D and Polar type names retain actual three-coordinate input and atomic polar replacement",
-        "tests/public-factory-lifecycle.test.ts::public Chart3D factory registers ownership and rejects creation after context disposal"
+        "tests/public-factory-lifecycle.test.ts::public Chart3D factory registers ownership and rejects creation after context disposal",
+        "tests/shared-webgl-entry.test.ts::cryChart does not inject sharedContext into Chart3D"
       ]
     },
     {
@@ -9343,7 +9358,12 @@
         "tests/public-factory-lifecycle.test.ts::public Pyramid factory registers ownership and rejects creation after context disposal",
         "tests/public-factory-lifecycle.test.ts::public Spider factory registers ownership and rejects creation after context disposal",
         "tests/public-factory-lifecycle.test.ts::public SunBurstChart factory registers ownership and rejects creation after context disposal",
-        "tests/public-factory-lifecycle.test.ts::public TreeMapChart factory registers ownership and rejects creation after context disposal"
+        "tests/public-factory-lifecycle.test.ts::public TreeMapChart factory registers ownership and rejects creation after context disposal",
+        "tests/shared-webgl-entry.test.ts::charts created under shared cryChart can opt out via sharedContext: null or renderer: canvas2d",
+        "tests/shared-webgl-entry.test.ts::cryChart dispose still disposes internally created sharedContext and throws AggregateError when a chart throws",
+        "tests/shared-webgl-entry.test.ts::cryChart disposes internally created sharedContext on dispose() but leaves externally passed one alive",
+        "tests/shared-webgl-entry.test.ts::cryChart with sharedContextOptions shares 1 WebGL2 context across 24 ChartXY, Polar, and Dashboard charts",
+        "tests/shared-webgl-entry.test.ts::default cryChart() and cryChart({ license }) keep getSharedContext() undefined and use original path"
       ]
     },
     {
@@ -9357,7 +9377,8 @@
       "status": "mapped",
       "scenarios": [
         "tests/public-factory-lifecycle.test.ts::dashboard factories own their grid cells and release individually disposed children",
-        "tests/public-factory-lifecycle.test.ts::dashboard reports missing DOM and missing containers without registering failed instances"
+        "tests/public-factory-lifecycle.test.ts::dashboard reports missing DOM and missing containers without registering failed instances",
+        "tests/shared-webgl-entry.test.ts::cryChart with sharedContextOptions shares 1 WebGL2 context across 24 ChartXY, Polar, and Dashboard charts"
       ]
     },
     {
@@ -9406,7 +9427,13 @@
         "tests/public-factory-lifecycle.test.ts::public Pyramid factory registers ownership and rejects creation after context disposal",
         "tests/public-factory-lifecycle.test.ts::public Spider factory registers ownership and rejects creation after context disposal",
         "tests/public-factory-lifecycle.test.ts::public SunBurstChart factory registers ownership and rejects creation after context disposal",
-        "tests/public-factory-lifecycle.test.ts::public TreeMapChart factory registers ownership and rejects creation after context disposal"
+        "tests/public-factory-lifecycle.test.ts::public TreeMapChart factory registers ownership and rejects creation after context disposal",
+        "tests/shared-webgl-entry.test.ts::charts created under shared cryChart can opt out via sharedContext: null or renderer: canvas2d",
+        "tests/shared-webgl-entry.test.ts::cryChart dispose still disposes internally created sharedContext and throws AggregateError when a chart throws",
+        "tests/shared-webgl-entry.test.ts::cryChart disposes internally created sharedContext on dispose() but leaves externally passed one alive",
+        "tests/shared-webgl-entry.test.ts::cryChart does not inject sharedContext into Chart3D",
+        "tests/shared-webgl-entry.test.ts::cryChart with sharedContextOptions shares 1 WebGL2 context across 24 ChartXY, Polar, and Dashboard charts",
+        "tests/shared-webgl-entry.test.ts::default cryChart() and cryChart({ license }) keep getSharedContext() undefined and use original path"
       ]
     },
     {
@@ -9464,6 +9491,24 @@
         "tests/public-factory-lifecycle.test.ts::public Spider factory registers ownership and rejects creation after context disposal",
         "tests/public-factory-lifecycle.test.ts::public SunBurstChart factory registers ownership and rejects creation after context disposal",
         "tests/public-factory-lifecycle.test.ts::public TreeMapChart factory registers ownership and rejects creation after context disposal"
+      ]
+    },
+    {
+      "id": "cryChart().getSharedContext",
+      "kind": "factory-method",
+      "source": "src/index.ts",
+      "paths": [
+        "cryChart().getSharedContext"
+      ],
+      "signature": "71497a46f442fc55f785ee2cf7505832fc4174c65d736a0f6cecaed685c341ff",
+      "status": "mapped",
+      "scenarios": [
+        "tests/shared-webgl-entry.test.ts::charts created under shared cryChart can opt out via sharedContext: null or renderer: canvas2d",
+        "tests/shared-webgl-entry.test.ts::cryChart dispose still disposes internally created sharedContext and throws AggregateError when a chart throws",
+        "tests/shared-webgl-entry.test.ts::cryChart disposes internally created sharedContext on dispose() but leaves externally passed one alive",
+        "tests/shared-webgl-entry.test.ts::cryChart does not inject sharedContext into Chart3D",
+        "tests/shared-webgl-entry.test.ts::cryChart with sharedContextOptions shares 1 WebGL2 context across 24 ChartXY, Polar, and Dashboard charts",
+        "tests/shared-webgl-entry.test.ts::default cryChart() and cryChart({ license }) keep getSharedContext() undefined and use original path"
       ]
     },
     {
@@ -9543,7 +9588,8 @@
       "status": "mapped",
       "scenarios": [
         "tests/compatibility-types.test.ts::3D and Polar type names retain actual three-coordinate input and atomic polar replacement",
-        "tests/public-factory-lifecycle.test.ts::public Polar factory registers ownership and rejects creation after context disposal"
+        "tests/public-factory-lifecycle.test.ts::public Polar factory registers ownership and rejects creation after context disposal",
+        "tests/shared-webgl-entry.test.ts::cryChart with sharedContextOptions shares 1 WebGL2 context across 24 ChartXY, Polar, and Dashboard charts"
       ]
     },
     {
@@ -10282,7 +10328,8 @@
       "status": "mapped",
       "scenarios": [
         "tests/chart-public-values.test.ts::public specialty container and dashboard disposal state follow actual host ownership and remove their children",
-        "tests/public-factory-lifecycle.test.ts::dashboard cleanup continues through child and dashboard listener failures"
+        "tests/public-factory-lifecycle.test.ts::dashboard cleanup continues through child and dashboard listener failures",
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D"
       ]
     },
     {
@@ -10295,7 +10342,8 @@
       "signature": "0d4b39b464f3f05b13ea1868cd5c0873e83cf3afb7b6f871c1a9e73b78430fb7",
       "status": "mapped",
       "scenarios": [
-        "tests/public-factory-lifecycle.test.ts::dashboard factories own their grid cells and release individually disposed children"
+        "tests/public-factory-lifecycle.test.ts::dashboard factories own their grid cells and release individually disposed children",
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D"
       ]
     },
     {
@@ -10309,7 +10357,9 @@
       "status": "mapped",
       "scenarios": [
         "tests/public-factory-lifecycle.test.ts::dashboard cleanup continues through child and dashboard listener failures",
-        "tests/public-factory-lifecycle.test.ts::dashboard factories own their grid cells and release individually disposed children"
+        "tests/public-factory-lifecycle.test.ts::dashboard factories own their grid cells and release individually disposed children",
+        "tests/shared-webgl-entry.test.ts::cryChart with sharedContextOptions shares 1 WebGL2 context across 24 ChartXY, Polar, and Dashboard charts",
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D"
       ]
     },
     {
@@ -10337,7 +10387,8 @@
       "status": "mapped",
       "scenarios": [
         "tests/public-factory-lifecycle.test.ts::dashboard cleanup continues through child and dashboard listener failures",
-        "tests/public-factory-lifecycle.test.ts::dashboard factories own their grid cells and release individually disposed children"
+        "tests/public-factory-lifecycle.test.ts::dashboard factories own their grid cells and release individually disposed children",
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D"
       ]
     },
     {
@@ -10350,7 +10401,8 @@
       "signature": "ea67b2110e6ea5b4326c7debc1f8c93e8aad4f725306b30f04545852313ef163",
       "status": "mapped",
       "scenarios": [
-        "tests/public-factory-lifecycle.test.ts::dashboard factories own their grid cells and release individually disposed children"
+        "tests/public-factory-lifecycle.test.ts::dashboard factories own their grid cells and release individually disposed children",
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D"
       ]
     },
     {
@@ -10377,7 +10429,8 @@
       "status": "mapped",
       "scenarios": [
         "tests/chart-public-values.test.ts::public specialty container and dashboard disposal state follow actual host ownership and remove their children",
-        "tests/public-factory-lifecycle.test.ts::dashboard cleanup continues through child and dashboard listener failures"
+        "tests/public-factory-lifecycle.test.ts::dashboard cleanup continues through child and dashboard listener failures",
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D"
       ]
     },
     {
@@ -25990,6 +26043,10 @@
         "tests/shared-webgl-context.test.ts::SharedWebGLContext tracks webglcontextlost and webglcontextrestored events",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext validates constructor options and internal core lookup",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext.getStats returns the exact documented key set",
+        "tests/shared-webgl-entry.test.ts::createCRYChartAdapter forwards sharedContext to its underlying ChartXY",
+        "tests/shared-webgl-entry.test.ts::cryChart disposes internally created sharedContext on dispose() but leaves externally passed one alive",
+        "tests/shared-webgl-entry.test.ts::cryChart validates conflicting, invalid, and disposed sharedContext options",
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D",
         "tests/shared-webgl-renderer.test.ts::DataRenderer falls back to canvas2d in auto mode and throws in webgl2 mode when sharedContext is unavailable",
         "tests/shared-webgl-renderer.test.ts::DataRenderer with renderer canvas2d ignores sharedContext without calling acquire",
         "tests/shared-webgl-renderer.test.ts::DataRenderer with sharedContext never calls webgl2 on data canvas",
@@ -26027,6 +26084,10 @@
         "tests/shared-webgl-context.test.ts::SharedWebGLContext resizes shared canvas only when pixel dimensions change and clamps to 1x1",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext tracks webglcontextlost and webglcontextrestored events",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext.getStats returns the exact documented key set",
+        "tests/shared-webgl-entry.test.ts::createCRYChartAdapter forwards sharedContext to its underlying ChartXY",
+        "tests/shared-webgl-entry.test.ts::cryChart disposes internally created sharedContext on dispose() but leaves externally passed one alive",
+        "tests/shared-webgl-entry.test.ts::cryChart validates conflicting, invalid, and disposed sharedContext options",
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D",
         "tests/shared-webgl-renderer.test.ts::DataRenderer falls back to canvas2d in auto mode and throws in webgl2 mode when sharedContext is unavailable",
         "tests/shared-webgl-renderer.test.ts::DataRenderer with renderer canvas2d ignores sharedContext without calling acquire",
         "tests/shared-webgl-renderer.test.ts::DataRenderer with sharedContext never calls webgl2 on data canvas",
@@ -26048,7 +26109,13 @@
         "tests/shared-webgl-chart.test.ts::Chart3D rejects sharedContext with UnsupportedFeatureError and keeps default behavior unchanged",
         "tests/shared-webgl-chart.test.ts::Polar chart shares the same WebGL2 context and presents to its 2D data canvas",
         "tests/shared-webgl-chart.test.ts::disposing a shared chart unregisters it and removes its shared canvas listeners without affecting siblings",
-        "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose releases internal canvas, rejects further registration, and is idempotent"
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose releases internal canvas, rejects further registration, and is idempotent",
+        "tests/shared-webgl-entry.test.ts::charts created under shared cryChart can opt out via sharedContext: null or renderer: canvas2d",
+        "tests/shared-webgl-entry.test.ts::createCRYChartAdapter forwards sharedContext to its underlying ChartXY",
+        "tests/shared-webgl-entry.test.ts::cryChart disposes internally created sharedContext on dispose() but leaves externally passed one alive",
+        "tests/shared-webgl-entry.test.ts::cryChart does not inject sharedContext into Chart3D",
+        "tests/shared-webgl-entry.test.ts::cryChart with sharedContextOptions shares 1 WebGL2 context across 24 ChartXY, Polar, and Dashboard charts",
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D"
       ]
     },
     {
@@ -26101,7 +26168,10 @@
       "signature": "55b00798214f7ca00db3cedeaa2e5b18478b4fa47291e459cfb4e415bc8061dc",
       "status": "mapped",
       "scenarios": [
-        "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose releases internal canvas, rejects further registration, and is idempotent"
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose releases internal canvas, rejects further registration, and is idempotent",
+        "tests/shared-webgl-entry.test.ts::cryChart dispose still disposes internally created sharedContext and throws AggregateError when a chart throws",
+        "tests/shared-webgl-entry.test.ts::cryChart disposes internally created sharedContext on dispose() but leaves externally passed one alive",
+        "tests/shared-webgl-entry.test.ts::cryChart with sharedContextOptions shares 1 WebGL2 context across 24 ChartXY, Polar, and Dashboard charts"
       ]
     },
     {
@@ -30655,6 +30725,17 @@
       "scenarios": []
     },
     {
+      "id": "type:CryChartOptions",
+      "kind": "type",
+      "source": "src/index.ts",
+      "paths": [
+        "crychart:CryChartOptions"
+      ],
+      "signature": "612301e182e225bd6f7e889ea564e41f98292662e5e41ce9fedda211d63ae92f",
+      "status": "type-only",
+      "scenarios": []
+    },
+    {
       "id": "type:CRYChartOptions",
       "kind": "type",
       "source": "src/compatibility-types.ts",
@@ -31014,7 +31095,7 @@
       "paths": [
         "crychart:FrameworkChartDisplayOptions"
       ],
-      "signature": "6abd132512dd5fc3b8bc783ecdfbb8bc0c77641bd69f5375e63f33082eda2ce8",
+      "signature": "9157616a675cdf032f92e502688b3c71dd0d3c682fa7e1839f86c1df68014724",
       "status": "type-only",
       "scenarios": []
     },
@@ -31025,7 +31106,7 @@
       "paths": [
         "crychart:FrameworkChartOptions"
       ],
-      "signature": "589deb84d88e99dec4b33f868d0fe3f6a905f7e381f5cfef196ce74dd107e54c",
+      "signature": "fb93e9b6acfbac869e6e54f953eab43edacc07ab0f869c6a7cc825d80bc64a8b",
       "status": "type-only",
       "scenarios": []
     },
@@ -72191,6 +72272,294 @@
         {
           "file": "tests/shared-webgl-context.test.ts",
           "expression": "assert.deepEqual(Object.keys(stats).sort(), [ \"available\", \"backingHeight\", \"backingResizes\", \"backingWidth\", \"blits\", \"chartDraws\", \"contextLosses\", \"contextRestores\", \"disposed\", \"offscreenCharts\", \"registeredCharts\", ])"
+        }
+      ]
+    },
+    "tests/shared-webgl-entry.test.ts::charts created under shared cryChart can opt out via sharedContext: null or renderer: canvas2d": {
+      "file": "tests/shared-webgl-entry.test.ts",
+      "name": "charts created under shared cryChart can opt out via sharedContext: null or renderer: canvas2d",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(dom.webgl2Calls.length, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(shared.getChartCount(), 0)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(ownChart.getRenderStats().backend, \"webgl2\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(cpuChart.getRenderStats().backend, \"canvas2d\")"
+        }
+      ]
+    },
+    "tests/shared-webgl-entry.test.ts::createCRYChartAdapter forwards sharedContext to its underlying ChartXY": {
+      "file": "tests/shared-webgl-entry.test.ts",
+      "name": "createCRYChartAdapter forwards sharedContext to its underlying ChartXY",
+      "dynamic": false,
+      "explicit": true,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(shared.getChartCount(), 1)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(dom.webgl2Calls.length, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(adapter.getChart().getRenderStats().backend, \"webgl2\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(shared.getChartCount(), 0)"
+        }
+      ]
+    },
+    "tests/shared-webgl-entry.test.ts::cryChart dispose still disposes internally created sharedContext and throws AggregateError when a chart throws": {
+      "file": "tests/shared-webgl-entry.test.ts",
+      "name": "cryChart dispose still disposes internally created sharedContext and throws AggregateError when a chart throws",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.throws(() => lc.dispose(), AggregateError)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(shared.isDisposed(), true)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.throws(() => lc2.dispose(), AggregateError)"
+        }
+      ]
+    },
+    "tests/shared-webgl-entry.test.ts::cryChart disposes internally created sharedContext on dispose() but leaves externally passed one alive": {
+      "file": "tests/shared-webgl-entry.test.ts",
+      "name": "cryChart disposes internally created sharedContext on dispose() but leaves externally passed one alive",
+      "dynamic": false,
+      "explicit": true,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(ownedShared.isDisposed(), true)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(lcExt.getSharedContext(), extShared)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(extShared.isDisposed(), false)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(extShared.getChartCount(), 0)"
+        }
+      ]
+    },
+    "tests/shared-webgl-entry.test.ts::cryChart does not inject sharedContext into Chart3D": {
+      "file": "tests/shared-webgl-entry.test.ts",
+      "name": "cryChart does not inject sharedContext into Chart3D",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(c3d.getRenderStats().backend, \"webgl2-3d\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(dom.webgl2Calls.length, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(shared.getChartCount(), 0)"
+        }
+      ]
+    },
+    "tests/shared-webgl-entry.test.ts::cryChart validates conflicting, invalid, and disposed sharedContext options": {
+      "file": "tests/shared-webgl-entry.test.ts",
+      "name": "cryChart validates conflicting, invalid, and disposed sharedContext options",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.throws( () => cryChart({ sharedContext: shared, sharedContextOptions: {} }), TypeError, )"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.throws(() => cryChart({ sharedContext: {} as any }), TypeError)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.throws(() => cryChart({ sharedContext: shared }), /disposed/i)"
+        }
+      ]
+    },
+    "tests/shared-webgl-entry.test.ts::cryChart with sharedContextOptions shares 1 WebGL2 context across 24 ChartXY, Polar, and Dashboard charts": {
+      "file": "tests/shared-webgl-entry.test.ts",
+      "name": "cryChart with sharedContextOptions shares 1 WebGL2 context across 24 ChartXY, Polar, and Dashboard charts",
+      "dynamic": false,
+      "explicit": true,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.ok(shared instanceof SharedWebGLContext)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal( sharedFake.getContextCalls.filter((c) => c.kind === \"webgl2\").length, 1, )"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(dom.webgl2Calls.length, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(shared.getChartCount(), 24)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(shared.isDisposed(), true)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(shared.getChartCount(), 0)"
+        }
+      ]
+    },
+    "tests/shared-webgl-entry.test.ts::default cryChart() and cryChart({ license }) keep getSharedContext() undefined and use original path": {
+      "file": "tests/shared-webgl-entry.test.ts",
+      "name": "default cryChart() and cryChart({ license }) keep getSharedContext() undefined and use original path",
+      "dynamic": false,
+      "explicit": true,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(lcDefault.getSharedContext(), undefined)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(dom.webgl2Calls.length, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(lcLicensed.getSharedContext(), undefined)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(dom.webgl2Calls.length, 2)"
+        }
+      ]
+    },
+    "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D": {
+      "file": "tests/shared-webgl-entry.test.ts",
+      "name": "direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(shared.getChartCount(), 2)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(xy.getRenderStats().backend, \"webgl2\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(polar.getRenderStats().backend, \"webgl2\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.ok(pie)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(c3d.getRenderStats().backend, \"webgl2-3d\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(dom.webgl2Calls.length, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(shared.getChartCount(), 0)"
         }
       ]
     },

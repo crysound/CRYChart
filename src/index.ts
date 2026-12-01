@@ -42,14 +42,53 @@ import {
 import { SunBurstChart, Funnel, Pyramid } from "./hierarchy.js";
 import { MapChart, type MapOptions } from "./map.js";
 import { EventHub, type EventListener } from './core/events.js';
+import {
+  SharedWebGLContext,
+  type SharedContextOptions,
+} from "./shared-webgl-context.js";
+
+export interface CryChartOptions {
+  sharedContext?: SharedWebGLContext;
+  sharedContextOptions?: SharedContextOptions;
+  /** Compatible with LightningChart-style options (such as license); ignored. */
+  [key: string]: unknown;
+}
 
 /** Create a CRYChart context that owns its chart instances. */
-export function cryChart(_options: Record<string, unknown> = {}) {
+export function cryChart(options: CryChartOptions = {}) {
+  if (
+    options.sharedContext !== undefined &&
+    options.sharedContextOptions !== undefined
+  ) {
+    throw new TypeError(
+      "Pass either sharedContext or sharedContextOptions, not both",
+    );
+  }
+  if (
+    options.sharedContext !== undefined &&
+    !(options.sharedContext instanceof SharedWebGLContext)
+  ) {
+    throw new TypeError("sharedContext must be a SharedWebGLContext");
+  }
+  if (options.sharedContext?.isDisposed()) {
+    throw new Error("sharedContext has been disposed");
+  }
+  const shared =
+    options.sharedContext ??
+    (options.sharedContextOptions
+      ? new SharedWebGLContext(options.sharedContextOptions)
+      : undefined);
+  const ownsShared = !options.sharedContext && shared !== undefined;
   const owned = new Set<any>();
   let disposed = false;
-  const create = <T>(ctor: new (options: any) => T, options: any = {}): T => {
+  const create = <T>(ctor: new (options: any) => T, opts: any = {}): T => {
     if (disposed) throw new Error("Chart context has been disposed");
-    const chart = new ctor(options);
+    const injects =
+      shared !== undefined &&
+      (ctor === ChartXY || ctor === Polar || ctor === Dashboard) &&
+      !("sharedContext" in opts);
+    const finalOptions = injects ? { ...opts, sharedContext: shared } : opts;
+    const chart = new ctor(finalOptions);
     owned.add(chart);
     (chart as any).onDispose(() => owned.delete(chart));
     return chart;
@@ -76,17 +115,21 @@ export function cryChart(_options: Record<string, unknown> = {}) {
         const pending = [...owned], errors: unknown[] = [];
         owned.clear();
         for (const chart of pending) try { chart.dispose(); } catch (error) { errors.push(error); }
+        if (ownsShared) try { shared!.dispose(); } catch (error) { errors.push(error); }
         if (errors.length) throw new AggregateError(errors, 'Some chart disposal callbacks failed');
       }
     },
     isDisposed: () => disposed,
     /** Live charts owned by this context; disposed charts are released immediately. */
     getChartCount: () => owned.size,
+    /** Shared WebGL2 context used by this context; undefined when not enabled. */
+    getSharedContext: () => shared,
   };
 }
 export const version = "1.0.6";
 export class Dashboard {
   readonly root: HTMLDivElement;
+  private readonly sharedContext?: SharedWebGLContext | null;
   private cells = new Map<any, HTMLDivElement>();
   private children = new Set<any>();
   private events = new EventHub();
@@ -101,6 +144,7 @@ export class Dashboard {
         ? document.getElementById(options.container)
         : (options.container ?? document.body);
     if (!container) throw new Error("Dashboard container was not found");
+    this.sharedContext = options.sharedContext;
     this.root = document.createElement("div");
     this.columns = options.numberOfColumns ?? 2;
     this.rows = options.numberOfRows ?? 2;
@@ -113,7 +157,17 @@ export class Dashboard {
     cell.style.cssText = `min-height:0;min-width:0;grid-column:${(options.columnIndex ?? 0) + 1}/span ${options.columnSpan ?? 1};grid-row:${(options.rowIndex ?? 0) + 1}/span ${options.rowSpan ?? 1}`;
     this.root.append(cell);
     let chart: T;
-    try { chart = new Ctor({ ...options, container: cell }); }
+    const inject =
+      this.sharedContext &&
+      (Ctor === ChartXY || Ctor === Polar) &&
+      !("sharedContext" in options);
+    try {
+      chart = new Ctor({
+        ...options,
+        ...(inject ? { sharedContext: this.sharedContext } : {}),
+        container: cell,
+      });
+    }
     catch (error) { cell.remove(); throw error; }
     this.cells.set(chart, cell);
     this.children.add(chart);
