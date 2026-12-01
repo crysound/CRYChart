@@ -111,6 +111,9 @@ export class SharedContextCore {
   private readonly antialias: boolean;
   private readonly ownsCanvas: boolean;
   private readonly clients = new Set<SharedChartClient>();
+  private observer?: IntersectionObserver;
+  private readonly observedRoots = new Map<Element, SharedChartClient>();
+  private readonly offscreenClients = new Set<SharedChartClient>();
   private gl: WebGL2RenderingContext | null = null;
   private attempted = false;
   private disposed = false;
@@ -207,7 +210,7 @@ export class SharedContextCore {
       available: active && !this.gl!.isContextLost(),
       disposed: this.disposed,
       registeredCharts: this.clients.size,
-      offscreenCharts: 0,
+      offscreenCharts: this.offscreenClients.size,
       backingWidth: active && this.canvas ? this.canvas.width : 0,
       backingHeight: active && this.canvas ? this.canvas.height : 0,
       chartDraws: this.chartDraws,
@@ -220,11 +223,35 @@ export class SharedContextCore {
 
   register(client: SharedChartClient): void {
     if (this.disposed) throw new Error("SharedWebGLContext has been disposed");
+    if (this.clients.has(client)) return;
     this.clients.add(client);
+    if (this.cullOffscreen && typeof IntersectionObserver === "function") {
+      if (!this.observer) {
+        this.observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              const targetClient = this.observedRoots.get(entry.target);
+              if (!targetClient) continue;
+              const offscreen = !entry.isIntersecting;
+              if (offscreen) this.offscreenClients.add(targetClient);
+              else this.offscreenClients.delete(targetClient);
+              targetClient.setOffscreen?.(offscreen);
+            }
+          },
+          { threshold: 0 },
+        );
+      }
+      this.observedRoots.set(client.root, client);
+      this.observer.observe(client.root);
+    }
   }
 
   unregister(client: SharedChartClient): void {
     this.clients.delete(client);
+    this.offscreenClients.delete(client);
+    if (this.observedRoots.delete(client.root)) {
+      this.observer?.unobserve(client.root);
+    }
   }
 
   beginChartDraw(pixelWidth: number, pixelHeight: number): boolean {
@@ -275,6 +302,10 @@ export class SharedContextCore {
     if (this.disposed) return;
     this.disposed = true;
     this.pendingPresent = undefined;
+    this.observer?.disconnect();
+    this.observer = undefined;
+    this.observedRoots.clear();
+    this.offscreenClients.clear();
     this.clients.clear();
     if (this.canvas) {
       if (this.gl) {

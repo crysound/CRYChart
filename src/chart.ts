@@ -162,6 +162,8 @@ export class ChartXY {
   private sharedCore?: SharedContextCore;
   private sharedPresent: CanvasRenderingContext2D | null = null;
   private sharedClient?: SharedChartClient;
+  private sharedOffscreen = false;
+  private sharedDeferred = false;
   private heatmapRenderer?: DataRendererHeatmap;
   private heatmapPalettes = new Map<
     number,
@@ -298,7 +300,10 @@ export class ChartXY {
         const sharedCore = sharedContextCore(this.renderer.sharedContext);
         this.sharedCore = sharedCore;
         this.sharedPresent = data.getContext("2d");
-        const client: SharedChartClient = { root };
+        const client: SharedChartClient = {
+          root,
+          setOffscreen: (offscreen) => this.setSharedOffscreen(offscreen),
+        };
         this.sharedClient = client;
         sharedCore.register(client);
         this.cleanups.push(() => sharedCore.unregister(client));
@@ -987,8 +992,26 @@ export class ChartXY {
   protected cancelAxisScrollAnimations(){for(const axis of this.scrollingAxes)axis.cancelScrollAnimation();this.scrollingAxes.clear();}
   protected hasPendingAnimationFrame():boolean{return this.visible&&!this.disposed&&(this.hasPendingAxisScrollAnimations()||this.series.some(series=>series.hasPendingHighlight?.()));}
   protected cancelScheduledAnimation():void{this.cancelAxisScrollAnimations();for(const series of this.series)series.cancelHighlightAnimation?.();}
+  private setSharedOffscreen(offscreen: boolean) {
+    if (offscreen === this.sharedOffscreen || this.disposed) return;
+    this.sharedOffscreen = offscreen;
+    if (offscreen) {
+      if (this.frame && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(this.frame);
+        this.frame = 0;
+        this.sharedDeferred = true;
+      }
+    } else if (this.sharedDeferred) {
+      this.sharedDeferred = false;
+      this.invalidate();
+    }
+  }
   invalidate() {
     if (this.disposed || this.frame || this.rendering || !this.root) return;
+    if (this.sharedOffscreen) {
+      this.sharedDeferred = true;
+      return;
+    }
     if (typeof requestAnimationFrame === "function")
       this.frame = requestAnimationFrame(timestamp => {
         this.frame = 0;
