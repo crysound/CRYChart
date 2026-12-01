@@ -15,12 +15,17 @@ const outputPath =
 function sampleWindowsGpuProcessMB() {
   if (process.platform !== "win32") return null;
   try {
+    // Isolate strictly to the dedicated port-9223 test Chrome instance's GPU child process
+    // (ParentProcessId matching the --remote-debugging-port=9223 browser process); never
+    // fall back to summing unrelated Chrome instances.
     const script =
-      "$procs = Get-CimInstance Win32_Process -Filter \"Name='chrome.exe'\" | Where-Object { $_.CommandLine -like '*--type=gpu-process*' -and $_.CommandLine -like '*--user-data-dir=*visible-chrome*' }; " +
-      "if (-not $procs) { $procs = Get-CimInstance Win32_Process -Filter \"Name='chrome.exe'\" | Where-Object { $_.CommandLine -like '*--type=gpu-process*' }; } " +
+      "$browser = Get-CimInstance Win32_Process -Filter \"Name='chrome.exe'\" | Where-Object { $_.CommandLine -like '*--remote-debugging-port=9223*' -and $_.CommandLine -notlike '*--type=*' } | Select-Object -First 1; " +
+      "if (-not $browser) { '' ; exit 0 }; " +
+      "$procs = @(Get-CimInstance Win32_Process -Filter \"Name='chrome.exe'\" | Where-Object { $_.ParentProcessId -eq $browser.ProcessId -and $_.CommandLine -like '*--type=gpu-process*' }); " +
+      "if ($procs.Count -eq 0) { '' ; exit 0 }; " +
       "$ws = ($procs | Measure-Object -Property WorkingSetSize -Sum).Sum; " +
       "$pm = ($procs | Measure-Object -Property PrivatePageCount -Sum).Sum; " +
-      "@{ workingSetMB = [math]::Round($ws / 1MB, 2); privateMB = [math]::Round($pm / 1MB, 2); count = @($procs).Count } | ConvertTo-Json -Compress";
+      "@{ browserPid = $browser.ProcessId; gpuPid = $procs[0].ProcessId; workingSetMB = [math]::Round($ws / 1MB, 2); privateMB = [math]::Round($pm / 1MB, 2); count = $procs.Count } | ConvertTo-Json -Compress";
     const out = execFileSync("powershell.exe", ["-NoProfile", "-Command", script], {
       encoding: "utf8",
       windowsHide: true,

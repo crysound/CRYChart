@@ -735,12 +735,15 @@ try {
       lc.dispose();
       const chartCountAfterDispose = shared.getChartCount();
 
-      // Scrollable offscreen culling test (50 charts, cullOffscreen: true).
+      // Scrollable offscreen culling + offscreen context-loss/restore test (50 charts, cullOffscreen: true).
       root.replaceChildren();
       const scroller = document.createElement("div");
       scroller.style.cssText = "width:500px;height:400px;overflow-y:auto;border:1px solid #333;";
       root.append(scroller);
-      const scrollLc = lib.cryChart({ sharedContextOptions: { cullOffscreen: true } });
+      const scrollSharedCanvas = document.createElement("canvas");
+      const scrollLc = lib.cryChart({
+        sharedContextOptions: { canvas: scrollSharedCanvas, cullOffscreen: true },
+      });
       const scrollShared = scrollLc.getSharedContext();
       const scrollCharts = [];
       const renderCounts = new Array(50).fill(0);
@@ -749,8 +752,14 @@ try {
         box.style.cssText = "width:460px;height:200px;margin-bottom:8px;";
         scroller.append(box);
         const c = scrollLc.ChartXY({ container: box });
+        c.getDefaultAxisX().setInterval({ start: 0, end: 10, stopAxisAfter: true });
+        c.getDefaultAxisY().setInterval({ start: 0, end: 10, stopAxisAfter: true });
         const s = c.addLineSeries();
-        s.appendSamples({ x: [0, 1], y: [0, 1] });
+        s.setStrokeStyle(
+          new lib.SolidLine({ fillStyle: new lib.SolidFill({ color: RED }), thickness: 6 }),
+        );
+        s.appendSamples({ x: [0, 5, 10], y: [5, 5, 5] });
+        c.renderNow();
         c.on("render", () => { renderCounts[i]++; });
         scrollCharts.push({ chart: c, series: s });
       }
@@ -761,10 +770,10 @@ try {
 
       // Stream data for 2 seconds while scrolled to bottom.
       const streamStart = performance.now();
-      let stepX = 2;
+      let stepX = 11;
       while (performance.now() - streamStart < 2000) {
         for (let i = 0; i < scrollCharts.length; i++) {
-          scrollCharts[i].series.appendSamples({ x: [stepX], y: [Math.sin(stepX + i)] });
+          scrollCharts[i].series.appendSamples({ x: [stepX], y: [5] });
         }
         stepX += 1;
         await new Promise((r) => setTimeout(r, 50));
@@ -772,9 +781,58 @@ try {
       const topOffscreenRendersDuringStream = renderCounts.slice(0, 10).reduce((a, b) => a + b, 0);
       const bottomVisibleRendersDuringStream = renderCounts.slice(45).reduce((a, b) => a + b, 0);
 
-      // Scroll back to top and confirm top charts resume within frames.
-      scroller.scrollTop = 0;
-      const topResumed = await waitUntil(() => renderCounts[0] > 0 && renderCounts[1] > 0, 2000);
+      // Trigger context loss & restore while top charts remain offscreen; mutate top charts to GREEN.
+      const scrollGl = origGetContext.call(scrollSharedCanvas, "webgl2");
+      const scrollLoseExt = scrollGl.getExtension("WEBGL_lose_context");
+      scrollLoseExt.loseContext();
+      const scrollLostObserved = await waitUntil(() => scrollShared.getStats().contextLosses === 1);
+      for (let i = 0; i < 2; i++) {
+        scrollCharts[i].series.setStrokeStyle(
+          new lib.SolidLine({ fillStyle: new lib.SolidFill({ color: GREEN }), thickness: 6 }),
+        );
+      }
+      scrollLoseExt.restoreContext();
+      const scrollRestoredObserved = await waitUntil(
+        () => scrollShared.getStats().contextRestores === 1,
+      );
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const topOffscreenRendersAfterRestore = renderCounts[0] + renderCounts[1];
+
+      // Observe re-entry via IntersectionObserver, scroll back to top, and verify top charts
+      // render GREEN pixels on the very next animation frame after becoming intersecting.
+      const topResumedInOneFrame = await new Promise((resolve) => {
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            probe.disconnect();
+            resolve({ resumed: false, framesAfterVisible: -1, green0: 0, green1: 0 });
+          }
+        }, 2000);
+        const probe = new IntersectionObserver((ioEntries) => {
+          if (settled || !ioEntries.some((e) => e.isIntersecting)) return;
+          probe.disconnect();
+          // After IntersectionObserver marks chart visible -> invalidate() schedules 1 rAF;
+          // check immediately on the next rAF after that callback runs.
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              const green0 = sampleMatches(scrollCharts[0].chart, isGreen);
+              const green1 = sampleMatches(scrollCharts[1].chart, isGreen);
+              resolve({
+                resumed: renderCounts[0] > 0 && renderCounts[1] > 0 && green0 > 0 && green1 > 0,
+                framesAfterVisible: 1,
+                green0,
+                green1,
+              });
+            });
+          });
+        }, { threshold: 0 });
+        probe.observe(scrollCharts[0].chart.root);
+        scroller.scrollTop = 0;
+      });
       scrollLc.dispose();
 
       return {
@@ -790,7 +848,10 @@ try {
         offscreenCountAtBottom,
         topOffscreenRendersDuringStream,
         bottomVisibleRendersDuringStream,
-        topResumed,
+        scrollLostObserved,
+        scrollRestoredObserved,
+        topOffscreenRendersAfterRestore,
+        topResumedInOneFrame,
       };
     } finally {
       HTMLCanvasElement.prototype.getContext = origGetContext;
@@ -818,7 +879,12 @@ try {
   assert.ok(sharedResult.offscreenCountAtBottom >= 30);
   assert.equal(sharedResult.topOffscreenRendersDuringStream, 0);
   assert.ok(sharedResult.bottomVisibleRendersDuringStream > 0);
-  assert.equal(sharedResult.topResumed, true);
+  assert.equal(sharedResult.scrollLostObserved, true);
+  assert.equal(sharedResult.scrollRestoredObserved, true);
+  assert.equal(sharedResult.topOffscreenRendersAfterRestore, 0);
+  assert.equal(sharedResult.topResumedInOneFrame.resumed, true);
+  assert.ok(sharedResult.topResumedInOneFrame.green0 > 0);
+  assert.ok(sharedResult.topResumedInOneFrame.green1 > 0);
   evidence.checks.push(
     "SharedWebGLContext renders 50 mixed charts with 1 WebGL2 context, restores all 50 with fresh pixels, and culls offscreen charts",
   );
