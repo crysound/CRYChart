@@ -6,12 +6,12 @@ CRYChart 是 **CRYSOUND 为 OpenTest 定制的前端渲染库**，基于 TypeScr
 
 CRYChart 面向 OpenTest 的数据可视化场景，提供流式数据绘制、交互坐标轴、游标、二维和三维图表。绘图使用 WebGL2，并提供 Canvas 回退。
 
-`1.0.6` 通过复用未变化的拓扑，减少三维网格和线框绘制的内存分配，保留原始采样值及几何遍历顺序。
+`1.0.7` 新增可选的共享 WebGL2 上下文模式（`SharedWebGLContext`），允许同一页面的多张二维图表（`ChartXY` / `Polar`）共用单个 WebGL2 上下文以突破浏览器上下文数量限制，默认独立上下文行为保持不变。
 
 ## 在应用中安装
 
 ```powershell
-pnpm add --save-exact @crysound/crychart@1.0.6 --registry=https://registry.npmjs.org/
+pnpm add --save-exact @crysound/crychart@1.0.7 --registry=https://registry.npmjs.org/
 ```
 
 提交应用的锁文件，后续执行 `pnpm install --frozen-lockfile`。包入口和旧 `crychart` 包名的迁移方式见 [npm 使用说明](docs/npm-usage.md)。
@@ -46,6 +46,28 @@ line.appendSamples({ y: new Float32Array([1, 2, 3]) }, { start: 0, step: 0.001 }
 // 组件卸载时释放图表和绘图资源。
 context.dispose()
 ```
+
+### 共享 WebGL2 上下文（多张二维图可选启用）
+
+同屏渲染大量 `ChartXY` / `Polar` 图表时，可维护页面级 `SharedWebGLContext` 单例并传给 `cryChart({ sharedContext })`：
+
+```ts
+import { cryChart, SharedWebGLContext } from '@crysound/crychart'
+
+let shared: SharedWebGLContext | undefined
+export function getAppSharedWebGLContext() {
+  return shared && !shared.isDisposed()
+    ? shared
+    : (shared = new SharedWebGLContext({ cullOffscreen: true }))
+}
+
+const context = cryChart({ sharedContext: getAppSharedWebGLContext() })
+const chart = context.ChartXY({ container: document.getElementById('chart')! })
+// 请先销毁图表/上下文，再销毁外部创建的 SharedWebGLContext。
+context.dispose()
+```
+
+说明：仅支持 `ChartXY` 和 `Polar`（`Chart3D` 保持独立上下文，显式传入 `sharedContext` 会抛出 `UnsupportedFeatureError`）；共享模式下 `chart.canvas` 为 2D 展示画布；抗锯齿由共享上下文的 `antialias` 控制；离屏图表会暂停排帧及动画，回到视口后自动恢复。完整说明见 [CHANGELOG.md](CHANGELOG.md)。
 
 包提供 ES 模块、CommonJS、浏览器脚本和 TypeScript 类型声明。浏览器脚本的全局对象为 `CRYChart`。主题入口为 `@crysound/crychart/themes`。
 

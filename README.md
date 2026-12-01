@@ -6,12 +6,12 @@ CRYChart is a **frontend rendering library built by CRYSOUND for OpenTest**, wri
 
 Designed for OpenTest's data visualization needs, CRYChart provides streaming data rendering, interactive axes, cursors, and 2D and 3D charts. It uses WebGL2 for rendering, with a Canvas fallback.
 
-Version `1.0.6` reduces 3D mesh and wireframe allocations by reusing unchanged topology while preserving sample values and ordered geometry.
+Version `1.0.7` adds an opt-in `SharedWebGLContext` mode so multiple 2D charts (`ChartXY` and `Polar`) share a single WebGL2 context without hitting browser WebGL context limits, while keeping the default per-chart mode unchanged.
 
 ## Install in an application
 
 ```powershell
-pnpm add --save-exact @crysound/crychart@1.0.6 --registry=https://registry.npmjs.org/
+pnpm add --save-exact @crysound/crychart@1.0.7 --registry=https://registry.npmjs.org/
 ```
 
 Commit the application's lockfile and use `pnpm install --frozen-lockfile` for repeatable installs. See the [npm usage guide](docs/npm-usage.md) for package entry points and migration from the old `crychart` name.
@@ -48,6 +48,28 @@ line.appendSamples({ y: new Float32Array([1, 2, 3]) }, { start: 0, step: 0.001 }
 // Dispose of charts and rendering resources when the component unmounts.
 context.dispose()
 ```
+
+### Shared WebGL2 context (opt-in for many 2D charts)
+
+When rendering many `ChartXY` / `Polar` instances on one page, create a page-level `SharedWebGLContext` singleton and pass it to `cryChart({ sharedContext })`:
+
+```ts
+import { cryChart, SharedWebGLContext } from '@crysound/crychart'
+
+let shared: SharedWebGLContext | undefined
+export function getAppSharedWebGLContext() {
+  return shared && !shared.isDisposed()
+    ? shared
+    : (shared = new SharedWebGLContext({ cullOffscreen: true }))
+}
+
+const context = cryChart({ sharedContext: getAppSharedWebGLContext() })
+const chart = context.ChartXY({ container: document.getElementById('chart')! })
+// Dispose charts/contexts before disposing an externally created SharedWebGLContext.
+context.dispose()
+```
+
+Notes: `SharedWebGLContext` applies to `ChartXY` and `Polar` only (`Chart3D` keeps its own WebGL2 context and throws `UnsupportedFeatureError` if passed `sharedContext` explicitly); `chart.canvas` uses a 2D presentation context in shared mode; MSAA is controlled by `SharedContextOptions.antialias`; offscreen charts pause scheduled redraws/animations until visible again. See [CHANGELOG.md](CHANGELOG.md) for full details.
 
 The package provides ES modules, CommonJS, a browser script, and TypeScript declarations. The browser script exposes the `CRYChart` global. Themes are available through `@crysound/crychart/themes`.
 

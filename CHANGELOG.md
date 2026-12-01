@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to `@crysound/crychart` are documented in this file.
+
+## [1.0.7] - 2026-12-01
+
+### Added
+- `SharedWebGLContext`, `SharedContextOptions`, and `SharedWebGLContextStats` for optional single-context WebGL2 rendering across multiple 2D charts.
+- `cryChart({ sharedContext | sharedContextOptions })` (`CryChartOptions`) and `getSharedContext()` on the returned context, with automatic injection for `ChartXY`, `Polar`, and `Dashboard` children.
+- `ChartOptions.sharedContext` (`SharedWebGLContext | null`), allowing per-chart opt-in or opt-out (`null`) from a `cryChart()`-level shared context.
+- `FrameworkChartOptions.sharedContext` in `createCRYChartAdapter`.
+- Offscreen render culling via `IntersectionObserver` (`cullOffscreen`, enabled by default in shared mode).
+
+### Behavior Notes
+- **2D charts only**: Shared WebGL2 contexts support `ChartXY` and `Polar` (including GPU heatmaps and `experimentalLineCoverage`). Passing `sharedContext` explicitly to `Chart3D` throws `UnsupportedFeatureError`; `cryChart()` and `Dashboard` do not inject `sharedContext` into `Chart3D`.
+- **2D presentation canvas**: In shared mode, each chart's data layer (`chart.canvas`) is presented as a 2D canvas, so `chart.canvas.getContext('webgl2')` returns `null`.
+- **Context-level antialiasing**: Per-chart `antialias` does not take effect in shared mode; MSAA is controlled by `SharedContextOptions.antialias` (defaults to `false`).
+- **Offscreen culling**: When `cullOffscreen` is enabled (default), offscreen charts defer scheduled `requestAnimationFrame` draws (including animations) until they re-enter the viewport, where animations resume from the current timestamp. Explicit `renderNow()` and `captureFrame()` / `exportToImage()` calls still render synchronously.
+- **Context loss and restoration**: When the shared WebGL2 context is lost, all charts sharing it freeze on their last rendered 2D frame (unless resized while lost, which clears the backing canvas as in default mode) and automatically redraw once the context is restored.
+- **Disposal order**: Dispose all charts registered to an externally created `SharedWebGLContext` before calling `sharedContext.dispose()`.
+
+## [1.0.6] - 2026-11-30
+- Reduced 3D mesh and wireframe allocations by reusing unchanged topology while preserving sample values and ordered geometry.

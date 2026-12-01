@@ -5147,6 +5147,7 @@
         "tests/shared-webgl-chart.test.ts::shared ChartXY renderNow follows resize -> baseline -> clear -> draw -> 2D drawImage order",
         "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
         "tests/shared-webgl-chart.test.ts::two differently sized shared charts track backingResizes accurately across A, B, A and A, A",
+        "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
         "tests/spline-default-points.test.ts::non-Spline defaults retain unmeasured policies except public-probed Point size7",
         "tests/ui-public-values.test.ts::public cursor grid and marker fields agree with drawing policies and legend row height controls total layout",
         "tests/viewport-culling.test.ts::bounds extend on append and recompute after clear, retention wrap, and data rebinding",
@@ -5816,7 +5817,8 @@
       "status": "mapped",
       "scenarios": [
         "tests/chart-public-api-map.test.ts::image export composes canvas layers converts bytes forwards options and revokes download URLs",
-        "tests/shared-webgl-chart.test.ts::captureFrame composites underlay, data canvas, and overlay in shared mode"
+        "tests/shared-webgl-chart.test.ts::captureFrame composites underlay, data canvas, and overlay in shared mode",
+        "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen"
       ]
     },
     {
@@ -6234,6 +6236,13 @@
         "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
         "tests/shared-webgl-chart.test.ts::shared canvas webglcontextrestored triggers crychartcontextrestored and queues a rAF frame",
         "tests/shared-webgl-chart.test.ts::two differently sized shared charts track backingResizes accurately across A, B, A and A, A",
+        "tests/shared-webgl-offscreen.test.ts::cullOffscreen: false does not construct an IntersectionObserver",
+        "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
+        "tests/shared-webgl-offscreen.test.ts::going offscreen cancels a pending rAF and reschedules one frame upon re-entering viewport",
+        "tests/shared-webgl-offscreen.test.ts::missing global IntersectionObserver works without error as if culling is disabled",
+        "tests/shared-webgl-offscreen.test.ts::offscreen shared chart skips scheduling rAF on invalidate",
+        "tests/shared-webgl-offscreen.test.ts::offscreenCharts stats and observer unobserve/disconnect lifecycle are cleaned up properly",
+        "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state",
         "tests/spline-default-points.test.ts::custom Palette实际传入活跃索引且getter是返回的同一对象",
         "tests/spline-default-points.test.ts::non-Spline defaults retain unmeasured policies except public-probed Point size7",
         "tests/spline-default-points.test.ts::完整custom Theme直接对象优先且不被dataColors改写",
@@ -6666,6 +6675,13 @@
         "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
         "tests/shared-webgl-chart.test.ts::shared canvas webglcontextrestored triggers crychartcontextrestored and queues a rAF frame",
         "tests/shared-webgl-chart.test.ts::two differently sized shared charts track backingResizes accurately across A, B, A and A, A",
+        "tests/shared-webgl-offscreen.test.ts::cullOffscreen: false does not construct an IntersectionObserver",
+        "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
+        "tests/shared-webgl-offscreen.test.ts::going offscreen cancels a pending rAF and reschedules one frame upon re-entering viewport",
+        "tests/shared-webgl-offscreen.test.ts::missing global IntersectionObserver works without error as if culling is disabled",
+        "tests/shared-webgl-offscreen.test.ts::offscreen shared chart skips scheduling rAF on invalidate",
+        "tests/shared-webgl-offscreen.test.ts::offscreenCharts stats and observer unobserve/disconnect lifecycle are cleaned up properly",
+        "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state",
         "tests/spline-default-points.test.ts::custom Palette实际传入活跃索引且getter是返回的同一对象",
         "tests/spline-default-points.test.ts::non-Spline defaults retain unmeasured policies except public-probed Point size7",
         "tests/spline-default-points.test.ts::完整custom Theme直接对象优先且不被dataColors改写",
@@ -7640,7 +7656,10 @@
       "scenarios": [
         "tests/axis-resume-notification.test.ts::resuming a saved interval notifies once and schedules an automatic-fit frame",
         "tests/chart3d-camera-change-event.test.ts::camera changes publish the actual copied cameraLocation after effective rendering, not on unchanged setters",
-        "tests/chart3d-camera-change-event.test.ts::viewport and coordinate-domain changes publish once without looping on the page mesh updates or pure data changes"
+        "tests/chart3d-camera-change-event.test.ts::viewport and coordinate-domain changes publish once without looping on the page mesh updates or pure data changes",
+        "tests/shared-webgl-offscreen.test.ts::missing global IntersectionObserver works without error as if culling is disabled",
+        "tests/shared-webgl-offscreen.test.ts::offscreen shared chart skips scheduling rAF on invalidate",
+        "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state"
       ]
     },
     {
@@ -7951,6 +7970,10 @@
         "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
         "tests/shared-webgl-chart.test.ts::shared canvas webglcontextrestored triggers crychartcontextrestored and queues a rAF frame",
         "tests/shared-webgl-chart.test.ts::two differently sized shared charts track backingResizes accurately across A, B, A and A, A",
+        "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
+        "tests/shared-webgl-offscreen.test.ts::missing global IntersectionObserver works without error as if culling is disabled",
+        "tests/shared-webgl-offscreen.test.ts::offscreen shared chart skips scheduling rAF on invalidate",
+        "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state",
         "tests/tdf-cursor-format.test.ts::consumer fourth-row override and hidden titles keep their structure, rich cell styles and exact raw input",
         "tests/tdf-cursor-format.test.ts::finite heat header uses the hit LUT color and one-decimal display without changing the hit or source intensity",
         "tests/tdf-cursor-format.test.ts::heatmap default value rows carry the active LUT units for finite, zero and missing values",
@@ -20574,6 +20597,7 @@
         "tests/shared-webgl-chart.test.ts::shared ChartXY renderNow follows resize -> baseline -> clear -> draw -> 2D drawImage order",
         "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
         "tests/shared-webgl-chart.test.ts::two differently sized shared charts track backingResizes accurately across A, B, A and A, A",
+        "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
         "tests/xy-default-raw-fit.test.ts::Legacy compatibility: explicit XY fit margins retain padding instead of using the new default policy",
         "tests/xy-default-raw-fit.test.ts::default XY Y-fit matches observed Native TimeWave ${observed.channel} raw extrema and stays stable",
         "tests/xy-default-raw-fit.test.ts::default XY multiple points keep raw data bounds through automatic frames and fit requests"
@@ -26047,6 +26071,13 @@
         "tests/shared-webgl-entry.test.ts::cryChart disposes internally created sharedContext on dispose() but leaves externally passed one alive",
         "tests/shared-webgl-entry.test.ts::cryChart validates conflicting, invalid, and disposed sharedContext options",
         "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D",
+        "tests/shared-webgl-offscreen.test.ts::cullOffscreen: false does not construct an IntersectionObserver",
+        "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
+        "tests/shared-webgl-offscreen.test.ts::going offscreen cancels a pending rAF and reschedules one frame upon re-entering viewport",
+        "tests/shared-webgl-offscreen.test.ts::missing global IntersectionObserver works without error as if culling is disabled",
+        "tests/shared-webgl-offscreen.test.ts::offscreen shared chart skips scheduling rAF on invalidate",
+        "tests/shared-webgl-offscreen.test.ts::offscreenCharts stats and observer unobserve/disconnect lifecycle are cleaned up properly",
+        "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state",
         "tests/shared-webgl-renderer.test.ts::DataRenderer falls back to canvas2d in auto mode and throws in webgl2 mode when sharedContext is unavailable",
         "tests/shared-webgl-renderer.test.ts::DataRenderer with renderer canvas2d ignores sharedContext without calling acquire",
         "tests/shared-webgl-renderer.test.ts::DataRenderer with sharedContext never calls webgl2 on data canvas",
@@ -26088,6 +26119,13 @@
         "tests/shared-webgl-entry.test.ts::cryChart disposes internally created sharedContext on dispose() but leaves externally passed one alive",
         "tests/shared-webgl-entry.test.ts::cryChart validates conflicting, invalid, and disposed sharedContext options",
         "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D",
+        "tests/shared-webgl-offscreen.test.ts::cullOffscreen: false does not construct an IntersectionObserver",
+        "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
+        "tests/shared-webgl-offscreen.test.ts::going offscreen cancels a pending rAF and reschedules one frame upon re-entering viewport",
+        "tests/shared-webgl-offscreen.test.ts::missing global IntersectionObserver works without error as if culling is disabled",
+        "tests/shared-webgl-offscreen.test.ts::offscreen shared chart skips scheduling rAF on invalidate",
+        "tests/shared-webgl-offscreen.test.ts::offscreenCharts stats and observer unobserve/disconnect lifecycle are cleaned up properly",
+        "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state",
         "tests/shared-webgl-renderer.test.ts::DataRenderer falls back to canvas2d in auto mode and throws in webgl2 mode when sharedContext is unavailable",
         "tests/shared-webgl-renderer.test.ts::DataRenderer with renderer canvas2d ignores sharedContext without calling acquire",
         "tests/shared-webgl-renderer.test.ts::DataRenderer with sharedContext never calls webgl2 on data canvas",
@@ -26138,7 +26176,10 @@
         "tests/shared-webgl-context.test.ts::SharedWebGLContext presents synchronously after drawArrays with copy composite mode",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext resizes shared canvas only when pixel dimensions change and clamps to 1x1",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext tracks webglcontextlost and webglcontextrestored events",
-        "tests/shared-webgl-context.test.ts::SharedWebGLContext.getStats returns the exact documented key set"
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext.getStats returns the exact documented key set",
+        "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
+        "tests/shared-webgl-offscreen.test.ts::missing global IntersectionObserver works without error as if culling is disabled",
+        "tests/shared-webgl-offscreen.test.ts::offscreenCharts stats and observer unobserve/disconnect lifecycle are cleaned up properly"
       ]
     },
     {
@@ -34841,7 +34882,12 @@
       "signature": "8261c401c760ec278a8812713579c20747529f26d9d9cde66b4a178c94f7e002",
       "status": "mapped",
       "scenarios": [
-        "tests/chart-public-values.test.ts::public chart surfaces own their DOM layers backing dimensions engine aliases and visual lifecycle"
+        "tests/chart-public-values.test.ts::public chart surfaces own their DOM layers backing dimensions engine aliases and visual lifecycle",
+        "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
+        "tests/shared-webgl-offscreen.test.ts::going offscreen cancels a pending rAF and reschedules one frame upon re-entering viewport",
+        "tests/shared-webgl-offscreen.test.ts::offscreen shared chart skips scheduling rAF on invalidate",
+        "tests/shared-webgl-offscreen.test.ts::offscreenCharts stats and observer unobserve/disconnect lifecycle are cleaned up properly",
+        "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state"
       ]
     },
     {
@@ -40918,7 +40964,7 @@
       "paths": [
         "crychart:version"
       ],
-      "signature": "5cb4316afde7ff02f1e3d67b4a1bef2fab4b5c2fc53cfa58599faadc19c466bc",
+      "signature": "a053e23611f0ce0b8009cd7e76fce981af22a39ec5249ff86eb14908cf441001",
       "status": "mapped",
       "scenarios": [
         "tests/gallery-catalog.test.ts::gallery identity follows the native package and points to its local entry"
@@ -72560,6 +72606,206 @@
         {
           "file": "tests/shared-webgl-entry.test.ts",
           "expression": "assert.equal(shared.getChartCount(), 0)"
+        }
+      ]
+    },
+    "tests/shared-webgl-offscreen.test.ts::cullOffscreen: false does not construct an IntersectionObserver": {
+      "file": "tests/shared-webgl-offscreen.test.ts",
+      "name": "cullOffscreen: false does not construct an IntersectionObserver",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(io.instances.length, 0)"
+        }
+      ]
+    },
+    "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen": {
+      "file": "tests/shared-webgl-offscreen.test.ts",
+      "name": "explicit renderNow and captureFrame continue working while chart is offscreen",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(shared.getStats().blits, blitsBefore + 1)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(blob instanceof Blob, true)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(shared.getStats().blits, blitsBefore + 2)"
+        }
+      ]
+    },
+    "tests/shared-webgl-offscreen.test.ts::going offscreen cancels a pending rAF and reschedules one frame upon re-entering viewport": {
+      "file": "tests/shared-webgl-offscreen.test.ts",
+      "name": "going offscreen cancels a pending rAF and reschedules one frame upon re-entering viewport",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(dom.frames.size, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(cancelled, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(dom.frames.size, 0)"
+        }
+      ]
+    },
+    "tests/shared-webgl-offscreen.test.ts::missing global IntersectionObserver works without error as if culling is disabled": {
+      "file": "tests/shared-webgl-offscreen.test.ts",
+      "name": "missing global IntersectionObserver works without error as if culling is disabled",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(shared.getStats().offscreenCharts, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(dom.frames.size, 1)"
+        }
+      ]
+    },
+    "tests/shared-webgl-offscreen.test.ts::offscreen shared chart skips scheduling rAF on invalidate": {
+      "file": "tests/shared-webgl-offscreen.test.ts",
+      "name": "offscreen shared chart skips scheduling rAF on invalidate",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(dom.frames.size, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(io.instances.length, 1)"
+        }
+      ]
+    },
+    "tests/shared-webgl-offscreen.test.ts::offscreenCharts stats and observer unobserve/disconnect lifecycle are cleaned up properly": {
+      "file": "tests/shared-webgl-offscreen.test.ts",
+      "name": "offscreenCharts stats and observer unobserve/disconnect lifecycle are cleaned up properly",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(io.instances.length, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.deepEqual(observer.observed, [chartA.root, chartB.root])"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(shared.getStats().offscreenCharts, 2)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(shared.getStats().offscreenCharts, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(shared.getStats().offscreenCharts, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.deepEqual(observer.unobserved, [chartA.root])"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(observer.disconnected, true)"
+        }
+      ]
+    },
+    "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state": {
+      "file": "tests/shared-webgl-offscreen.test.ts",
+      "name": "returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(dom.frames.size, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal((chart as any).sharedDeferred, true)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(dom.frames.size, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal((chart as any).sharedDeferred, false)"
         }
       ]
     },
