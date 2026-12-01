@@ -24,6 +24,11 @@ export * from './polar-heatmap.js';
 export * from './polar-series.js';
 export * from './mesh3d.js';
 export * from "./adapters/opentest.js";
+export {
+  SharedWebGLContext,
+  type SharedContextOptions,
+  type SharedWebGLContextStats,
+} from "./shared-webgl-context.js";
 import { ChartXY, Chart3D, Polar, type ChartOptions } from "./chart.js";
 import {
   Pie,

@@ -25905,6 +25905,113 @@
       ]
     },
     {
+      "id": "SharedWebGLContext.constructor",
+      "kind": "constructor",
+      "source": "src/shared-webgl-context.ts",
+      "paths": [
+        "crychart:SharedWebGLContext"
+      ],
+      "signature": "27b2a376ae5ecee87bbab318dca9809e3e62d8e0d2fc886d9ffbe1458b8637e3",
+      "status": "mapped",
+      "scenarios": [
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext acquires WebGL2 lazily once with exact context attributes",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose preserves externally owned canvas and enforces exclusive active binding",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose releases internal canvas, rejects further registration, and is idempotent",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext handles unavailable WebGL2, throwing getContext, and missing document",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext present guards skip drawImage on invalid state, dimension mismatch, or null ctx",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext presents synchronously after drawArrays with copy composite mode",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext resets complete WebGL2 baseline before each chart draw and ends on TEXTURE0",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext resizes shared canvas only when pixel dimensions change and clamps to 1x1",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext tracks webglcontextlost and webglcontextrestored events",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext validates constructor options and internal core lookup",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext.getStats returns the exact documented key set"
+      ]
+    },
+    {
+      "id": "SharedWebGLContext.dispose",
+      "kind": "method",
+      "source": "src/shared-webgl-context.ts",
+      "paths": [
+        "SharedWebGLContext.dispose"
+      ],
+      "signature": "bb294253172c400781d8bd25c82fb55482e36696d3c6bf70d184f7c7c2a6c501",
+      "status": "mapped",
+      "scenarios": [
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext acquires WebGL2 lazily once with exact context attributes",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose preserves externally owned canvas and enforces exclusive active binding",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose releases internal canvas, rejects further registration, and is idempotent",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext handles unavailable WebGL2, throwing getContext, and missing document",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext present guards skip drawImage on invalid state, dimension mismatch, or null ctx",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext presents synchronously after drawArrays with copy composite mode",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext resets complete WebGL2 baseline before each chart draw and ends on TEXTURE0",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext resizes shared canvas only when pixel dimensions change and clamps to 1x1",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext tracks webglcontextlost and webglcontextrestored events",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext.getStats returns the exact documented key set"
+      ]
+    },
+    {
+      "id": "SharedWebGLContext.getChartCount",
+      "kind": "method",
+      "source": "src/shared-webgl-context.ts",
+      "paths": [
+        "SharedWebGLContext.getChartCount"
+      ],
+      "signature": "1481ec8cfb9fb3611938163aaa224055085f9de290f22bb28fd497c8225b1167",
+      "status": "mapped",
+      "scenarios": [
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose releases internal canvas, rejects further registration, and is idempotent"
+      ]
+    },
+    {
+      "id": "SharedWebGLContext.getStats",
+      "kind": "method",
+      "source": "src/shared-webgl-context.ts",
+      "paths": [
+        "SharedWebGLContext.getStats"
+      ],
+      "signature": "a8adac4c39cd29ce19e6b993282cb00e28fb4b492c8b51c08ede52ae090a9992",
+      "status": "mapped",
+      "scenarios": [
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext acquires WebGL2 lazily once with exact context attributes",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext handles unavailable WebGL2, throwing getContext, and missing document",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext present guards skip drawImage on invalid state, dimension mismatch, or null ctx",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext presents synchronously after drawArrays with copy composite mode",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext resizes shared canvas only when pixel dimensions change and clamps to 1x1",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext tracks webglcontextlost and webglcontextrestored events",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext.getStats returns the exact documented key set"
+      ]
+    },
+    {
+      "id": "SharedWebGLContext.isAvailable",
+      "kind": "method",
+      "source": "src/shared-webgl-context.ts",
+      "paths": [
+        "SharedWebGLContext.isAvailable"
+      ],
+      "signature": "55b00798214f7ca00db3cedeaa2e5b18478b4fa47291e459cfb4e415bc8061dc",
+      "status": "mapped",
+      "scenarios": [
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext acquires WebGL2 lazily once with exact context attributes",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose preserves externally owned canvas and enforces exclusive active binding",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose releases internal canvas, rejects further registration, and is idempotent",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext handles unavailable WebGL2, throwing getContext, and missing document",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext tracks webglcontextlost and webglcontextrestored events"
+      ]
+    },
+    {
+      "id": "SharedWebGLContext.isDisposed",
+      "kind": "method",
+      "source": "src/shared-webgl-context.ts",
+      "paths": [
+        "SharedWebGLContext.isDisposed"
+      ],
+      "signature": "55b00798214f7ca00db3cedeaa2e5b18478b4fa47291e459cfb4e415bc8061dc",
+      "status": "mapped",
+      "scenarios": [
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose releases internal canvas, rejects further registration, and is idempotent"
+      ]
+    },
+    {
       "id": "SimpleShadingStyle.constructor",
       "kind": "constructor",
       "source": "src/core/styles.ts",
@@ -31826,6 +31933,28 @@
         "crychart:SeriesXY"
       ],
       "signature": "fdfdd1deab1f81d7551da31a7ea35dc3d44aea0c02c377c28cf3e8912faf11c7",
+      "status": "type-only",
+      "scenarios": []
+    },
+    {
+      "id": "type:SharedContextOptions",
+      "kind": "type",
+      "source": "src/shared-webgl-context.ts",
+      "paths": [
+        "crychart:SharedContextOptions"
+      ],
+      "signature": "a95da290f10b1e5d95a9c2ed6c90ec7fd45666a2bf5ded59c81d43c3b9262bcf",
+      "status": "type-only",
+      "scenarios": []
+    },
+    {
+      "id": "type:SharedWebGLContextStats",
+      "kind": "type",
+      "source": "src/shared-webgl-context.ts",
+      "paths": [
+        "crychart:SharedWebGLContextStats"
+      ],
+      "signature": "4b22c4a6ab0e01a6b01039f01387e7ec5370b65490de702e9884138280da5111",
       "status": "type-only",
       "scenarios": []
     },
@@ -45363,6 +45492,38 @@
         }
       ]
     },
+    "tests/axis-tick-strategy-type.test.ts::同类型styler重配置仍保留字体对象和formatter，公开getter保持字符串": {
+      "file": "tests/axis-tick-strategy-type.test.ts",
+      "name": "同类型styler重配置仍保留字体对象和formatter，公开getter保持字符串",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/axis-tick-strategy-type.test.ts",
+          "expression": "assert.equal(reconfigured,original)"
+        },
+        {
+          "file": "tests/axis-tick-strategy-type.test.ts",
+          "expression": "assert.equal(reconfigured!.getMajorTickStyle(),previousStyle)"
+        },
+        {
+          "file": "tests/axis-tick-strategy-type.test.ts",
+          "expression": "assert.equal(reconfigured!.getMajorTickStyle().getLabelFont(),font)"
+        },
+        {
+          "file": "tests/axis-tick-strategy-type.test.ts",
+          "expression": "assert.equal(reconfigured!.getCursorFormatter(),formatter)"
+        },
+        {
+          "file": "tests/axis-tick-strategy-type.test.ts",
+          "expression": "assert.equal(axis.getTickStrategy(),AxisTickStrategies.Time)"
+        },
+        {
+          "file": "tests/axis-tick-strategy-type.test.ts",
+          "expression": "assert.equal(axis.formatCursorValue(1.25),'V1.250')"
+        }
+      ]
+    },
     "tests/axis-tick-strategy-type.test.ts::类型由setter选择，白盒可见状态变化不伪造Empty或其他类型": {
       "file": "tests/axis-tick-strategy-type.test.ts",
       "name": "类型由setter选择，白盒可见状态变化不伪造Empty或其他类型",
@@ -45396,38 +45557,6 @@
         {
           "file": "tests/axis-tick-strategy-type.test.ts",
           "expression": "assert.equal(axis.getTickStrategy(),AxisTickStrategies[expected])"
-        }
-      ]
-    },
-    "tests/axis-tick-strategy-type.test.ts::同类型styler重配置仍保留字体对象和formatter，公开getter保持字符串": {
-      "file": "tests/axis-tick-strategy-type.test.ts",
-      "name": "同类型styler重配置仍保留字体对象和formatter，公开getter保持字符串",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/axis-tick-strategy-type.test.ts",
-          "expression": "assert.equal(reconfigured,original)"
-        },
-        {
-          "file": "tests/axis-tick-strategy-type.test.ts",
-          "expression": "assert.equal(reconfigured!.getMajorTickStyle(),previousStyle)"
-        },
-        {
-          "file": "tests/axis-tick-strategy-type.test.ts",
-          "expression": "assert.equal(reconfigured!.getMajorTickStyle().getLabelFont(),font)"
-        },
-        {
-          "file": "tests/axis-tick-strategy-type.test.ts",
-          "expression": "assert.equal(reconfigured!.getCursorFormatter(),formatter)"
-        },
-        {
-          "file": "tests/axis-tick-strategy-type.test.ts",
-          "expression": "assert.equal(axis.getTickStrategy(),AxisTickStrategies.Time)"
-        },
-        {
-          "file": "tests/axis-tick-strategy-type.test.ts",
-          "expression": "assert.equal(axis.formatCursorValue(1.25),'V1.250')"
         }
       ]
     },
@@ -51883,9 +52012,9 @@
         }
       ]
     },
-    "tests/cursor-empty-axis-title.test.ts::标题和单位分别配置时各轴独立选列，显式X/Y标题继续显示": {
+    "tests/cursor-empty-axis-title.test.ts::共享单调X仍使用原生X标题行和保留空中列的组件行": {
       "file": "tests/cursor-empty-axis-title.test.ts",
-      "name": "标题和单位分别配置时各轴独立选列，显式X/Y标题继续显示",
+      "name": "共享单调X仍使用原生X标题行和保留空中列的组件行",
       "dynamic": false,
       "explicit": false,
       "assertions": [
@@ -51899,15 +52028,27 @@
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.equal(rows[0][0].component,series)"
+          "expression": "assert.equal(rows.length,3)"
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.deepEqual(rows.slice(1),specification.expected,JSON.stringify(specification))"
+          "expression": "assert.deepEqual(rows[0],[{text:'2.00 ms'}])"
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.deepEqual(series.getSample(1),{x:2,y:3.5})"
+          "expression": "assert.equal(row.length,3)"
+        },
+        {
+          "file": "tests/cursor-empty-axis-title.test.ts",
+          "expression": "assert.equal(row[0].component,component)"
+        },
+        {
+          "file": "tests/cursor-empty-axis-title.test.ts",
+          "expression": "assert.equal(row[1],'')"
+        },
+        {
+          "file": "tests/cursor-empty-axis-title.test.ts",
+          "expression": "assert.deepEqual(row[2],cell(text))"
         }
       ]
     },
@@ -51951,9 +52092,9 @@
         }
       ]
     },
-    "tests/cursor-empty-axis-title.test.ts::共享单调X仍使用原生X标题行和保留空中列的组件行": {
+    "tests/cursor-empty-axis-title.test.ts::无标题坐标行在百万点命中时保持单值结构": {
       "file": "tests/cursor-empty-axis-title.test.ts",
-      "name": "共享单调X仍使用原生X标题行和保留空中列的组件行",
+      "name": "无标题坐标行在百万点命中时保持单值结构",
       "dynamic": false,
       "explicit": false,
       "assertions": [
@@ -51967,27 +52108,51 @@
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.equal(rows.length,3)"
+          "expression": "assert.equal(rows[0][0].component,series)"
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.deepEqual(rows[0],[{text:'2.00 ms'}])"
+          "expression": "assert.deepEqual(rows.slice(1),[[cell('0')],[cell('0.64')]])"
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.equal(row.length,3)"
+          "expression": "assert.equal(hits[0].x,0)"
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.equal(row[0].component,component)"
+          "expression": "assert.equal(hits[0].y,y)"
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.equal(row[1],'')"
+          "expression": "assert.deepEqual(series.getSample(0),{x:0,y})"
+        }
+      ]
+    },
+    "tests/cursor-empty-axis-title.test.ts::标题和单位分别配置时各轴独立选列，显式X/Y标题继续显示": {
+      "file": "tests/cursor-empty-axis-title.test.ts",
+      "name": "标题和单位分别配置时各轴独立选列，显式X/Y标题继续显示",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/cursor-empty-axis-title.test.ts",
+          "expression": "assert.ok(hits.length>0)"
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.deepEqual(row[2],cell(text))"
+          "expression": "assert.ok(Array.isArray(rows))"
+        },
+        {
+          "file": "tests/cursor-empty-axis-title.test.ts",
+          "expression": "assert.equal(rows[0][0].component,series)"
+        },
+        {
+          "file": "tests/cursor-empty-axis-title.test.ts",
+          "expression": "assert.deepEqual(rows.slice(1),specification.expected,JSON.stringify(specification))"
+        },
+        {
+          "file": "tests/cursor-empty-axis-title.test.ts",
+          "expression": "assert.deepEqual(series.getSample(1),{x:2,y:3.5})"
         }
       ]
     },
@@ -52068,42 +52233,6 @@
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
           "expression": "assert.equal(heat.solveNearest(chart.translateCoordinate({x:.5,y:.5},chart.coordsAxis,chart.coordsClient))!.intensity,3.5)"
-        }
-      ]
-    },
-    "tests/cursor-empty-axis-title.test.ts::无标题坐标行在百万点命中时保持单值结构": {
-      "file": "tests/cursor-empty-axis-title.test.ts",
-      "name": "无标题坐标行在百万点命中时保持单值结构",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.ok(hits.length>0)"
-        },
-        {
-          "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.ok(Array.isArray(rows))"
-        },
-        {
-          "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.equal(rows[0][0].component,series)"
-        },
-        {
-          "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.deepEqual(rows.slice(1),[[cell('0')],[cell('0.64')]])"
-        },
-        {
-          "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.equal(hits[0].x,0)"
-        },
-        {
-          "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.equal(hits[0].y,y)"
-        },
-        {
-          "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.deepEqual(series.getSample(0),{x:0,y})"
         }
       ]
     },
@@ -56875,31 +57004,15 @@
         }
       ]
     },
-    "tests/heatmap-default-fill.test.ts::省略 theme 的 ChartXY 使用 darkGold 热图样式": {
+    "tests/heatmap-default-fill.test.ts::custom dark 的三个显式热图字段优先于继承默认，dataColors 不暗中改写它们": {
       "file": "tests/heatmap-default-fill.test.ts",
-      "name": "省略 theme 的 ChartXY 使用 darkGold 热图样式",
+      "name": "custom dark 的三个显式热图字段优先于继承默认，dataColors 不暗中改写它们",
       "dynamic": false,
       "explicit": false,
       "assertions": [
         {
           "file": "tests/heatmap-default-fill.test.ts",
-          "expression": "assert.deepEqual(rgba(chart.addHeatmapGridSeries({columns: 1, rows: 1}).getFillStyle()), expected.darkGold[0])"
-        },
-        {
-          "file": "tests/heatmap-default-fill.test.ts",
-          "expression": "assert.ok(fill instanceof SolidFill, '真实存储必须是主题提供的 SolidFill')"
-        }
-      ]
-    },
-    "tests/heatmap-default-fill.test.ts::通用 dataColors 六色保持原样，不由热图默认色表替换": {
-      "file": "tests/heatmap-default-fill.test.ts",
-      "name": "通用 dataColors 六色保持原样，不由热图默认色表替换",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/heatmap-default-fill.test.ts",
-          "expression": "assert.deepEqual(theme.dataColors.map(c => [c.getR(), c.getG(), c.getB(), c.getA()]), original)"
+          "expression": "assert.equal(add(chart, kind).getFillStyle(), fill)"
         }
       ]
     },
@@ -56920,22 +57033,6 @@
         {
           "file": "tests/heatmap-default-fill.test.ts",
           "expression": "assert.deepEqual(rgba(b.addHeatmapGridSeries({columns: 1, rows: 1}).getFillStyle()), expected.darkGold[0])"
-        }
-      ]
-    },
-    "tests/heatmap-default-fill.test.ts::未取证的附加主题不注入猜测的热图默认值": {
-      "file": "tests/heatmap-default-fill.test.ts",
-      "name": "未取证的附加主题不注入猜测的热图默认值",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/heatmap-default-fill.test.ts",
-          "expression": "assert.equal(theme[field], undefined)"
-        },
-        {
-          "file": "tests/heatmap-default-fill.test.ts",
-          "expression": "assert.equal(chart.addHeatmapGridSeries({columns: 1, rows: 1}).getFillStyle(), undefined)"
         }
       ]
     },
@@ -56963,6 +57060,38 @@
         }
       ]
     },
+    "tests/heatmap-default-fill.test.ts::未取证的附加主题不注入猜测的热图默认值": {
+      "file": "tests/heatmap-default-fill.test.ts",
+      "name": "未取证的附加主题不注入猜测的热图默认值",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/heatmap-default-fill.test.ts",
+          "expression": "assert.equal(theme[field], undefined)"
+        },
+        {
+          "file": "tests/heatmap-default-fill.test.ts",
+          "expression": "assert.equal(chart.addHeatmapGridSeries({columns: 1, rows: 1}).getFillStyle(), undefined)"
+        }
+      ]
+    },
+    "tests/heatmap-default-fill.test.ts::省略 theme 的 ChartXY 使用 darkGold 热图样式": {
+      "file": "tests/heatmap-default-fill.test.ts",
+      "name": "省略 theme 的 ChartXY 使用 darkGold 热图样式",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/heatmap-default-fill.test.ts",
+          "expression": "assert.deepEqual(rgba(chart.addHeatmapGridSeries({columns: 1, rows: 1}).getFillStyle()), expected.darkGold[0])"
+        },
+        {
+          "file": "tests/heatmap-default-fill.test.ts",
+          "expression": "assert.ok(fill instanceof SolidFill, '真实存储必须是主题提供的 SolidFill')"
+        }
+      ]
+    },
     "tests/heatmap-default-fill.test.ts::自有 dark 别名和 custom dark 继承 darkGold 的热图色序": {
       "file": "tests/heatmap-default-fill.test.ts",
       "name": "自有 dark 别名和 custom dark 继承 darkGold 的热图色序",
@@ -56979,47 +57108,35 @@
         }
       ]
     },
-    "tests/heatmap-default-fill.test.ts::custom dark 的三个显式热图字段优先于继承默认，dataColors 不暗中改写它们": {
+    "tests/heatmap-default-fill.test.ts::通用 dataColors 六色保持原样，不由热图默认色表替换": {
       "file": "tests/heatmap-default-fill.test.ts",
-      "name": "custom dark 的三个显式热图字段优先于继承默认，dataColors 不暗中改写它们",
+      "name": "通用 dataColors 六色保持原样，不由热图默认色表替换",
       "dynamic": false,
       "explicit": false,
       "assertions": [
         {
           "file": "tests/heatmap-default-fill.test.ts",
-          "expression": "assert.equal(add(chart, kind).getFillStyle(), fill)"
+          "expression": "assert.deepEqual(theme.dataColors.map(c => [c.getR(), c.getG(), c.getB(), c.getA()]), original)"
         }
       ]
     },
-    "tests/heatmap-fill-style.test.ts::${kind}：读取已设置的真实调色板对象": {
+    "tests/heatmap-fill-style.test.ts::${kind}：SolidFill 与 emptyFill 原样读回且读取不修改数据": {
       "file": "tests/heatmap-fill-style.test.ts",
-      "name": "${kind}：读取已设置的真实调色板对象",
+      "name": "${kind}：SolidFill 与 emptyFill 原样读回且读取不修改数据",
       "dynamic": true,
       "explicit": false,
       "assertions": [
-        {
-          "file": "tests/heatmap-fill-style.test.ts",
-          "expression": "assert.equal(heat.setFillStyle(fill), heat)"
-        },
         {
           "file": "tests/heatmap-fill-style.test.ts",
           "expression": "assert.equal(heat.getFillStyle(), fill)"
         },
         {
           "file": "tests/heatmap-fill-style.test.ts",
-          "expression": "assert.equal(heat.getFillStyle().getPalette(), fill.getPalette())"
+          "expression": "assert.deepEqual(state(heat), before)"
         },
         {
           "file": "tests/heatmap-fill-style.test.ts",
-          "expression": "assert.equal(heat.getFillStyle().getPalette().getUnits(), 'dB')"
-        },
-        {
-          "file": "tests/heatmap-fill-style.test.ts",
-          "expression": "assert.deepEqual([fallback.getR(), fallback.getG(), fallback.getB(), fallback.getA()], [17, 19, 23, 77])"
-        },
-        {
-          "file": "tests/heatmap-fill-style.test.ts",
-          "expression": "assert.deepEqual(state(heat), before, 'getter 不修改数据或修订计数')"
+          "expression": "assert.deepEqual([...heat.data], originalData)"
         }
       ]
     },
@@ -57059,23 +57176,35 @@
         }
       ]
     },
-    "tests/heatmap-fill-style.test.ts::${kind}：SolidFill 与 emptyFill 原样读回且读取不修改数据": {
+    "tests/heatmap-fill-style.test.ts::${kind}：读取已设置的真实调色板对象": {
       "file": "tests/heatmap-fill-style.test.ts",
-      "name": "${kind}：SolidFill 与 emptyFill 原样读回且读取不修改数据",
+      "name": "${kind}：读取已设置的真实调色板对象",
       "dynamic": true,
       "explicit": false,
       "assertions": [
+        {
+          "file": "tests/heatmap-fill-style.test.ts",
+          "expression": "assert.equal(heat.setFillStyle(fill), heat)"
+        },
         {
           "file": "tests/heatmap-fill-style.test.ts",
           "expression": "assert.equal(heat.getFillStyle(), fill)"
         },
         {
           "file": "tests/heatmap-fill-style.test.ts",
-          "expression": "assert.deepEqual(state(heat), before)"
+          "expression": "assert.equal(heat.getFillStyle().getPalette(), fill.getPalette())"
         },
         {
           "file": "tests/heatmap-fill-style.test.ts",
-          "expression": "assert.deepEqual([...heat.data], originalData)"
+          "expression": "assert.equal(heat.getFillStyle().getPalette().getUnits(), 'dB')"
+        },
+        {
+          "file": "tests/heatmap-fill-style.test.ts",
+          "expression": "assert.deepEqual([fallback.getR(), fallback.getG(), fallback.getB(), fallback.getA()], [17, 19, 23, 77])"
+        },
+        {
+          "file": "tests/heatmap-fill-style.test.ts",
+          "expression": "assert.deepEqual(state(heat), before, 'getter 不修改数据或修订计数')"
         }
       ]
     },
@@ -71019,6 +71148,594 @@
         }
       ]
     },
+    "tests/shared-webgl-context.test.ts::SharedWebGLContext acquires WebGL2 lazily once with exact context attributes": {
+      "file": "tests/shared-webgl-context.test.ts",
+      "name": "SharedWebGLContext acquires WebGL2 lazily once with exact context attributes",
+      "dynamic": false,
+      "explicit": true,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(fake.getContextCalls.length, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().available, false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().backingWidth, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().backingHeight, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.isAvailable(), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(fake.getContextCalls.length, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(fake.getContextCalls[0]!.kind, \"webgl2\")"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.deepEqual(fake.getContextCalls[0]!.attrs, { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: false, })"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(msaaCtx.isAvailable(), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(msaaFake.getContextCalls[0]!.attrs.antialias, true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(sharedContextCore(msaaCtx).cullOffscreen, false)"
+        }
+      ]
+    },
+    "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose preserves externally owned canvas and enforces exclusive active binding": {
+      "file": "tests/shared-webgl-context.test.ts",
+      "name": "SharedWebGLContext dispose preserves externally owned canvas and enforces exclusive active binding",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.isAvailable(), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.throws( () => new SharedWebGLContext({ canvas: externalFake.canvas }), /already bound to an active SharedWebGLContext/i, )"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(externalFake.getGL()!.loseContextCalls, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(externalFake.canvas.width, 640)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(externalFake.canvas.height, 360)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(externalFake.listeners.get(\"webglcontextlost\")?.size ?? 0, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(externalFake.listeners.get(\"webglcontextrestored\")?.size ?? 0, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(reused.isAvailable(), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(sharedContextCore(reused).acquire(), externalFake.getGL())"
+        }
+      ]
+    },
+    "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose releases internal canvas, rejects further registration, and is idempotent": {
+      "file": "tests/shared-webgl-context.test.ts",
+      "name": "SharedWebGLContext dispose releases internal canvas, rejects further registration, and is idempotent",
+      "dynamic": false,
+      "explicit": true,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getChartCount(), 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.isAvailable(), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.isDisposed(), false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.isDisposed(), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getChartCount(), 0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(internalFake.getGL()!.loseContextCalls, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(internalFake.canvas.width, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(internalFake.canvas.height, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(internalFake.listeners.get(\"webglcontextlost\")?.size ?? 0, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(internalFake.listeners.get(\"webglcontextrestored\")?.size ?? 0, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(core.acquire(), null)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.throws(() => core.register(client), /disposed/i)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.doesNotThrow(() => core.unregister(client))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.doesNotThrow(() => ctx.dispose())"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(unusedFake.canvas.width, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(unusedFake.canvas.height, 1)"
+        }
+      ]
+    },
+    "tests/shared-webgl-context.test.ts::SharedWebGLContext handles unavailable WebGL2, throwing getContext, and missing document": {
+      "file": "tests/shared-webgl-context.test.ts",
+      "name": "SharedWebGLContext handles unavailable WebGL2, throwing getContext, and missing document",
+      "dynamic": false,
+      "explicit": true,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(nullCtx.isAvailable(), false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(sharedContextCore(nullCtx).beginChartDraw(320, 240), false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(nullCtx.getStats().available, false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(nullFake.getContextCalls.length, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(throwCtx.isAvailable(), false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(sharedContextCore(throwCtx).beginChartDraw(320, 240), false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(throwCtx.getStats().available, false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(noDocCtx.isAvailable(), false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(sharedContextCore(noDocCtx).beginChartDraw(100, 100), false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(noDocCtx.getStats().available, false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(noDocCtx.getStats().backingWidth, 0)"
+        }
+      ]
+    },
+    "tests/shared-webgl-context.test.ts::SharedWebGLContext present guards skip drawImage on invalid state, dimension mismatch, or null ctx": {
+      "file": "tests/shared-webgl-context.test.ts",
+      "name": "SharedWebGLContext present guards skip drawImage on invalid state, dimension mismatch, or null ctx",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(target2d.records.length, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().blits, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(core.beginChartDraw(300, 200), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(core.beginChartDraw(300, 200), false)"
+        }
+      ]
+    },
+    "tests/shared-webgl-context.test.ts::SharedWebGLContext presents synchronously after drawArrays with copy composite mode": {
+      "file": "tests/shared-webgl-context.test.ts",
+      "name": "SharedWebGLContext presents synchronously after drawArrays with copy composite mode",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(core.beginChartDraw(320, 200), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(drawArraysIndex >= 0 && drawImageIndex > drawArraysIndex)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(blit)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.deepEqual(blit.args, [fake.canvas, 0, 0])"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(blit.globalCompositeOperation, \"copy\")"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(blit.globalAlpha, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(blit.imageSmoothingEnabled, false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(target2d.records.at(-1)!.name, \"restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(target2d.getSavedDepth(), 0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().blits, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().chartDraws, 1)"
+        }
+      ]
+    },
+    "tests/shared-webgl-context.test.ts::SharedWebGLContext resets complete WebGL2 baseline before each chart draw and ends on TEXTURE0": {
+      "file": "tests/shared-webgl-context.test.ts",
+      "name": "SharedWebGLContext resets complete WebGL2 baseline before each chart draw and ends on TEXTURE0",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(gl)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(core.beginChartDraw(320, 180), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"bindFramebuffer\", [gl.DRAW_FRAMEBUFFER, null]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"bindFramebuffer\", [gl.READ_FRAMEBUFFER, null]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"drawBuffers\", [[gl.BACK]]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"readBuffer\", [gl.BACK]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"bindVertexArray\", [null]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"disableVertexAttribArray\", [i]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"vertexAttribDivisor\", [i, 0]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"bindBuffer\", [target, null]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"bindTransformFeedback\", [gl.TRANSFORM_FEEDBACK, null]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"activeTexture\", [gl.TEXTURE0 + unit]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"bindSampler\", [unit, null]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.deepEqual( activeTexCalls.map((call: SharedGLCall) => call.args[0]), [gl.TEXTURE0 + 2, gl.TEXTURE0 + 1, gl.TEXTURE0], )"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(activeTexCalls.at(-1)!.args[0], gl.TEXTURE0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"pixelStorei\", [gl.UNPACK_ALIGNMENT, 4]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"pixelStorei\", [gl.PACK_ALIGNMENT, 4]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"pixelStorei\", [gl.UNPACK_ROW_LENGTH, 0]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"pixelStorei\", [gl.UNPACK_SKIP_ROWS, 0]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"pixelStorei\", [gl.UNPACK_SKIP_PIXELS, 0]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"pixelStorei\", [gl.UNPACK_IMAGE_HEIGHT, 0]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"pixelStorei\", [gl.UNPACK_SKIP_IMAGES, 0]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"pixelStorei\", [gl.UNPACK_FLIP_Y_WEBGL, false]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"pixelStorei\", [gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"useProgram\", [null]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"colorMask\", [true, true, true, true]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"depthMask\", [true]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"stencilMask\", [0xff]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"disable\", [cap]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"enable\", [gl.BLEND]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"enable\", [gl.DITHER]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"blendEquationSeparate\", [gl.FUNC_ADD, gl.FUNC_ADD]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"blendFuncSeparate\", [gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"viewport\", [0, 0, 320, 180]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"scissor\", [0, 0, 320, 180]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"clearColor\", [0, 0, 0, 0]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"clear\", [gl.COLOR_BUFFER_BIT]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(sharedContextCore(zeroAttribCtx).beginChartDraw(100, 100), true)"
+        }
+      ]
+    },
+    "tests/shared-webgl-context.test.ts::SharedWebGLContext resizes shared canvas only when pixel dimensions change and clamps to 1x1": {
+      "file": "tests/shared-webgl-context.test.ts",
+      "name": "SharedWebGLContext resizes shared canvas only when pixel dimensions change and clamps to 1x1",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(core.beginChartDraw(300, 200), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(core.beginChartDraw(400, 100), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().backingResizes, 2)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(fake.canvas.width, 400)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(fake.canvas.height, 100)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().backingWidth, 400)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().backingHeight, 100)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(core.beginChartDraw(0, 0), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(fake.canvas.width, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(fake.canvas.height, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().backingResizes, 3)"
+        }
+      ]
+    },
+    "tests/shared-webgl-context.test.ts::SharedWebGLContext tracks webglcontextlost and webglcontextrestored events": {
+      "file": "tests/shared-webgl-context.test.ts",
+      "name": "SharedWebGLContext tracks webglcontextlost and webglcontextrestored events",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.isAvailable(), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(lostEvent.defaultPrevented, true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().contextLosses, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().available, false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(core.beginChartDraw(300, 200), false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().contextRestores, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().available, true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(core.beginChartDraw(300, 200), true)"
+        }
+      ]
+    },
+    "tests/shared-webgl-context.test.ts::SharedWebGLContext validates constructor options and internal core lookup": {
+      "file": "tests/shared-webgl-context.test.ts",
+      "name": "SharedWebGLContext validates constructor options and internal core lookup",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.throws(() => new SharedWebGLContext(5 as any), TypeError)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.throws(() => new SharedWebGLContext(null as any), TypeError)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.throws(() => new SharedWebGLContext({ canvas: {} as any }), TypeError)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.throws(() => new SharedWebGLContext({ canvas: null as any }), TypeError)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.throws(() => sharedContextCore({} as any), TypeError)"
+        }
+      ]
+    },
+    "tests/shared-webgl-context.test.ts::SharedWebGLContext.getStats returns the exact documented key set": {
+      "file": "tests/shared-webgl-context.test.ts",
+      "name": "SharedWebGLContext.getStats returns the exact documented key set",
+      "dynamic": false,
+      "explicit": true,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.deepEqual(Object.keys(stats).sort(), [ \"available\", \"backingHeight\", \"backingResizes\", \"backingWidth\", \"blits\", \"chartDraws\", \"contextLosses\", \"contextRestores\", \"disposed\", \"offscreenCharts\", \"registeredCharts\", ])"
+        }
+      ]
+    },
     "tests/source-visibility.test.ts::nonmonotonic or nonfinite hidden X prevents source visibility optimization": {
       "file": "tests/source-visibility.test.ts",
       "name": "nonmonotonic or nonfinite hidden X prevents source visibility optimization",
@@ -72063,82 +72780,6 @@
         }
       ]
     },
-    "tests/spline-default-points.test.ts::默认与独立chart从0开始，dark别名和custom dark不丢字段": {
-      "file": "tests/spline-default-points.test.ts",
-      "name": "默认与独立chart从0开始，dark别名和custom dark不丢字段",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.deepEqual(rgba(a.addSplineSeries().getPointFillStyle()),defaults.palettes.darkGold.pointSeriesFillStyle.values[1].rgba)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.deepEqual(rgba(b.addSplineSeries().getPointFillStyle()),defaults.palettes.darkGold.pointSeriesFillStyle.values[0].rgba)"
-        }
-      ]
-    },
-    "tests/spline-default-points.test.ts::完整custom Theme直接对象优先且不被dataColors改写": {
-      "file": "tests/spline-default-points.test.ts",
-      "name": "完整custom Theme直接对象优先且不被dataColors改写",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(s.getPointFillStyle(),fill)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(s.getPointStrokeStyle(),stroke)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(s.getPointSize(),7)"
-        }
-      ]
-    },
-    "tests/spline-default-points.test.ts::显式点覆盖和原样条线宽/31样本/非直线几何保持": {
-      "file": "tests/spline-default-points.test.ts",
-      "name": "显式点覆盖和原样条线宽/31样本/非直线几何保持",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(originalStroke.getThickness(),1.5)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(s.getStrokeStyle().getThickness(),5)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.deepEqual(Array.from({length:31},(_,i)=>s.getSample(i)),points)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.ok(s.drawPacket('line').positions.length>62)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(s.getPointSize(),0)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(s.getPointFillStyle(),emptyFill)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(s.getPointStrokeStyle(),emptyLine)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(s.getCurvePreprocessing(),undefined)"
-        }
-      ]
-    },
     "tests/spline-default-points.test.ts::custom Palette实际传入活跃索引且getter是返回的同一对象": {
       "file": "tests/spline-default-points.test.ts",
       "name": "custom Palette实际传入活跃索引且getter是返回的同一对象",
@@ -72204,6 +72845,82 @@
         {
           "file": "tests/spline-default-points.test.ts",
           "expression": "assert.equal(s.getPointFillStyle(),emptyFill)"
+        }
+      ]
+    },
+    "tests/spline-default-points.test.ts::完整custom Theme直接对象优先且不被dataColors改写": {
+      "file": "tests/spline-default-points.test.ts",
+      "name": "完整custom Theme直接对象优先且不被dataColors改写",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(s.getPointFillStyle(),fill)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(s.getPointStrokeStyle(),stroke)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(s.getPointSize(),7)"
+        }
+      ]
+    },
+    "tests/spline-default-points.test.ts::显式点覆盖和原样条线宽/31样本/非直线几何保持": {
+      "file": "tests/spline-default-points.test.ts",
+      "name": "显式点覆盖和原样条线宽/31样本/非直线几何保持",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(originalStroke.getThickness(),1.5)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(s.getStrokeStyle().getThickness(),5)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.deepEqual(Array.from({length:31},(_,i)=>s.getSample(i)),points)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.ok(s.drawPacket('line').positions.length>62)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(s.getPointSize(),0)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(s.getPointFillStyle(),emptyFill)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(s.getPointStrokeStyle(),emptyLine)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(s.getCurvePreprocessing(),undefined)"
+        }
+      ]
+    },
+    "tests/spline-default-points.test.ts::默认与独立chart从0开始，dark别名和custom dark不丢字段": {
+      "file": "tests/spline-default-points.test.ts",
+      "name": "默认与独立chart从0开始，dark别名和custom dark不丢字段",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.deepEqual(rgba(a.addSplineSeries().getPointFillStyle()),defaults.palettes.darkGold.pointSeriesFillStyle.values[1].rgba)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.deepEqual(rgba(b.addSplineSeries().getPointFillStyle()),defaults.palettes.darkGold.pointSeriesFillStyle.values[0].rgba)"
         }
       ]
     },
@@ -73487,122 +74204,6 @@
         }
       ]
     },
-    "tests/time-minor-integration.test.ts::同型styler保留用户显式字体与emptyFill，计算不会重新激活标签": {
-      "file": "tests/time-minor-integration.test.ts",
-      "name": "同型styler保留用户显式字体与emptyFill，计算不会重新激活标签",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(axis.tickStrategy,strategy)"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(strategy.minor.getLabelFont(),font)"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(strategy.minor.getLabelFillStyle(),emptyFill)"
-        }
-      ]
-    },
-    "tests/time-minor-integration.test.ts::显式emptyFill隐藏文字但保留完整一分钟基础格线，主格线不重复": {
-      "file": "tests/time-minor-integration.test.ts",
-      "name": "显式emptyFill隐藏文字但保留完整一分钟基础格线，主格线不重复",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.deepEqual(layout.minor.map(t=>t.value),Array.from({length:49},(_,i)=>i*60000).filter(v=>!major.has(v)))"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(axis.tickStrategy.minor.getLabelFillStyle(),emptyFill)"
-        }
-      ]
-    },
-    "tests/time-minor-integration.test.ts::小时和微小域不被新默认minor模型改变": {
-      "file": "tests/time-minor-integration.test.ts",
-      "name": "小时和微小域不被新默认minor模型改变",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.ok(axis.tickLayout(620,undefined,()=>1).minor.every(t=>t.label===''))"
-        }
-      ]
-    },
-    "tests/time-minor-integration.test.ts::真实测量入口保留负时间、origin和formatting offset原语义": {
-      "file": "tests/time-minor-integration.test.ts",
-      "name": "真实测量入口保留负时间、origin和formatting offset原语义",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.deepEqual(layout.minor.map(t=>t.value),[-2400000,-2100000,-1500000,-1200000,-600000,-300000])"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(layout.minor[0].label,'-00:40:00')"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(layout.minor[0].label,'23:21:00')"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(axis.formatValue(-2400000),'23:21:00')"
-        }
-      ]
-    },
-    "tests/time-minor-integration.test.ts::自定义formatters原值和完整文本原样输出，一次布局不重复调用同层同值": {
-      "file": "tests/time-minor-integration.test.ts",
-      "name": "自定义formatters原值和完整文本原样输出，一次布局不重复调用同层同值",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(t.label,'M:'+t.value)"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(t.label,'m:'+t.value)"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(new Set(calls).size,calls.length)"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.ok(calls.every(v=>Number(v.slice(1))>=0&&Number(v.slice(1))<=2880000))"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(axis.formatValue(.1234),'C:0.1234')"
-        }
-      ]
-    },
-    "tests/time-minor-integration.test.ts::自定义placement文字和自动peer不被新密度逻辑重排": {
-      "file": "tests/time-minor-integration.test.ts",
-      "name": "自定义placement文字和自动peer不被新密度逻辑重排",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.deepEqual(axis.tickLayout(620,undefined,()=>999),{major:[{value:123.25,label:'主原文'}],minor:[{value:456.75,label:'次原文'}]})"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.deepEqual(axis.tickLayout(620,undefined,()=>999).minor.map(t=>t.value),numericTickPositions(0,2880000,620).minor)"
-        }
-      ]
-    },
     "tests/time-minor-integration.test.ts::Canvas使用与密度计算相同的minor字体并实际绘制，emptyFill仍隐藏": {
       "file": "tests/time-minor-integration.test.ts",
       "name": "Canvas使用与密度计算相同的minor字体并实际绘制，emptyFill仍隐藏",
@@ -73683,6 +74284,162 @@
         }
       ]
     },
+    "tests/time-minor-integration.test.ts::同型styler保留用户显式字体与emptyFill，计算不会重新激活标签": {
+      "file": "tests/time-minor-integration.test.ts",
+      "name": "同型styler保留用户显式字体与emptyFill，计算不会重新激活标签",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(axis.tickStrategy,strategy)"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(strategy.minor.getLabelFont(),font)"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(strategy.minor.getLabelFillStyle(),emptyFill)"
+        }
+      ]
+    },
+    "tests/time-minor-integration.test.ts::小时和微小域不被新默认minor模型改变": {
+      "file": "tests/time-minor-integration.test.ts",
+      "name": "小时和微小域不被新默认minor模型改变",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.ok(axis.tickLayout(620,undefined,()=>1).minor.every(t=>t.label===''))"
+        }
+      ]
+    },
+    "tests/time-minor-integration.test.ts::显式emptyFill隐藏文字但保留完整一分钟基础格线，主格线不重复": {
+      "file": "tests/time-minor-integration.test.ts",
+      "name": "显式emptyFill隐藏文字但保留完整一分钟基础格线，主格线不重复",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.deepEqual(layout.minor.map(t=>t.value),Array.from({length:49},(_,i)=>i*60000).filter(v=>!major.has(v)))"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(axis.tickStrategy.minor.getLabelFillStyle(),emptyFill)"
+        }
+      ]
+    },
+    "tests/time-minor-integration.test.ts::真实测量入口保留负时间、origin和formatting offset原语义": {
+      "file": "tests/time-minor-integration.test.ts",
+      "name": "真实测量入口保留负时间、origin和formatting offset原语义",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.deepEqual(layout.minor.map(t=>t.value),[-2400000,-2100000,-1500000,-1200000,-600000,-300000])"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(layout.minor[0].label,'-00:40:00')"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(layout.minor[0].label,'23:21:00')"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(axis.formatValue(-2400000),'23:21:00')"
+        }
+      ]
+    },
+    "tests/time-minor-integration.test.ts::自定义formatters原值和完整文本原样输出，一次布局不重复调用同层同值": {
+      "file": "tests/time-minor-integration.test.ts",
+      "name": "自定义formatters原值和完整文本原样输出，一次布局不重复调用同层同值",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(t.label,'M:'+t.value)"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(t.label,'m:'+t.value)"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(new Set(calls).size,calls.length)"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.ok(calls.every(v=>Number(v.slice(1))>=0&&Number(v.slice(1))<=2880000))"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(axis.formatValue(.1234),'C:0.1234')"
+        }
+      ]
+    },
+    "tests/time-minor-integration.test.ts::自定义placement文字和自动peer不被新密度逻辑重排": {
+      "file": "tests/time-minor-integration.test.ts",
+      "name": "自定义placement文字和自动peer不被新密度逻辑重排",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.deepEqual(axis.tickLayout(620,undefined,()=>999),{major:[{value:123.25,label:'主原文'}],minor:[{value:456.75,label:'次原文'}]})"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.deepEqual(axis.tickLayout(620,undefined,()=>999).minor.map(t=>t.value),numericTickPositions(0,2880000,620).minor)"
+        }
+      ]
+    },
+    "tests/time-style-boundaries.test.ts::TIME-REVIEW-01：迟绑定主题真正用于Time测量与绘制，默认种子不标显式": {
+      "file": "tests/time-style-boundaries.test.ts",
+      "name": "TIME-REVIEW-01：迟绑定主题真正用于Time测量与绘制，默认种子不标显式",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.equal(r.resolvedMajorFont,'normal normal bold 20px Georgia')"
+        },
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.ok(r.drawn.length>0)"
+        },
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.ok(r.drawn.every((p:any)=>p.font==='normal normal bold 20px Georgia'||p.font==='normal normal bold 10px Georgia'))"
+        },
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.equal(axis.tickStrategy.major.hasLabelFontOverride(),false)"
+        },
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.equal(axis.tickStrategy.minor.hasLabelFontOverride(),false)"
+        },
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.ok(actual.drawn.some(p=>p.text==='00:03:00'&&p.font==='normal normal bold 10px Georgia'))"
+        },
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.ok(actual.measured.some(p=>p.text==='00:03:00'&&p.font==='normal normal bold 10px Georgia'))"
+        },
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.equal(axis.tickStrategy.getMinorTickStyle().getLabelFont().getFamily(),'Georgia')"
+        }
+      ]
+    },
     "tests/time-style-boundaries.test.ts::区间与placement来回切换不遗留默认minor可见性，保留原formatter": {
       "file": "tests/time-style-boundaries.test.ts",
       "name": "区间与placement来回切换不遗留默认minor可见性，保留原formatter",
@@ -73700,6 +74457,22 @@
         {
           "file": "tests/time-style-boundaries.test.ts",
           "expression": "assert.deepEqual(draw(axis,h.theme).drawn.map(p=>p.text),['only-major'])"
+        }
+      ]
+    },
+    "tests/time-style-boundaries.test.ts::域外用户显式开启minor仍生效，默认范围保护不屏蔽用户样式": {
+      "file": "tests/time-style-boundaries.test.ts",
+      "name": "域外用户显式开启minor仍生效，默认范围保护不屏蔽用户样式",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.ok(actual.drawn.some(p=>!['T0','T3600000','T7200000'].includes(p.text)))"
+        },
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.ok(actual.drawn.every(p=>p.font==='normal normal bold 20px Georgia'))"
         }
       ]
     },
@@ -73768,62 +74541,6 @@
         {
           "file": "tests/time-style-boundaries.test.ts",
           "expression": "assert.ok(actual.drawn.some(p=>p.text==='00:03:00'&&p.fill==='rgba(10, 40, 90, 1)'))"
-        }
-      ]
-    },
-    "tests/time-style-boundaries.test.ts::域外用户显式开启minor仍生效，默认范围保护不屏蔽用户样式": {
-      "file": "tests/time-style-boundaries.test.ts",
-      "name": "域外用户显式开启minor仍生效，默认范围保护不屏蔽用户样式",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.ok(actual.drawn.some(p=>!['T0','T3600000','T7200000'].includes(p.text)))"
-        },
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.ok(actual.drawn.every(p=>p.font==='normal normal bold 20px Georgia'))"
-        }
-      ]
-    },
-    "tests/time-style-boundaries.test.ts::TIME-REVIEW-01：迟绑定主题真正用于Time测量与绘制，默认种子不标显式": {
-      "file": "tests/time-style-boundaries.test.ts",
-      "name": "TIME-REVIEW-01：迟绑定主题真正用于Time测量与绘制，默认种子不标显式",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.equal(r.resolvedMajorFont,'normal normal bold 20px Georgia')"
-        },
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.ok(r.drawn.length>0)"
-        },
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.ok(r.drawn.every((p:any)=>p.font==='normal normal bold 20px Georgia'||p.font==='normal normal bold 10px Georgia'))"
-        },
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.equal(axis.tickStrategy.major.hasLabelFontOverride(),false)"
-        },
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.equal(axis.tickStrategy.minor.hasLabelFontOverride(),false)"
-        },
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.ok(actual.drawn.some(p=>p.text==='00:03:00'&&p.font==='normal normal bold 10px Georgia'))"
-        },
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.ok(actual.measured.some(p=>p.text==='00:03:00'&&p.font==='normal normal bold 10px Georgia'))"
-        },
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.equal(axis.tickStrategy.getMinorTickStyle().getLabelFont().getFamily(),'Georgia')"
         }
       ]
     },
