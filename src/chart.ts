@@ -61,6 +61,7 @@ import {resolveInteractionPolicy,getDragInteraction,getWheelInteraction,getDoubl
 import {WorldZoomInput,WorldZoomInstantInput,type WorldZoomStep} from './zoom-clock.js';
 import {DEFAULT_WORLD_ORBIT,createWorldCameraFrame,clampManualCamera3D,worldScale3D,normalizedToWorld3D,worldToNormalized3D,projectWorldNormalized3D,clipWorldSegment3D,orbitWorldCamera3D,zoomWorldCameraStep3D,type WorldCameraFrame,type Projection3D,type Vec3} from './world-camera.js';
 import {createWorldAxisConversion,worldAxisValueToFraction,worldAxisFractionToValue,type WorldAxisConversion} from './world-axis.js';
+import {sharedContextCore,type SharedChartClient,type SharedContextCore,type SharedWebGLContext} from './shared-webgl-context.js';
 
 export interface ChartOptions {
   /** Artifact research switch; this candidate defaults to the world camera. */
@@ -68,6 +69,8 @@ export interface ChartOptions {
   container?: HTMLElement | string;
   antialias?: boolean;
   renderer?: 'auto'|'webgl2'|'canvas2d';
+  /** Share one WebGL2 context across charts (ChartXY/Polar only). null opts out when a cryChart() context injects one. */
+  sharedContext?: SharedWebGLContext | null;
   /** Explicit diagnostic opt-in. Pixel and paired-performance validation is ongoing. */
   experimentalLineBlocks?:boolean;
   /** Display-only extrema candidate; disabled unless an explicit pixel span is supplied. */
@@ -156,6 +159,9 @@ export class ChartXY {
   private observer?: ResizeObserver;
   private overlayContext?: CanvasRenderingContext2D | null;
   private underlayContext?: CanvasRenderingContext2D | null;
+  private sharedCore?: SharedContextCore;
+  private sharedPresent: CanvasRenderingContext2D | null = null;
+  private sharedClient?: SharedChartClient;
   private heatmapRenderer?: DataRendererHeatmap;
   private heatmapPalettes = new Map<
     number,
@@ -268,7 +274,7 @@ export class ChartXY {
       this.underlay = underlay;
       this.overlay = overlay;
       try {
-        this.renderer = new DataRenderer(data, { antialias: options.antialias,renderer:options.renderer,lineCoverageUnion:options.experimentalLineCoverage===true,ownedCoverageFrame:options.experimentalOwnedCoverageFrame===true,gpuClipPolicy:this.gpuClipPolicy });
+        this.renderer = new DataRenderer(data, { antialias: options.antialias,renderer:options.renderer,lineCoverageUnion:options.experimentalLineCoverage===true,ownedCoverageFrame:options.experimentalOwnedCoverageFrame===true,gpuClipPolicy:this.gpuClipPolicy,sharedContext:options.sharedContext??undefined });
       } catch (error) {
         this.cssTextFonts?.dispose();
         root.remove();
@@ -287,6 +293,15 @@ export class ChartXY {
           this.renderNow();
         });
         this.observer.observe(container);
+      }
+      if (this.renderer?.sharedContext) {
+        const sharedCore = sharedContextCore(this.renderer.sharedContext);
+        this.sharedCore = sharedCore;
+        this.sharedPresent = data.getContext("2d");
+        const client: SharedChartClient = { root };
+        this.sharedClient = client;
+        sharedCore.register(client);
+        this.cleanups.push(() => sharedCore.unregister(client));
       }
     }
     this.engine = {
@@ -1468,6 +1483,8 @@ export class ChartXY {
     ctx.drawImage(cache.canvas, r.left, r.top, r.width, r.height);
   }
   protected renderData(packets: DrawPacket[]) {
+    const shared = this.sharedCore;
+    if (shared && !shared.beginChartDraw(this.canvas!.width, this.canvas!.height)) return;
     const grids: DrawPacketHeatmap[] = [];
     for (const s of this.series) {
       if (
@@ -1557,7 +1574,7 @@ export class ChartXY {
       this.heatmapRenderer = new DataRendererHeatmap(
         this.renderer.gl,
         this.canvas,
-        {clipPolicy:this.gpuClipPolicy},
+        {clipPolicy:this.gpuClipPolicy,contextEvents:this.renderer.contextEvents},
       );
     const gl=this.renderer?.gl;
     const rasterTarget=this.gpuClipPolicy==='contained'&&gl?rasterTargetForRect(null,gl.drawingBufferWidth,gl.drawingBufferHeight,this.plot,this.dpr):undefined;
@@ -1571,6 +1588,7 @@ export class ChartXY {
       clear: grids.length === 0,
       rasterTarget,
     });
+    if (shared) shared.present(this.sharedPresent, this.canvas!.width, this.canvas!.height);
   }
   private gpuHeatmap(s: HeatmapSeries) {
     return (
@@ -2590,7 +2608,8 @@ export class Chart3D extends ChartXY {
   private gpuPackets = new Map<number, { key: string; packet: DrawPacket3D; markers?:DrawPacket3D }>();
   private gpuRevision = 0;
   constructor(options: ChartOptions = {}) {
-    super({ ...options, antialias: options.antialias ?? true });
+    if (options.sharedContext) throw new UnsupportedFeatureError('shared WebGL contexts for Chart3D');
+    super({ ...options, sharedContext: null, antialias: options.antialias ?? true });
     this.cameraModel=options.experimental3DCameraModel==='legacy'?'legacy':'world';
     this.axesZ.push(new Axis(this, "z", options.defaultAxisZ));
     this.coordsAxis.z=this.axesZ[0];

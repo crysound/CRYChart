@@ -1,3 +1,6 @@
+import type { TestContext } from "node:test";
+import { chartDocument } from "./chart-document.js";
+
 /** Shared recording WebGL2 + 2D blit + EventTarget harness for shared-context unit tests. */
 export interface SharedGLCall {
   name: string;
@@ -96,6 +99,26 @@ export class FakeSharedWebGL2 {
       "TEXTURE_BINDING_2D",
       "SAMPLER_BINDING",
       "PIXEL_UNPACK_BUFFER_BINDING",
+      "DRAW_FRAMEBUFFER_BINDING",
+      "READ_FRAMEBUFFER_BINDING",
+      "VIEWPORT",
+      "SCISSOR_BOX",
+      "COLOR_CLEAR_VALUE",
+      "COLOR_WRITEMASK",
+      "BLEND_SRC_RGB",
+      "BLEND_SRC_ALPHA",
+      "BLEND_DST_RGB",
+      "BLEND_DST_ALPHA",
+      "BLEND_EQUATION_RGB",
+      "BLEND_EQUATION_ALPHA",
+      "COLOR_ATTACHMENT0",
+      "FRAMEBUFFER_COMPLETE",
+      "R8",
+      "MAX",
+      "DEPTH_TEST_FUNC",
+      "LESS",
+      "LEQUAL",
+      "DEPTH_BUFFER_BIT",
     ];
     constants.forEach((name, index) => {
       this[name] = 0x1000 + index;
@@ -145,7 +168,10 @@ export class FakeSharedWebGL2 {
       "deleteShader",
       "texImage2D",
       "texSubImage2D",
+      "texStorage2D",
       "texParameteri",
+      "framebufferTexture2D",
+      "depthFunc",
       "uniform1i",
       "uniform1f",
       "uniform1fv",
@@ -154,8 +180,10 @@ export class FakeSharedWebGL2 {
       "uniform3f",
       "uniform4f",
       "uniform4fv",
+      "uniformMatrix4fv",
       "drawArrays",
       "drawArraysInstanced",
+      "drawElements",
     ];
     for (const method of methods) {
       this[method] = (...args: any[]) => {
@@ -179,7 +207,29 @@ export class FakeSharedWebGL2 {
   getParameter(pname: number): any {
     if (pname === this.MAX_VERTEX_ATTRIBS) return this.maxVertexAttribs;
     if (pname === this.MAX_TEXTURE_SIZE) return this.maxTextureSize;
+    if (pname === this.VIEWPORT) return [0, 0, this.canvas.width, this.canvas.height];
+    if (pname === this.SCISSOR_BOX) return [0, 0, this.canvas.width, this.canvas.height];
+    if (pname === this.COLOR_CLEAR_VALUE) return [0, 0, 0, 0];
+    if (pname === this.COLOR_WRITEMASK) return [true, true, true, true];
+    if (pname === this.ACTIVE_TEXTURE) return this.TEXTURE0;
     return 0;
+  }
+
+  isEnabled(): boolean {
+    return false;
+  }
+
+  createFramebuffer() {
+    this.calls.push({ name: "createFramebuffer", args: [] });
+    return { kind: "fbo", id: this.nextId++ };
+  }
+
+  deleteFramebuffer(fbo: any) {
+    this.calls.push({ name: "deleteFramebuffer", args: [fbo] });
+  }
+
+  checkFramebufferStatus(): number {
+    return this.FRAMEBUFFER_COMPLETE;
   }
 
   getExtension(name: string): any {
@@ -422,3 +472,103 @@ export function createFakeWebGLCanvas(options: FakeCanvasOptions = {}) {
     resizeLog,
   };
 }
+
+export interface SharedChartDocumentOptions {
+  dpr?: number;
+  allowDataCanvasWebGL2?: boolean;
+  sharedLog?: SharedGLCall[];
+}
+
+/** Wraps chartDocument(t) to add EventTarget.dispatchEvent, toDataURL, and WebGL2 call tracking. */
+export function sharedChartDocument(
+  t: TestContext,
+  options: SharedChartDocumentOptions = {},
+) {
+  const dom = chartDocument(t);
+  if (options.dpr !== undefined) {
+    Object.defineProperty(globalThis, "devicePixelRatio", {
+      value: options.dpr,
+      writable: true,
+      configurable: true,
+    });
+  }
+  const webgl2Calls: Array<{ canvas: any; attrs: any }> = [];
+  const doc = globalThis.document as any;
+  const originalCreateElement = doc.createElement.bind(doc);
+
+  const enhance = (node: any, tag: string) => {
+    node.dispatchEvent = (event: Event) => {
+      for (const fn of [...(node.listeners.get(event.type) ?? [])]) {
+        fn(event);
+      }
+      return !event.defaultPrevented;
+    };
+    if (tag === "div") {
+      node.getBoundingClientRect = function () {
+        const w = this._explicitWidth ?? this.parentElement?._explicitWidth ?? this.clientWidth;
+        const h = this._explicitHeight ?? this.parentElement?._explicitHeight ?? this.clientHeight;
+        return { left: 10, top: 20, width: w, height: h };
+      };
+    }
+    if (tag === "canvas") {
+      node.toDataURL = (type = "image/png") =>
+        `data:${type};base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=`;
+      const baseGetContext = node.getContext.bind(node);
+      let ownGL: FakeSharedWebGL2 | null = null;
+      let wrapped2d: any = null;
+      node.getContextCalls = [] as Array<{ kind: string; attrs: any }>;
+      node.getContext = (kind: string, attrs?: any) => {
+        node.getContextCalls.push({ kind, attrs });
+        if (kind === "webgl2") {
+          webgl2Calls.push({ canvas: node, attrs });
+          if (options.allowDataCanvasWebGL2) {
+            if (!ownGL) ownGL = new FakeSharedWebGL2(node, options.sharedLog);
+            return ownGL;
+          }
+          return null;
+        }
+        const ctx = baseGetContext(kind);
+        if (ctx && kind === "2d" && options.sharedLog) {
+          if (!wrapped2d) {
+            wrapped2d = new Proxy(ctx, {
+              get(target, prop, receiver) {
+                if (prop === "drawImage") {
+                  return (...args: any[]) => {
+                    options.sharedLog!.push({ name: "ctx2d.drawImage", args });
+                    return target.drawImage(...args);
+                  };
+                }
+                return Reflect.get(target, prop, receiver);
+              },
+            });
+          }
+          return wrapped2d;
+        }
+        return ctx;
+      };
+    }
+    return node;
+  };
+
+  doc.createElement = (tag = "div") => {
+    const node = originalCreateElement(tag);
+    return enhance(node, tag);
+  };
+
+  const makeContainer = (width: number, height: number) => {
+    const el = doc.createElement("div");
+    el.clientWidth = width;
+    el.clientHeight = height;
+    el._explicitWidth = width;
+    el._explicitHeight = height;
+    dom.body.append(el);
+    return el as HTMLDivElement;
+  };
+
+  return {
+    ...dom,
+    webgl2Calls,
+    makeContainer,
+  };
+}
+
