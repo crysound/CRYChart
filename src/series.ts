@@ -89,6 +89,7 @@ export interface SeriesOptions extends DataSetXYOptions {
   axisY?: Axis;
   axisZ?: Axis;
   dataSet?: DataSetXY;
+  columnStorage?: import('./core/data.js').PagedDataStorageOptions;
   dataPattern?: any;
   [key: string]: any;
 }
@@ -176,6 +177,7 @@ export class PointLineAreaSeries {
           ...(this.axisZ ? { zValues: { storage: Float64Array } } : {}),
         },
         includesNaN: options.includesNaN,
+        columnStorage: options.columnStorage,
       });
     const keys = Object.keys(this.dataSet.schema);
     const implicitX = keys.length === 1 && !this.axisZ && keys[0] !== 'x' && keys[0] !== 'xValues';

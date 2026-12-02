@@ -1094,6 +1094,7 @@
         "tests/date-time-formatting.test.ts::DateTime default week and month labels use the selected calendar layer and public locale options",
         "tests/date-time-formatting.test.ts::DateTime formatter calls cannot mutate the actual axis interval or its typed source values",
         "tests/date-time-formatting.test.ts::calendar placement keeps callback values/range/locale and zoom-specific overrides",
+        "tests/monitor-20ch-perf.test.ts::WP2: drawAxisCanvas reuses bounded per-context text metrics cache across frames",
         "tests/numeric-formatting.test.ts::Polar degree cursor precision stays independent of fitted Cartesian range and preserves explicit overrides",
         "tests/numeric-formatting.test.ts::an unconfigured formatting offset preserves negative zero in every public callback path",
         "tests/numeric-formatting.test.ts::configuration changes display only; each callback gets independent current range metadata",
@@ -2418,6 +2419,7 @@
         "tests/model-transform-3d.test.ts::model location stays in axis coordinates while bounding volume and scale change world extents",
         "tests/model-transform-3d.test.ts::model min alignment and world scale preserve the same axis geometry as the page lines",
         "tests/model-transform-3d.test.ts::model transforms invalidate cached GPU positions while geometry and triangle changes stay exact",
+        "tests/monitor-20ch-perf.test.ts::WP2: drawAxisCanvas reuses bounded per-context text metrics cache across frames",
         "tests/native-cursor-chart.test.ts::Histogram custom cursor receives real figure hits, client location, and an empty event after leaving",
         "tests/native-cursor-chart.test.ts::OpenTest native override edits actual heatmap row and XY unit rows; undefined hides the table",
         "tests/native-cursor-chart.test.ts::Polar custom cursor emits one finite empty hit on moving to axis margins and disables without leaving a stale manual cursor",
@@ -3029,6 +3031,7 @@
         "tests/empty-coordinate-axis-layout.test.ts::primary Empty Y removes only its blank 66px lane while titles, CustomTicks and strokes retain space",
         "tests/empty-coordinate-axis-layout.test.ts::primary Empty bottom X removes its blank 53px lane and preserves the coordinate surface",
         "tests/empty-coordinate-axis-layout.test.ts::right Empty coordinate axis removes the 60px lane and 22px blank margin without losing identity or binding",
+        "tests/monitor-20ch-perf.test.ts::WP2: drawAxisCanvas reuses bounded per-context text metrics cache across frames",
         "tests/opentest-production-theme.test.ts::production light-theme axis titles paint the retained51,65,85 color instead of the legacy52,65,86 fallback",
         "tests/polar-layout-integration.test.ts::Polar data, inverse, and opaque cursor scale share the centered layout radius",
         "tests/tdf-cursor-format.test.ts::consumer fourth-row override and hidden titles keep their structure, rich cell styles and exact raw input",
@@ -5101,6 +5104,7 @@
         "tests/line-inactive-retention.test.ts::default real Chart VBO reuse keeps geometry exact and bounds inactive ownership lifetime",
         "tests/line-palette-3d.test.ts::public XY extrema and last point reflect retained raw samples including a final extreme",
         "tests/map-icon-legend-public-api.test.ts::legend event tokens focus behavior toggles and hit testing follow the laid out entry bounds",
+        "tests/monitor-20ch-perf.test.ts::WP4: SeriesOptions.columnStorage enables PagedColumns with copy-on-write page sharing for identical yValues/renderYValues",
         "tests/native-cursor-chart.test.ts::OpenTest native override edits actual heatmap row and XY unit rows; undefined hides the table",
         "tests/native-cursor-chart.test.ts::a throwing legend pointerleave callback cannot retain disposed line data or chart registration",
         "tests/native-cursor-chart.test.ts::actual trajectory duck typing accepts row-oriented 2D appends and exposes Z only for 3D charts",
@@ -9298,6 +9302,7 @@
         "tests/compatibility-types.test.ts::3D and Polar type names retain actual three-coordinate input and atomic polar replacement",
         "tests/compatibility-types.test.ts::CRYChart public types refer to real chart, cursor, series and schema implementations",
         "tests/heatmap-default-fill.test.ts::同一引擎的两个新图表各自从索引 0 开始",
+        "tests/monitor-20ch-perf.test.ts::WP4: SeriesOptions.columnStorage enables PagedColumns with copy-on-write page sharing for identical yValues/renderYValues",
         "tests/public-factory-lifecycle.test.ts::dashboard factories own their grid cells and release individually disposed children",
         "tests/public-factory-lifecycle.test.ts::dashboard reports missing DOM and missing containers without registering failed instances",
         "tests/public-factory-lifecycle.test.ts::public BarChart factory registers ownership and rejects creation after context disposal",
@@ -9368,6 +9373,7 @@
         "tests/chart-ownership.test.ts::rebinding releases an unshared internal source but never disposes an external dataset",
         "tests/compatibility-types.test.ts::CRYChart public types refer to real chart, cursor, series and schema implementations",
         "tests/heatmap-default-fill.test.ts::同一引擎的两个新图表各自从索引 0 开始",
+        "tests/monitor-20ch-perf.test.ts::WP4: SeriesOptions.columnStorage enables PagedColumns with copy-on-write page sharing for identical yValues/renderYValues",
         "tests/public-factory-lifecycle.test.ts::public BarChart factory registers ownership and rejects creation after context disposal",
         "tests/public-factory-lifecycle.test.ts::public Chart3D factory registers ownership and rejects creation after context disposal",
         "tests/public-factory-lifecycle.test.ts::public ChartXY factory registers ownership and rejects creation after context disposal",
@@ -9435,6 +9441,7 @@
         "tests/compatibility-types.test.ts::3D and Polar type names retain actual three-coordinate input and atomic polar replacement",
         "tests/compatibility-types.test.ts::CRYChart public types refer to real chart, cursor, series and schema implementations",
         "tests/heatmap-default-fill.test.ts::同一引擎的两个新图表各自从索引 0 开始",
+        "tests/monitor-20ch-perf.test.ts::WP4: SeriesOptions.columnStorage enables PagedColumns with copy-on-write page sharing for identical yValues/renderYValues",
         "tests/public-factory-lifecycle.test.ts::dashboard factories own their grid cells and release individually disposed children",
         "tests/public-factory-lifecycle.test.ts::dashboard reports missing DOM and missing containers without registering failed instances",
         "tests/public-factory-lifecycle.test.ts::public BarChart factory registers ownership and rejects creation after context disposal",
@@ -10988,6 +10995,7 @@
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
         "tests/line-inactive-retention.test.ts::default real Chart VBO reuse keeps geometry exact and bounds inactive ownership lifetime",
+        "tests/monitor-20ch-perf.test.ts::WP3: findRange binary search matches brute-force oracle across affine runs, dense wrapped rings, paged storage, duplicates, and non-monotonic fallbacks",
         "tests/opentest-monitor-heavy-contract.test.ts::controlled queue retains every raw sample in FIFO order while actual display watermarks can coalesce",
         "tests/rolling-line-coverage.test.ts::dense summary spans match independent paged reads for nonuniform X, signed-zero ties, gaps and retention seams",
         "tests/rolling-line-render.test.ts::default 1px bounded growing window reaches the real arena before capacity and preserves uploads, source gaps and first full wrap",
@@ -11204,6 +11212,7 @@
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
         "tests/line-inactive-retention.test.ts::default real Chart VBO reuse keeps geometry exact and bounds inactive ownership lifetime",
+        "tests/monitor-20ch-perf.test.ts::WP3: findRange binary search matches brute-force oracle across affine runs, dense wrapped rings, paged storage, duplicates, and non-monotonic fallbacks",
         "tests/opentest-monitor-heavy-contract.test.ts::controlled queue retains every raw sample in FIFO order while actual display watermarks can coalesce",
         "tests/rolling-line-coverage.test.ts::dense summary spans match independent paged reads for nonuniform X, signed-zero ties, gaps and retention seams",
         "tests/rolling-line-render.test.ts::default 1px bounded growing window reaches the real arena before capacity and preserves uploads, source gaps and first full wrap",
@@ -11427,7 +11436,8 @@
         "tests/core-data-replace.test.ts::replacement copies aliased old ring slices and preserves distinct NaN payloads",
         "tests/core-data.test.ts::borrowed column slices expose at most two logical-order views without changing revision or owned snapshots",
         "tests/data-bounds.test.ts::affine coordinates keep original finite endpoint precision without dense materialization",
-        "tests/data-order.test.ts::content epochs, shared readers, new columns and storage promotion preserve cache validity"
+        "tests/data-order.test.ts::content epochs, shared readers, new columns and storage promotion preserve cache validity",
+        "tests/monitor-20ch-perf.test.ts::WP3: findRange binary search matches brute-force oracle across affine runs, dense wrapped rings, paged storage, duplicates, and non-monotonic fallbacks"
       ]
     },
     {
@@ -11781,6 +11791,7 @@
         "tests/data-finite.test.ts::finite-only handles affine columns, source rebinding, new columns and disposal without owning source snapshots",
         "tests/data-order.test.ts::ordinary uniform X uses a conservative IEEE certificate while cross-batch jumps remain visible",
         "tests/line-block-cache.test.ts::block projection keeps source auto-X implicit and exposes complete source precision",
+        "tests/monitor-20ch-perf.test.ts::WP4: SeriesOptions.columnStorage enables PagedColumns with copy-on-write page sharing for identical yValues/renderYValues",
         "tests/source-visibility.test.ts::visibility uses absolute ring indices and exact affine time without materializing X"
       ]
     },
@@ -12000,6 +12011,8 @@
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
         "tests/line-inactive-retention.test.ts::default real Chart VBO reuse keeps geometry exact and bounds inactive ownership lifetime",
+        "tests/monitor-20ch-perf.test.ts::WP3: findRange binary search matches brute-force oracle across affine runs, dense wrapped rings, paged storage, duplicates, and non-monotonic fallbacks",
+        "tests/monitor-20ch-perf.test.ts::WP4: SeriesOptions.columnStorage enables PagedColumns with copy-on-write page sharing for identical yValues/renderYValues",
         "tests/opentest-monitor-heavy-contract.test.ts::Scope has two actual replace-frame lines on ordinary X, while six scalar contexts retain high-precision X",
         "tests/opentest-monitor-heavy-contract.test.ts::actual monitored acquired/filtered class uses two F32 active channels and two empty hidden interpolation companions",
         "tests/opentest-monitor-heavy-contract.test.ts::controlled queue retains every raw sample in FIFO order while actual display watermarks can coalesce",
@@ -12286,6 +12299,7 @@
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
+        "tests/monitor-20ch-perf.test.ts::WP3: findRange binary search matches brute-force oracle across affine runs, dense wrapped rings, paged storage, duplicates, and non-monotonic fallbacks",
         "tests/rolling-line-coverage.test.ts::dense summary spans match independent paged reads for nonuniform X, signed-zero ties, gaps and retention seams",
         "tests/rolling-line-render.test.ts::default 1px bounded growing window reaches the real arena before capacity and preserves uploads, source gaps and first full wrap",
         "tests/rolling-line-render.test.ts::default dense full ring reaches the actual arena uploader, preserves GL state through moving/wrapped views and returns to exact blocks on zoom",
@@ -12964,6 +12978,7 @@
         "tests/data-style-public-api.test.ts::font variants and HTML text creation preserve source styles and insert plain text",
         "tests/hierarchy-public-api.test.ts::hierarchy stage styles sorting palette and effects reach their rendered labels and polygons",
         "tests/hierarchy-public-api.test.ts::sunburst depth angles radius fonts and label callbacks alter rendered arcs while navigation preserves source data",
+        "tests/monitor-20ch-perf.test.ts::WP2: drawAxisCanvas reuses bounded per-context text metrics cache across frames",
         "tests/opentest-production-theme.test.ts::axis-specific canonical styles override generic extensions without mutating another direction",
         "tests/opentest-production-theme.test.ts::generic extension theme fields still initialize chart and axis titles when canonical fields are absent",
         "tests/polar-consumer-theme.test.ts::TickStyle font override is explicit, cloned and not set by a failing mutator",
@@ -20578,6 +20593,7 @@
         "tests/cursor-multi-hit.test.ts::show-all retains both original samples and formats each value with its own axis and units",
         "tests/interval-max.test.ts::existing immediate auto-scroll observes intervalMax without changing stored samples",
         "tests/interval-max.test.ts::high precision waveform axes cap manual, fit and wheel ranges with preview enabled",
+        "tests/monitor-20ch-perf.test.ts::WP4: SeriesOptions.columnStorage enables PagedColumns with copy-on-write page sharing for identical yValues/renderYValues",
         "tests/native-cursor-chart.test.ts::observed progressive X and Y nearest modes preserve their designated plane and series-level NaN samples",
         "tests/opentest-monitor-heavy-contract.test.ts::Scope has two actual replace-frame lines on ordinary X, while six scalar contexts retain high-precision X",
         "tests/opentest-monitor-heavy-contract.test.ts::actual monitored acquired/filtered class uses two F32 active channels and two empty hidden interpolation companions",
@@ -21141,6 +21157,7 @@
         "tests/curve-preprocessing.test.ts::OpenTest resolution-zero spline configuration preserves all samples and unchanged line coordinates",
         "tests/custom-icon.test.ts::custom icon enters the actual point packet without replacing source data or numeric point shapes",
         "tests/line-inactive-retention.test.ts::default real Chart VBO reuse keeps geometry exact and bounds inactive ownership lifetime",
+        "tests/monitor-20ch-perf.test.ts::WP4: SeriesOptions.columnStorage enables PagedColumns with copy-on-write page sharing for identical yValues/renderYValues",
         "tests/native-cursor-chart.test.ts::a throwing legend pointerleave callback cannot retain disposed line data or chart registration",
         "tests/opentest-monitor-heavy-contract.test.ts::Scope has two actual replace-frame lines on ordinary X, while six scalar contexts retain high-precision X",
         "tests/opentest-monitor-heavy-contract.test.ts::actual monitored acquired/filtered class uses two F32 active channels and two empty hidden interpolation companions",
@@ -22320,6 +22337,7 @@
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
         "tests/line-inactive-retention.test.ts::default real Chart VBO reuse keeps geometry exact and bounds inactive ownership lifetime",
+        "tests/monitor-20ch-perf.test.ts::WP4: SeriesOptions.columnStorage enables PagedColumns with copy-on-write page sharing for identical yValues/renderYValues",
         "tests/native-cursor-chart.test.ts::observed progressive X and Y nearest modes preserve their designated plane and series-level NaN samples",
         "tests/opentest-monitor-heavy-contract.test.ts::Scope has two actual replace-frame lines on ordinary X, while six scalar contexts retain high-precision X",
         "tests/opentest-monitor-heavy-contract.test.ts::actual monitored acquired/filtered class uses two F32 active channels and two empty hidden interpolation companions",
@@ -22563,6 +22581,7 @@
       "scenarios": [
         "tests/incremental-render.test.ts::clear/replay, wrapped retention and equal-revision dataset rebinding force complete projection",
         "tests/line-palette-3d.test.ts::public XY extrema and last point reflect retained raw samples including a final extreme",
+        "tests/monitor-20ch-perf.test.ts::WP4: SeriesOptions.columnStorage enables PagedColumns with copy-on-write page sharing for identical yValues/renderYValues",
         "tests/opentest-monitor-heavy-contract.test.ts::Scope has two actual replace-frame lines on ordinary X, while six scalar contexts retain high-precision X",
         "tests/opentest-monitor-heavy-contract.test.ts::actual monitored acquired/filtered class uses two F32 active channels and two empty hidden interpolation companions",
         "tests/opentest-monitor-heavy-contract.test.ts::factory must apply the actual high-precision axis request, and hot snapshots do not query source bounds",
@@ -26047,6 +26066,7 @@
       "signature": "27b2a376ae5ecee87bbab318dca9809e3e62d8e0d2fc886d9ffbe1458b8637e3",
       "status": "mapped",
       "scenarios": [
+        "tests/monitor-20ch-perf.test.ts::WP1: shared WebGL2 monotonic line draws avoid getParameter and isEnabled IPCs for both non-union and union renderers",
         "tests/shared-webgl-chart.test.ts::Chart3D rejects sharedContext with UnsupportedFeatureError and keeps default behavior unchanged",
         "tests/shared-webgl-chart.test.ts::Polar chart shares the same WebGL2 context and presents to its 2D data canvas",
         "tests/shared-webgl-chart.test.ts::captureFrame composites underlay, data canvas, and overlay in shared mode",
@@ -26096,6 +26116,7 @@
       "signature": "bb294253172c400781d8bd25c82fb55482e36696d3c6bf70d184f7c7c2a6c501",
       "status": "mapped",
       "scenarios": [
+        "tests/monitor-20ch-perf.test.ts::WP1: shared WebGL2 monotonic line draws avoid getParameter and isEnabled IPCs for both non-union and union renderers",
         "tests/shared-webgl-chart.test.ts::Chart3D rejects sharedContext with UnsupportedFeatureError and keeps default behavior unchanged",
         "tests/shared-webgl-chart.test.ts::Polar chart shares the same WebGL2 context and presents to its 2D data canvas",
         "tests/shared-webgl-chart.test.ts::captureFrame composites underlay, data canvas, and overlay in shared mode",
@@ -29728,6 +29749,7 @@
         "tests/axis-opentest-styles.test.ts::OpenTest strategy-wide tick style updates actual tick fonts, formatters, and explicit grid visibility",
         "tests/axis-opentest-styles.test.ts::strategy style values do not alias mutable tick containers and hidden extreme ticks remain hidden",
         "tests/axis-public-values.test.ts::tick strategy public fields drive tick and cursor text while calendar and polar owners retain their domains",
+        "tests/monitor-20ch-perf.test.ts::WP2: drawAxisCanvas reuses bounded per-context text metrics cache across frames",
         "tests/polar-consumer-theme.test.ts::TickStyle font override is explicit, cloned and not set by a failing mutator",
         "tests/polar-consumer-theme.test.ts::explicit 12px font, empty labels, and hidden grid override theme defaults"
       ]
@@ -32137,7 +32159,7 @@
       "paths": [
         "crychart:SeriesOptions"
       ],
-      "signature": "76815c0e489eadcc0c41f659cacdeb4effc7d75b70d2dd8d0c179b31c148789c",
+      "signature": "0417c39345428b512b2daf436a7ba763c524193acae13403c8bfa7b77c17a59f",
       "status": "type-only",
       "scenarios": []
     },
@@ -33899,6 +33921,7 @@
         "tests/date-time-formatting.test.ts::Axis DateTime configuration reaches rendered tick labels and public cursor formatting after reset",
         "tests/facade-display-options.test.ts::consumer fontSize updates both major tick labels and rejects an invalid update atomically",
         "tests/facade-display-options.test.ts::consumer initial fontSize applies to chart title, axis titles, and both major tick labels",
+        "tests/monitor-20ch-perf.test.ts::WP2: drawAxisCanvas reuses bounded per-context text metrics cache across frames",
         "tests/numeric-formatting.test.ts::Polar degree cursor precision stays independent of fitted Cartesian range and preserves explicit overrides",
         "tests/numeric-formatting.test.ts::an unconfigured formatting offset preserves negative zero in every public callback path",
         "tests/numeric-formatting.test.ts::configuration changes display only; each callback gets independent current range metadata",
@@ -37075,6 +37098,7 @@
         "tests/axis-font-inheritance.test.ts::cloning a theme-seeded TickStyle isolates later mutators and explicit hidden styles",
         "tests/axis-font-inheritance.test.ts::standalone and default-theme styles retain 12px sans-serif and rejected callbacks do not set overrides",
         "tests/axis-opentest-styles.test.ts::strategy style values do not alias mutable tick containers and hidden extreme ticks remain hidden",
+        "tests/monitor-20ch-perf.test.ts::WP2: drawAxisCanvas reuses bounded per-context text metrics cache across frames",
         "tests/time-minor-integration.test.ts::Time默认次标签在主题family上为10px，复制主题填充而非暗色硬编码",
         "tests/time-style-boundaries.test.ts::TIME-REVIEW-01：迟绑定主题真正用于Time测量与绘制，默认种子不标显式"
       ]
@@ -40964,7 +40988,7 @@
       "paths": [
         "crychart:version"
       ],
-      "signature": "a053e23611f0ce0b8009cd7e76fce981af22a39ec5249ff86eb14908cf441001",
+      "signature": "03e112c477af625d0b9473ca283bdc0075d9b7573170182082be73d2d553b736",
       "status": "mapped",
       "scenarios": [
         "tests/gallery-catalog.test.ts::gallery identity follows the native package and points to its local entry"
@@ -63398,6 +63422,194 @@
         {
           "file": "tests/model-transform-3d.test.ts",
           "expression": "assert.throws(() => mesh.setModelLocation({x: 0, y: 0, z: 0}), /disposed/)"
+        }
+      ]
+    },
+    "tests/monitor-20ch-perf.test.ts::WP1: shared WebGL2 monotonic line draws avoid getParameter and isEnabled IPCs for both non-union and union renderers": {
+      "file": "tests/monitor-20ch-perf.test.ts",
+      "name": "WP1: shared WebGL2 monotonic line draws avoid getParameter and isEnabled IPCs for both non-union and union renderers",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.equal(core.beginChartDraw(220, 120), true)"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.equal(getParameterCalls, 0)"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.equal(isEnabledCalls, 0)"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.ok(covStats)"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.equal(covStats!.stateCaptures, 0)"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.equal(covStats!.knownFrameBaselines, 1)"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.ok(getParameterCalls > 0)"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.deepEqual(lastVaoCall?.args, [null])"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.equal(lastScissorToggle?.name, \"enable\")"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.equal(lastBlendToggle?.name, \"enable\")"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.deepEqual([...restoredCalls].reverse().find((c) => c.name === \"bindVertexArray\")?.args, [null])"
+        }
+      ]
+    },
+    "tests/monitor-20ch-perf.test.ts::WP2: drawAxisCanvas reuses bounded per-context text metrics cache across frames": {
+      "file": "tests/monitor-20ch-perf.test.ts",
+      "name": "WP2: drawAxisCanvas reuses bounded per-context text metrics cache across frames",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.ok(firstFrameCalls > 0)"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.equal(measureCalls, firstFrameCalls)"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.ok(keysForZero.some((k) => k.includes(\"\\x00left\\x00\")))"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.ok(keysForZero.some((k) => k.includes(\"\\x00right\\x00\")))"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.ok(fontListeners.size >= 1)"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.ok(measureCalls > firstFrameCalls)"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.throws(() => drawAxisCanvas(ctx, { plot: opts.plot, axesX: [xErr], axesY: [] }), /measureText failure/)"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.ok(getAxisTextMetricsCache(ctx)!.size <= 1024)"
+        }
+      ]
+    },
+    "tests/monitor-20ch-perf.test.ts::WP3: findRange binary search matches brute-force oracle across affine runs, dense wrapped rings, paged storage, duplicates, and non-monotonic fallbacks": {
+      "file": "tests/monitor-20ch-perf.test.ts",
+      "name": "WP3: findRange binary search matches brute-force oracle across affine runs, dense wrapped rings, paged storage, duplicates, and non-monotonic fallbacks",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.deepEqual(Array.from(got.data.x!), Array.from(fullRuns.data.x!.slice(from, to)))"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.equal(got.iSampleFirst, fullRuns.iSampleFirst + from)"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.deepEqual(Array.from(got.data.x!), Array.from(jumpFull.data.x!.slice(from, to)))"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.deepEqual(Array.from(got.data.x!), Array.from(denseFull.data.x!.slice(from, to)))"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.deepEqual(Array.from(got.data.x!), Array.from(pagedFull.data.x!.slice(from, to)))"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.deepEqual(Array.from(infGot.data.x!), Array.from(infFull.data.x!.slice(infFrom, infTo)))"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.deepEqual(Array.from(got.data.x!), Array.from(randFull.data.x!.slice(from, to)))"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.equal(got.iSampleFirst, randFull.iSampleFirst + from)"
+        }
+      ]
+    },
+    "tests/monitor-20ch-perf.test.ts::WP4: SeriesOptions.columnStorage enables PagedColumns with copy-on-write page sharing for identical yValues/renderYValues": {
+      "file": "tests/monitor-20ch-perf.test.ts",
+      "name": "WP4: SeriesOptions.columnStorage enables PagedColumns with copy-on-write page sharing for identical yValues/renderYValues",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.equal(stats1.pagedColumnCount, 2)"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.equal(stats1.pagedPromotionCount, 0)"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.equal(stats1.pagedUniqueBytes * 2, stats1.pagedLogicalPageBytes)"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.ok(pagedStats1)"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.ok(pagedStats1.identityInputMatches > 0)"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.ok(pagedStats1.sharedPageCount > 0)"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.equal(stats2.pagedPromotionCount, 0)"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.ok(stats2.pagedUniqueBytes < stats2.pagedLogicalPageBytes)"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.equal(rb.data.yValues![2058], Infinity)"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.ok(Number.isNaN(rb.data.renderYValues![2058]))"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.equal(rb.data.yValues![3072], 0)"
+        },
+        {
+          "file": "tests/monitor-20ch-perf.test.ts",
+          "expression": "assert.equal(rb.data.renderYValues![3072], 0)"
         }
       ]
     },

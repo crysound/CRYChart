@@ -50,7 +50,33 @@ export interface AxisCanvasTheme {
 }
 const color=(fill:any,fallback:Color)=>fill?.kind==='empty'?ColorRGBA(0,0,0,0):fill?.getColor?.()??fallback;
 const validFont=(font:FontSettings)=>font.toCSS?.()??`${font.getSize()}px sans-serif`;
-type MeasuredText={width:number;ascent:number;descent:number;baseline:number};
+type MeasuredText={width:number;ascent:number;descent:number;baseline:number;actualBoundingBoxAscent?:number;actualBoundingBoxDescent?:number;actualBoundingBoxLeft?:number;actualBoundingBoxRight?:number};
+const TEXT_METRICS_CACHE_MAX=1024;
+let fontCacheEpoch=0;
+let fontCacheListening=false;
+const persistentTextCaches=new WeakMap<CanvasRenderingContext2D,{epoch:number;map:Map<string,MeasuredText>}>();
+function ensureFontCacheListener(){
+  if(fontCacheListening)return;
+  try{
+    const fonts=(globalThis as {document?:{fonts?:{addEventListener?:(type:string,cb:()=>void)=>void}}}).document?.fonts;
+    if(typeof fonts?.addEventListener==='function'){
+      fonts.addEventListener('loadingdone',()=>{fontCacheEpoch++;});
+      fontCacheListening=true;
+    }
+  }catch{}
+}
+export function getAxisTextMetricsCache(ctx:CanvasRenderingContext2D|undefined):Map<string,MeasuredText>|undefined{
+  if(!ctx)return undefined;
+  ensureFontCacheListener();
+  let entry=persistentTextCaches.get(ctx);
+  if(!entry||entry.epoch!==fontCacheEpoch){
+    entry={epoch:fontCacheEpoch,map:new Map()};
+    persistentTextCaches.set(ctx,entry);
+  }else if(entry.map.size>=TEXT_METRICS_CACHE_MAX){
+    entry.map.clear();
+  }
+  return entry.map;
+}
 // The compact axis layout uses a font-relative line box whose typographic
 // baseline depends on the font's box rather than individual glyphs.
 const lineBoxHeight=(font:FontSettings)=>font.getSize()*.8;
@@ -58,12 +84,30 @@ function lineBoxBaseline(metrics:TextMetrics|undefined,font:FontSettings){
   const size=font.getSize();
   return ((metrics?.fontBoundingBoxAscent??size*.8)-(metrics?.fontBoundingBoxDescent??size*.2))/2;
 }
-function textMetrics(ctx:CanvasRenderingContext2D|undefined,text:string,font:FontSettings,cache?:Map<string,MeasuredText>){
-  const key=validFont(font)+'\0'+text,cached=cache?.get(key);if(cached)return cached;
-  const previous=ctx?.font,previousBaseline=ctx?.textBaseline;if(ctx){ctx.font=validFont(font);ctx.textBaseline='alphabetic';}
+function textMetrics(ctx:CanvasRenderingContext2D|undefined,text:string,font:FontSettings,cache?:Map<string,MeasuredText>,align?:CanvasTextAlign){
+  const fontCss=validFont(font);
+  // Keep align-unspecified measurements isolated from explicit align keys so
+  // align-sensitive actualBoundingBoxLeft/Right values never bleed across modes.
+  const key=fontCss+'\0'+(align??'')+'\0'+text,cached=cache?.get(key);if(cached)return cached;
+  const previous=ctx?.font,previousBaseline=ctx?.textBaseline,previousAlign=ctx?.textAlign;
   let measured:TextMetrics|undefined;
-  try{measured=ctx?.measureText?.(text);}finally{if(ctx){if(previous!==undefined)ctx.font=previous;if(previousBaseline!==undefined)ctx.textBaseline=previousBaseline;}}
-  const result={width:measured?.width??text.length*font.getSize()*.6,ascent:measured?.actualBoundingBoxAscent??font.getSize()*.75,descent:measured?.actualBoundingBoxDescent??font.getSize()*.25,baseline:lineBoxBaseline(measured,font)};cache?.set(key,result);return result;
+  try{
+    if(ctx){ctx.font=fontCss;ctx.textBaseline='alphabetic';if(align!==undefined)ctx.textAlign=align;}
+    measured=ctx?.measureText?.(text);
+  }finally{
+    if(ctx){if(previous!==undefined)ctx.font=previous;if(previousBaseline!==undefined)ctx.textBaseline=previousBaseline;if(align!==undefined&&previousAlign!==undefined)ctx.textAlign=previousAlign;}
+  }
+  const result:MeasuredText={
+    width:measured?.width??text.length*font.getSize()*.6,
+    ascent:measured?.actualBoundingBoxAscent??font.getSize()*.75,
+    descent:measured?.actualBoundingBoxDescent??font.getSize()*.25,
+    baseline:lineBoxBaseline(measured,font),
+    actualBoundingBoxAscent:measured?.actualBoundingBoxAscent,
+    actualBoundingBoxDescent:measured?.actualBoundingBoxDescent,
+    ...(align!==undefined?{actualBoundingBoxLeft:measured?.actualBoundingBoxLeft,actualBoundingBoxRight:measured?.actualBoundingBoxRight}:{}),
+  };
+  if(cache){if(cache.size>=TEXT_METRICS_CACHE_MAX)cache.clear();cache.set(key,result);}
+  return result;
 }
 /** Content occupied by a one-line title, measured independently of axis labels.
  * Canvas glyph bounds include the baseline row in a positive descent; count it
@@ -159,11 +203,10 @@ function metrics(axis:Axis,ctx:CanvasRenderingContext2D|undefined,cache?:Map<str
 }
 
 /** Measure compact content-based axis lanes for XY charts regardless of textRenderer. */
-export function measureAxisCanvasLayout(ctx:CanvasRenderingContext2D|undefined,axesX:readonly Axis[],axesY:readonly Axis[],theme?:AxisCanvasTheme,resolveFont?:(font:FontSettings)=>FontSettings):AxisCanvasLayout{
+export function measureAxisCanvasLayout(ctx:CanvasRenderingContext2D|undefined,axesX:readonly Axis[],axesY:readonly Axis[],theme?:AxisCanvasTheme,resolveFont?:(font:FontSettings)=>FontSettings,persistentCache?:Map<string,MeasuredText>):AxisCanvasLayout{
   const result:AxisCanvasLayout={contentMargins:{left:0,right:0,top:0,bottom:0},extraMargins:{left:0,right:0,top:0,bottom:0},axes:new Map()};
-  // Reuse repeated channel labels within this layout pass, without retaining
-  // user formatter output or font metrics across later frames/font changes.
-  const textCache=new Map<string,MeasuredText>();
+  // Reuse repeated channel labels within this layout pass, or share the caller's bounded per-context cache.
+  const textCache=persistentCache??new Map<string,MeasuredText>();
   for(const [horizontal,list]of[[true,axesX],[false,axesY]] as const)for(const opposite of[false,true]){
     const groups=new Map<number,Axis[]>();
     for(const axis of list)if(axis.visible&&!axis.disposed&&axis.opposite===opposite){const group=groups.get(axis.iParallel)??[];group.push(axis);groups.set(axis.iParallel,group);}
@@ -233,12 +276,13 @@ function paintAxisLabels(ctx:CanvasRenderingContext2D,labels:AxisLabel[],axisLen
 
 /** Original XY axis renderer; keeps axis painting separate from chart lifetime. */
 export function drawAxisCanvas(ctx:CanvasRenderingContext2D,options:AxisCanvasOptions){
-  const {plot:r,axesX,axesY,light=false,theme,resolveFont}=options,layout=options.layout??measureAxisCanvasLayout(ctx,axesX,axesY,theme,resolveFont);
+  const textCache=getAxisTextMetricsCache(ctx);
+  const {plot:r,axesX,axesY,light=false,theme,resolveFont}=options,layout=options.layout??measureAxisCanvasLayout(ctx,axesX,axesY,theme,resolveFont,textCache);
   const baselines:{stroke:LineStyle;from:{x:number;y:number};to:{x:number;y:number}}[]=[];
   ctx.save();try{ctx.textBaseline='alphabetic';
   for(const axis of[...axesX,...axesY]){
     if(!axis.visible||axis.disposed)continue;
-    const m=layout.axes.get(axis)??metrics(axis,ctx,undefined,theme,resolveFont),horizontal=axis.direction==='x',outward=axis.opposite?(horizontal?-1:1):(horizontal?1:-1);
+    const m=layout.axes.get(axis)??metrics(axis,ctx,textCache,theme,resolveFont),horizontal=axis.direction==='x',outward=axis.opposite?(horizontal?-1:1):(horizontal?1:-1);
     const linePosition=horizontal?(axis.opposite?r.top-m.laneOffset:r.top+r.height+m.laneOffset):(axis.opposite?r.left+r.width+m.laneOffset:r.left-m.laneOffset);
     const range=axis.getScreenRange(),axisLength=Math.abs(range.end-range.start)*(horizontal?r.width:r.height),strategy=axis.tickStrategy;
     const lineFrom=horizontal?{x:r.left+range.start*r.width,y:linePosition}:{x:linePosition,y:r.top+(1-range.start)*r.height};
@@ -254,7 +298,7 @@ export function drawAxisCanvas(ctx:CanvasRenderingContext2D,options:AxisCanvasOp
     }
     if(options.paintFrame){if(axis.stroke?.getThickness?.()>0)baselines.push({stroke:axis.stroke,from:lineFrom,to:lineTo});}
     else paintStroke(ctx,axis.stroke,lineFrom,lineTo);
-    const ticks=measuredTickLayout(axis,ctx,axisLength,strategy.kind==='datetime'||strategy.kind==='time'?new Map():undefined,theme,resolveFont),labels:AxisLabel[]=[],interval=axis.getInterval();
+    const ticks=measuredTickLayout(axis,ctx,axisLength,textCache,theme,resolveFont),labels:AxisLabel[]=[],interval=axis.getInterval();
     for(const level of ['minor','major','great'] as const){
       const style=tickStyle(strategy,level);if(!style)continue;
       const gridSegments:StrokeSegment[]=[],tickSegments:StrokeSegment[]=[];
@@ -270,15 +314,16 @@ export function drawAxisCanvas(ctx:CanvasRenderingContext2D,options:AxisCanvasOp
       const labelFill=resolvedTickFill(axis,level,style,theme,true);
       const labelColor=labelFill!==undefined?color(labelFill,ColorRGBA(0,0,0,0)):light?ColorRGBA(82,97,118):color(style.getLabelFillStyle(),ColorRGBA(150,164,185));
       if(labelColor.a>0&&tick.label.length){
-        ctx.font=validFont(labelFont);ctx.fillStyle=labelColor.toCSS();ctx.textAlign=horizontal?(level==='great'?'left':'center'):axis.opposite?'left':'right';
-        const measured=ctx.measureText(tick.label),width=Number.isFinite(measured.width)?measured.width:0;
+        const align:CanvasTextAlign=horizontal?(level==='great'?'left':'center'):axis.opposite?'left':'right';
+        ctx.font=validFont(labelFont);ctx.fillStyle=labelColor.toCSS();ctx.textAlign=align;
+        const measured=textMetrics(ctx,tick.label,labelFont,textCache,align),width=Number.isFinite(measured.width)?measured.width:0;
         const anchor=level==='great'&&'anchor'in tick?axis.valueToScreenFraction(tick.anchor as number):fraction;
         const anchorX=horizontal?r.left+anchor*r.width+(level==='great'?2:0):x;
         const anchorY=horizontal?y:r.top+r.height-anchor*r.height;
-        const labelX=horizontal?boundAxisLabelX(ctx,tick.label,anchorX,lineFrom.x,lineTo.x,measured):x+outward*m.labelOffset;
+        const labelX=horizontal?boundAxisLabelX(ctx,tick.label,anchorX,lineFrom.x,lineTo.x,measured as unknown as TextMetrics):x+outward*m.labelOffset;
         let labelY=anchorY+(horizontal?outward*m.labelOffset:4);
         if(m.lineBoxTitleBaseline!==undefined){
-          const baseline=lineBoxBaseline(measured,labelFont),halfLine=lineBoxHeight(labelFont)/2;
+          const baseline=measured.baseline,halfLine=lineBoxHeight(labelFont)/2;
           labelY=anchorY+baseline+(horizontal?outward*(m.labelOffset+halfLine):0);
           if(!horizontal){
             // End labels keep their complete ink inside the physical axis.
@@ -288,8 +333,8 @@ export function drawAxisCanvas(ctx:CanvasRenderingContext2D,options:AxisCanvasOp
           }
         }
         const halfLeft=level==='great'?0:width/2,halfRight=level==='great'?width:width/2;
-        const low=horizontal?labelX-(Number.isFinite(measured.actualBoundingBoxLeft)?Math.max(halfLeft,measured.actualBoundingBoxLeft):halfLeft):labelY-(measured.actualBoundingBoxAscent??labelFont.getSize()*.75);
-        const high=horizontal?labelX+(Number.isFinite(measured.actualBoundingBoxRight)?Math.max(halfRight,measured.actualBoundingBoxRight):halfRight):labelY+(measured.actualBoundingBoxDescent??labelFont.getSize()*.25);
+        const low=horizontal?labelX-(Number.isFinite(measured.actualBoundingBoxLeft)?Math.max(halfLeft,measured.actualBoundingBoxLeft!):halfLeft):labelY-(measured.actualBoundingBoxAscent??labelFont.getSize()*.75);
+        const high=horizontal?labelX+(Number.isFinite(measured.actualBoundingBoxRight)?Math.max(halfRight,measured.actualBoundingBoxRight!):halfRight):labelY+(measured.actualBoundingBoxDescent??labelFont.getSize()*.25);
         labels.push({text:tick.label,x:labelX,y:labelY,font:ctx.font,fill:labelColor.toCSS(),align:ctx.textAlign,level,low,high});
       }
       }

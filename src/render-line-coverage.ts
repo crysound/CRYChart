@@ -115,6 +115,26 @@ export class LineCoverageRenderer {
     this.capturedFrameActive = true;
   }
 
+  /** Shared-context all-coverage batch after SharedWebGLContext established its
+   * exact clean default-target baseline: avoids 28 synchronous GL state queries
+   * while preserving identical restoreState semantics for both draw and frame scopes. */
+  beginKnownCapturedFrame(program: WebGLProgram, viewport: readonly [number, number, number, number]): void {
+    if (this.disposed || this.frameState) throw new Error('Captured coverage frame requires a fresh frame');
+    const gl = this.gl;
+    this.frameState = {
+      drawFramebuffer: null, readFramebuffer: null,
+      viewport: Int32Array.from(viewport), scissor: Int32Array.from(viewport), clearColor: new Float32Array(4), colorMask: [true, true, true, true],
+      program, vao: null, arrayBuffer: null, activeTexture: gl.TEXTURE0, texture0: null, sampler0: null,
+      enabled: [[gl.SCISSOR_TEST, true], [gl.BLEND, true], [gl.DEPTH_TEST, false], [gl.STENCIL_TEST, false], [gl.CULL_FACE, false], [gl.RASTERIZER_DISCARD, false], [gl.SAMPLE_ALPHA_TO_COVERAGE, false], [gl.SAMPLE_COVERAGE, false], [gl.DITHER, true]],
+      blendSourceRGB: gl.SRC_ALPHA, blendSourceAlpha: gl.ONE, blendDestinationRGB: gl.ONE_MINUS_SRC_ALPHA, blendDestinationAlpha: gl.ONE_MINUS_SRC_ALPHA,
+      blendEquationRGB: gl.FUNC_ADD, blendEquationAlpha: gl.FUNC_ADD,
+    };
+    this.capturedFrameActive = true;
+    this.ownedMaskStateReady = false;
+    this.knownFrameActive = true;
+    this.stats.knownFrameBaselines++;
+  }
+
   /** Internal capability, only after DataRenderer established this exact private
    * default-target baseline. Standalone draw()/frame users keep full capture.
    * This record is ephemeral and cleared by every flush/end/context/dispose. */

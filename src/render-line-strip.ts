@@ -161,6 +161,11 @@ export class LineStripRenderer {
     this.coverage.beginCapturedFrame();
   }
 
+  beginKnownCapturedCoverageFrame(program: WebGLProgram, viewport: readonly [number, number, number, number]): void {
+    if (!this.coverage) throw new Error('Captured frame requires coverage rendering');
+    this.coverage.beginKnownCapturedFrame(program, viewport);
+  }
+
   canDraw(packet: DrawPacket): boolean {
     if (this.coverage) return this.coverage.canDraw(packet);
     return !this.disposed && packet.strictlyMonotonicX === true && packet.mode === 'line' && packet.dimensions === 2 &&
