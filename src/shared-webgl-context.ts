@@ -119,6 +119,7 @@ export class SharedContextCore {
   private disposed = false;
   private maxVertexAttribs = 0;
   private pendingPresent?: { width: number; height: number };
+  private baselineClean = false;
   private chartDraws = 0;
   private blits = 0;
   private backingResizes = 0;
@@ -127,10 +128,12 @@ export class SharedContextCore {
 
   private readonly onLost = (event: Event): void => {
     event.preventDefault();
+    this.baselineClean = false;
     this.contextLosses++;
   };
 
   private readonly onRestore = (): void => {
+    this.baselineClean = false;
     this.contextRestores++;
   };
 
@@ -164,6 +167,7 @@ export class SharedContextCore {
   }
 
   acquire(): WebGL2RenderingContext | null {
+    this.baselineClean = false;
     if (this.disposed) return null;
     if (this.attempted) return this.gl;
     this.attempted = true;
@@ -276,13 +280,22 @@ export class SharedContextCore {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     this.pendingPresent = { width, height };
+    this.baselineClean = true;
     this.chartDraws++;
+    return true;
+  }
+
+  /** Consume the clean baseline established by beginChartDraw() for the first drawGPU() in this chart frame. */
+  consumeCleanBaseline(): boolean {
+    if (!this.baselineClean || this.disposed || !this.pendingPresent) return false;
+    this.baselineClean = false;
     return true;
   }
 
   present(target: CanvasRenderingContext2D | null, pixelWidth: number, pixelHeight: number): void {
     const pending = this.pendingPresent;
     this.pendingPresent = undefined;
+    this.baselineClean = false;
     const width = Math.max(1, Math.round(pixelWidth));
     const height = Math.max(1, Math.round(pixelHeight));
     if (!pending || !target || !this.canvas || pending.width !== width || pending.height !== height) {
@@ -302,6 +315,7 @@ export class SharedContextCore {
     if (this.disposed) return;
     this.disposed = true;
     this.pendingPresent = undefined;
+    this.baselineClean = false;
     this.observer?.disconnect();
     this.observer = undefined;
     this.observedRoots.clear();

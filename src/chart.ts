@@ -51,7 +51,7 @@ import {colorMappedLine3D} from './line-palette-3d.js';
 import {PolarHeatmapSeries,type PolarHeatmapOptions,type PolarHeatmapSolveResult} from './polar-heatmap.js';
 import {Series3DBase,SurfaceGrid3D,SurfaceMesh3D,MeshModel3D,BoxSeries3D} from './mesh3d.js';
 import {layoutAxisStacks,parallelAxisCount} from './axis-layout.js';
-import {drawAxisCanvas,measureAxisCanvasLayout,measureChartTitleContent,axisCanvasLaneOffset,resolvedTickFill,type AxisCanvasLayout} from './axis-canvas.js';
+import {drawAxisCanvas,measureAxisCanvasLayout,measureChartTitleContent,axisCanvasLaneOffset,resolvedTickFill,getAxisTextMetricsCache,type AxisCanvasLayout} from './axis-canvas.js';
 import {layoutAxis3DTicks,type Axis3DTickRequest} from './axis3d-label-layout.js';
 import {computePolarLayout,polarPosition,polarInverseNormalized,type PolarLayout,type PolarInsets} from './polar-layout.js';
 import {PublicEventAdapter,getChartAxes,getChartSizePixels,type AxisPosition,type PublicEventListener,type ChartEventListenerOptions} from './chart-events.js';
@@ -865,7 +865,7 @@ export class ChartXY {
     const layoutAxesY=axesY.filter(axis=>this.hasAxisLaneContent(axis));
     // Compact content-measured axis lanes apply to all XY charts;
     // htmlTextRenderer (CssTextFonts) only controls CSS font resolution.
-    this.axisCanvasLayout=this.kind==='xy'?measureAxisCanvasLayout(this.overlayContext??undefined,layoutAxesX,layoutAxesY,this.theme,this.resolveTextFont):undefined;
+    this.axisCanvasLayout=this.kind==='xy'?measureAxisCanvasLayout(this.overlayContext??undefined,layoutAxesX,layoutAxesY,this.theme,this.resolveTextFont,getAxisTextMetricsCache(this.overlayContext??undefined)):undefined;
     const axisExtra=this.axisCanvasLayout?.extraMargins??{left:0,right:0,top:0,bottom:0};
     const legendMargin=this.overlayContext?this.legend.getLayout(this.overlayContext,this.legendArea()).margin:{left:0,right:0,top:0,bottom:0};
     if(this.kind==='polar'){

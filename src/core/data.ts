@@ -1,6 +1,7 @@
 import {beginSourceAppend, commitSourceChange, invalidateSourceCertificate, type AppendTicket, type SourceHeader} from './line-delta-certificate.js';
 import { EventHub, type EventToken } from './events.js';
 import {PagedColumns, type PagedColumnView, type PagedColumnsOptions} from './paged-columns.js';
+import {getColumnOrder} from '../data-order.js';
 
 export type NumericArray = Float32Array | Float64Array | Int8Array | Uint8Array | Uint8ClampedArray | Int16Array | Uint16Array | Int32Array | Uint32Array;
 export interface NumericStorage { new(length: number): NumericArray; }
@@ -491,7 +492,7 @@ export class DataSetXY {
       const name = range.key === undefined ? [...this.columns].find(([, c]) => c.schema.pattern === 'progressive' || c.schema.pattern === 'regressive')?.[0] ?? (this.columns.has('xValues') ? 'xValues' : 'x') : String(range.key);
       const column = this.columns.get(name);
       if (!column) throw new RangeError(`Unknown data column: ${name}`);
-      [from, to] = this.findRange(column, Math.min(range.start, range.end), Math.max(range.start, range.end));
+      [from, to] = this.findRange(name, column, Math.min(range.start, range.end), Math.max(range.start, range.end));
     }
     const data: Record<string, NumericArray> = {};
     const allocated = this.pagedOptions ? new Set<ArrayBufferLike>() : undefined;
@@ -699,11 +700,34 @@ export class DataSetXY {
     invalidateSourceCertificate(this, this.deltaSourceHeader(), 'column-materialized');
   }
 
-  private findRange(column: Column, min: number, max: number): [number, number] {
+  private findRange(name: string, column: Column, min: number, max: number): [number, number] {
     let from = this.count, to = this.count;
-    if (Number.isNaN(min) || Number.isNaN(max)) return [from, to];
+    if (this.count === 0 || Number.isNaN(min) || Number.isNaN(max)) return [from, to];
+    const monotonic = getColumnOrder(this, name).monotonic;
     if (column.paged !== undefined) {
       const view = this.paged!.getColumnView(column.paged), firstIndex = view.firstIndex, endIndex = firstIndex + view.count;
+      if (monotonic) {
+        const pageSize = view.pageSize;
+        const valueAt = (index: number) => {
+          const pageIndex = Math.floor(index / pageSize), page = view.getPage(pageIndex);
+          if (!page) throw new Error('Missing retained page');
+          return page[index - pageIndex * pageSize]!;
+        };
+        let low = firstIndex, high = endIndex;
+        while (low < high) {
+          const middle = low + Math.floor((high - low) / 2);
+          if (valueAt(middle) < min) low = middle + 1;
+          else high = middle;
+        }
+        const matchStart = low;
+        high = endIndex;
+        while (low < high) {
+          const middle = low + Math.floor((high - low) / 2);
+          if (valueAt(middle) <= max) low = middle + 1;
+          else high = middle;
+        }
+        return matchStart < low ? [matchStart - firstIndex, low - firstIndex] : [this.count, this.count];
+      }
       for (let index = firstIndex; index < endIndex;) {
         const pageIndex = Math.floor(index / view.pageSize), page = view.getPage(pageIndex);
         if (!page) throw new Error('Missing retained page');
@@ -712,6 +736,48 @@ export class DataSetXY {
       }
     } else if (column.runs) {
       const firstIndex = this.nextIndex - this.count;
+      if (monotonic) {
+        // Global nondecreasing affine runs: binary search live run endpoints first (O(log runs)),
+        // then binary search inside only the boundary runs.
+        let rFirst = this.findRun(column, firstIndex);
+        const rEnd = column.runs.length;
+        const runBounds = (r: number) => {
+          const run = column.runs![r]!;
+          const start = Math.max(firstIndex, run.firstIndex), end = Math.min(this.nextIndex, run.firstIndex + run.count);
+          return { run, start, end, firstVal: run.start + (start - run.firstIndex) * run.step, lastVal: run.start + (end - 1 - run.firstIndex) * run.step };
+        };
+        let low = rFirst, high = rEnd;
+        while (low < high) {
+          const mid = low + Math.floor((high - low) / 2);
+          if (runBounds(mid).lastVal < min) low = mid + 1;
+          else high = mid;
+        }
+        const startRunIndex = low;
+        if (startRunIndex >= rEnd) return [this.count, this.count];
+        low = startRunIndex; high = rEnd;
+        while (low < high) {
+          const mid = low + Math.floor((high - low) / 2);
+          if (runBounds(mid).firstVal <= max) low = mid + 1;
+          else high = mid;
+        }
+        const endRunIndex = low - 1;
+        if (endRunIndex < startRunIndex) return [this.count, this.count];
+        const firstB = runBounds(startRunIndex);
+        let sLow = firstB.start, sHigh = firstB.end;
+        while (sLow < sHigh) {
+          const mid = sLow + Math.floor((sHigh - sLow) / 2);
+          if (firstB.run.start + (mid - firstB.run.firstIndex) * firstB.run.step < min) sLow = mid + 1;
+          else sHigh = mid;
+        }
+        const lastB = runBounds(endRunIndex);
+        let eLow = startRunIndex === endRunIndex ? sLow : lastB.start, eHigh = lastB.end;
+        while (eLow < eHigh) {
+          const mid = eLow + Math.floor((eHigh - eLow) / 2);
+          if (lastB.run.start + (mid - lastB.run.firstIndex) * lastB.run.step <= max) eLow = mid + 1;
+          else eHigh = mid;
+        }
+        return sLow < eLow ? [sLow - firstIndex, eLow - firstIndex] : [this.count, this.count];
+      }
       for (let r = column.runStart; r < column.runs.length; r++) {
         const run = column.runs[r]!;
         const start = Math.max(firstIndex, run.firstIndex), end = Math.min(this.nextIndex, run.firstIndex + run.count);
@@ -742,6 +808,23 @@ export class DataSetXY {
       }
     } else {
       const first = Math.min(this.count, this.allocation - this.head);
+      if (monotonic) {
+        const denseAt = (i: number) => column.values[i < first ? this.head + i : i - first]!;
+        let low = 0, high = this.count;
+        while (low < high) {
+          const middle = low + Math.floor((high - low) / 2);
+          if (denseAt(middle) < min) low = middle + 1;
+          else high = middle;
+        }
+        const matchStart = low;
+        high = this.count;
+        while (low < high) {
+          const middle = low + Math.floor((high - low) / 2);
+          if (denseAt(middle) <= max) low = middle + 1;
+          else high = middle;
+        }
+        return matchStart < low ? [matchStart, low] : [this.count, this.count];
+      }
       for (let i = 0; i < first; i++) {
         const value = column.values[this.head + i]!;
         if (value >= min && value <= max) { from = Math.min(from, i); to = i + 1; }

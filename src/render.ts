@@ -428,15 +428,24 @@ export class DataRenderer {
     if(owned&&!this.lineStrip)this.lineStrip=new LineStripRenderer(gl,{coverageUnion:true,coverageStateScope:'frame',clipPolicy:this.gpuClipPolicy});
     // A synchronous invocation containing only compatible coverage lines can
     // share one real incoming-state capture, including ordinary non-block
-    // packets. Do not infer a private-context baseline or retain state between
-    // invocations. Mixed/standalone/custom-FBO paths keep their safe fallback.
-    const coverageBatch=!owned&&!rasterTarget&&packets.length>0&&packets.every(p=>
+    // packets. When SharedWebGLContext just established a clean default-target
+    // baseline, construct the known state without synchronous GL queries.
+    // Always consume the shared clean baseline on any drawGPU invocation so an
+    // earlier owned, raster-target, or clear=false draw cannot leave a stale
+    // clean flag for a later draw in the same shared frame.
+    const sharedBaselineWasClean=this.sharedContext!==undefined
+      ?sharedContextCore(this.sharedContext).consumeCleanBaseline()
+      :false;
+    const sharedCleanBaseline=!owned&&!rasterTarget&&clear&&sharedBaselineWasClean;
+    const compatibleCoveragePackets=!owned&&!rasterTarget&&packets.length>0&&packets.every(p=>
       p.strictlyMonotonicX===true&&
       p.mode==='line'&&p.dimensions===2&&Number.isSafeInteger(p.count)&&p.count>=2&&
       p.positions.length>=p.count*2&&Number.isFinite(p.thickness)&&p.thickness>0&&
-      !p.colors&&!p.dashPattern?.length&&!p.pointSizes&&!p.pointRotations)&&
+      !p.colors&&!p.dashPattern?.length&&!p.pointSizes&&!p.pointRotations);
+    const sharedKnownCoverageBatch=sharedCleanBaseline&&compatibleCoveragePackets;
+    const coverageBatch=!sharedKnownCoverageBatch&&compatibleCoveragePackets&&
       gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING)===null;
-    if(coverageBatch&&!this.lineStrip)this.lineStrip=new LineStripRenderer(gl,{coverageUnion:this.lineCoverageUnion,coverageStateScope:this.lineCoverageStateScope,clipPolicy:this.gpuClipPolicy});
+    if((sharedKnownCoverageBatch||coverageBatch)&&!this.lineStrip)this.lineStrip=new LineStripRenderer(gl,{coverageUnion:this.lineCoverageUnion,coverageStateScope:this.lineCoverageStateScope,clipPolicy:this.gpuClipPolicy});
     const stripBefore={uploads:this.lineStrip?.stats.uploads??0,bytes:this.lineStrip?.stats.uploadedBytes??0};
     this.lineStrip?.beginFrame();
     let frameEnded=false;
@@ -464,6 +473,7 @@ export class DataRenderer {
     gl.uniform2f(this.uniforms.plotOrigin!, x, y);
     gl.uniform1f(this.uniforms.dpr!, dpr);
     if(owned)this.lineStrip!.beginKnownOwnedFrame(this.program!,[x,y,w,h]);
+    else if(sharedKnownCoverageBatch){this.lineStrip!.beginKnownCapturedCoverageFrame(this.program!,[x,y,w,h]);capturedCoverageBatch=true;}
     let clipX=x,clipY=y,clipW=w,clipH=h;
     const live = new Set<number>();
     const liveAttributes = new Set<string>();

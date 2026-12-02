@@ -2,6 +2,16 @@
 
 All notable changes to `@crysound/crychart` are documented in this file.
 
+## [1.0.8] - 2026-12-01
+
+### Performance
+- **Zero-readback shared WebGL2 coverage frames**: Added `beginKnownCapturedFrame` and per-frame clean-baseline tracking in `SharedWebGLContext`, `Renderer`, `LineStripRenderer`, and `LineCoverageRenderer`, eliminating per-frame `gl.getParameter()` / `gl.isEnabled()` pipeline stalls in shared WebGL2 mode while preserving strict context-loss and non-coverage safety restoration.
+- **Axis text-width measurement cache**: Added a bounded `WeakMap` per-context `measureText()` cache in `axis-canvas.ts` (cleared automatically on `document.fonts` `loadingdone` when available), drastically reducing redundant Canvas 2D text layout calls across multi-chart dashboards.
+- **O(log N) monotonic range lookup**: Upgraded `DataSetXY.findRange()` to use binary search for strictly monotonic (`asc` / `desc`) `affine`, `paged`, and `dense` columns via `getColumnOrder()`.
+
+### Added
+- **`SeriesOptions.columnStorage`**: Exposed optional `ColumnStoragePolicy` forwarding from `PointLineAreaSeries` to `DataSetXY` (for example `{ mode: 'paged' }`) to enable memory-efficient paged streaming buffers.
+
 ## [1.0.7] - 2026-12-01
 
 ### Added
