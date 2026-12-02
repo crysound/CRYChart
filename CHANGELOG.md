@@ -2,6 +2,13 @@
 
 All notable changes to `@crysound/crychart` are documented in this file.
 
+## [1.0.9] - 2026-12-01
+
+### Performance
+- **Paged-column fast paths in `LineDisplayCache`**: Enabled single-page `PagedColumns` to delegate directly to `buildDensePage` (with evicted prefix clipping via `subarray(off)`) and added leaf-level `scanDenseLeaf` fast scanning for multi-page `PagedColumns` without per-sample virtual `get()` dispatch.
+- **Zero-closure paged/affine `original-v4` chunk extraction**: Replaced per-sample `reader()` closures in `extractLineChunk()` with direct per-page typed-array reads for `y` and single-run `affine x` reads across `[neighborFirst, neighborNext)`, with `try/finally`-guarded reusable scratch buffers that preserve boundary-chunk topology semantics.
+- **Ledger scale reuse and in-place page capacity growth**: Added `normSpan` and `maxSelectedScale` aggregate fields to `LineSelectionLedger` to allow mathematically conservative scale reuse across minor auto-range jitter while preserving exact pixel-threshold validity, and replaced full-ledger rebuilds on `page-capacity-growth` with post-miss in-place `growCapacity()`.
+
 ## [1.0.8] - 2026-12-01
 
 ### Performance

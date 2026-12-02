@@ -10995,6 +10995,11 @@
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
         "tests/line-inactive-retention.test.ts::default real Chart VBO reuse keeps geometry exact and bounds inactive ownership lifetime",
+        "tests/monitor-192k-perf.test.ts::P3-WP1: malformed or short paged getPage() responses safely fall back to exact NaN reader semantics",
+        "tests/monitor-192k-perf.test.ts::P3-WP1: paged display tree matches dense bit-for-bit across pageSizes, incremental builds, ties, specials, and sub-page ring wraps",
+        "tests/monitor-192k-perf.test.ts::P3-WP2: direct readers & scratch buffers preserve boundary chunks (empty groups), halos, and multi-run affine seams",
+        "tests/monitor-192k-perf.test.ts::P3-WP3: LineSelectionLedger differential test across 1-ULP scale jitter, in-place capacity growth, and real zoom miss",
+        "tests/monitor-192k-perf.test.ts::P3-WP3: LineSelectionLedger in-place grow preserves tree consistency if followed by miss and re-prepare",
         "tests/monitor-20ch-perf.test.ts::WP3: findRange binary search matches brute-force oracle across affine runs, dense wrapped rings, paged storage, duplicates, and non-monotonic fallbacks",
         "tests/opentest-monitor-heavy-contract.test.ts::controlled queue retains every raw sample in FIFO order while actual display watermarks can coalesce",
         "tests/rolling-line-coverage.test.ts::dense summary spans match independent paged reads for nonuniform X, signed-zero ties, gaps and retention seams",
@@ -11212,6 +11217,11 @@
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
         "tests/line-inactive-retention.test.ts::default real Chart VBO reuse keeps geometry exact and bounds inactive ownership lifetime",
+        "tests/monitor-192k-perf.test.ts::P3-WP1: malformed or short paged getPage() responses safely fall back to exact NaN reader semantics",
+        "tests/monitor-192k-perf.test.ts::P3-WP1: paged display tree matches dense bit-for-bit across pageSizes, incremental builds, ties, specials, and sub-page ring wraps",
+        "tests/monitor-192k-perf.test.ts::P3-WP2: direct readers & scratch buffers preserve boundary chunks (empty groups), halos, and multi-run affine seams",
+        "tests/monitor-192k-perf.test.ts::P3-WP3: LineSelectionLedger differential test across 1-ULP scale jitter, in-place capacity growth, and real zoom miss",
+        "tests/monitor-192k-perf.test.ts::P3-WP3: LineSelectionLedger in-place grow preserves tree consistency if followed by miss and re-prepare",
         "tests/monitor-20ch-perf.test.ts::WP3: findRange binary search matches brute-force oracle across affine runs, dense wrapped rings, paged storage, duplicates, and non-monotonic fallbacks",
         "tests/opentest-monitor-heavy-contract.test.ts::controlled queue retains every raw sample in FIFO order while actual display watermarks can coalesce",
         "tests/rolling-line-coverage.test.ts::dense summary spans match independent paged reads for nonuniform X, signed-zero ties, gaps and retention seams",
@@ -11285,6 +11295,11 @@
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
+        "tests/monitor-192k-perf.test.ts::P3-WP1: malformed or short paged getPage() responses safely fall back to exact NaN reader semantics",
+        "tests/monitor-192k-perf.test.ts::P3-WP1: paged display tree matches dense bit-for-bit across pageSizes, incremental builds, ties, specials, and sub-page ring wraps",
+        "tests/monitor-192k-perf.test.ts::P3-WP2: direct readers & scratch buffers preserve boundary chunks (empty groups), halos, and multi-run affine seams",
+        "tests/monitor-192k-perf.test.ts::P3-WP3: LineSelectionLedger differential test across 1-ULP scale jitter, in-place capacity growth, and real zoom miss",
+        "tests/monitor-192k-perf.test.ts::P3-WP3: LineSelectionLedger in-place grow preserves tree consistency if followed by miss and re-prepare",
         "tests/opentest-monitor-heavy-contract.test.ts::controlled queue retains every raw sample in FIFO order while actual display watermarks can coalesce",
         "tests/rolling-line-coverage.test.ts::dense summary spans match independent paged reads for nonuniform X, signed-zero ties, gaps and retention seams",
         "tests/rolling-line-render.test.ts::default 1px bounded growing window reaches the real arena before capacity and preserves uploads, source gaps and first full wrap",
@@ -11408,6 +11423,11 @@
         "tests/line-display-cache.test.ts::selection topology keeps large absolute sample indices without signed 32-bit truncation",
         "tests/line-display-cache.test.ts::small per-channel Y ranges omit unnecessary smooth-turn neighbors while retaining source extrema",
         "tests/line-display-cache.test.ts::sparse zoom returns every real sample and keeps only original join halos",
+        "tests/monitor-192k-perf.test.ts::P3-WP1: malformed or short paged getPage() responses safely fall back to exact NaN reader semantics",
+        "tests/monitor-192k-perf.test.ts::P3-WP1: paged display tree matches dense bit-for-bit across pageSizes, incremental builds, ties, specials, and sub-page ring wraps",
+        "tests/monitor-192k-perf.test.ts::P3-WP2: direct readers & scratch buffers preserve boundary chunks (empty groups), halos, and multi-run affine seams",
+        "tests/monitor-192k-perf.test.ts::P3-WP3: LineSelectionLedger differential test across 1-ULP scale jitter, in-place capacity growth, and real zoom miss",
+        "tests/monitor-192k-perf.test.ts::P3-WP3: LineSelectionLedger in-place grow preserves tree consistency if followed by miss and re-prepare",
         "tests/opentest-monitor-heavy-contract.test.ts::monitor fixture preserves actual auto-X F64 three-column mapping and 60s cap, not an assumed 30s full ring",
         "tests/rolling-line-coverage.test.ts::dense summary spans match independent paged reads for nonuniform X, signed-zero ties, gaps and retention seams",
         "tests/rolling-line-render.test.ts::default full bounded WebGL line retains every F64 row and source segment through ring wrap with tail-only projection/uploads",
@@ -11492,6 +11512,11 @@
         "tests/line-display-cache.test.ts::selection topology keeps large absolute sample indices without signed 32-bit truncation",
         "tests/line-display-cache.test.ts::small per-channel Y ranges omit unnecessary smooth-turn neighbors while retaining source extrema",
         "tests/line-display-cache.test.ts::sparse zoom returns every real sample and keeps only original join halos",
+        "tests/monitor-192k-perf.test.ts::P3-WP1: malformed or short paged getPage() responses safely fall back to exact NaN reader semantics",
+        "tests/monitor-192k-perf.test.ts::P3-WP1: paged display tree matches dense bit-for-bit across pageSizes, incremental builds, ties, specials, and sub-page ring wraps",
+        "tests/monitor-192k-perf.test.ts::P3-WP2: direct readers & scratch buffers preserve boundary chunks (empty groups), halos, and multi-run affine seams",
+        "tests/monitor-192k-perf.test.ts::P3-WP3: LineSelectionLedger differential test across 1-ULP scale jitter, in-place capacity growth, and real zoom miss",
+        "tests/monitor-192k-perf.test.ts::P3-WP3: LineSelectionLedger in-place grow preserves tree consistency if followed by miss and re-prepare",
         "tests/polar-public-api.test.ts::Polar setData replaces atomically on the same dataset and preserves source precision, order and style",
         "tests/rolling-line-coverage.test.ts::dense summary spans match independent paged reads for nonuniform X, signed-zero ties, gaps and retention seams"
       ]
@@ -11597,6 +11622,11 @@
         "tests/line-display-cache.test.ts::sparse zoom returns every real sample and keeps only original join halos",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
         "tests/line-display-integration.test.ts::dense bounded stream view keeps raw precision, spikes and gaps through wrap and zoom",
+        "tests/monitor-192k-perf.test.ts::P3-WP1: malformed or short paged getPage() responses safely fall back to exact NaN reader semantics",
+        "tests/monitor-192k-perf.test.ts::P3-WP1: paged display tree matches dense bit-for-bit across pageSizes, incremental builds, ties, specials, and sub-page ring wraps",
+        "tests/monitor-192k-perf.test.ts::P3-WP2: direct readers & scratch buffers preserve boundary chunks (empty groups), halos, and multi-run affine seams",
+        "tests/monitor-192k-perf.test.ts::P3-WP3: LineSelectionLedger differential test across 1-ULP scale jitter, in-place capacity growth, and real zoom miss",
+        "tests/monitor-192k-perf.test.ts::P3-WP3: LineSelectionLedger in-place grow preserves tree consistency if followed by miss and re-prepare",
         "tests/rolling-line-render.test.ts::default 1px bounded growing window reaches the real arena before capacity and preserves uploads, source gaps and first full wrap",
         "tests/rolling-line-render.test.ts::default dense full ring reaches the actual arena uploader, preserves GL state through moving/wrapped views and returns to exact blocks on zoom",
         "tests/rolling-line-render.test.ts::default full bounded WebGL line retains every F64 row and source segment through ring wrap with tail-only projection/uploads",
@@ -11718,6 +11748,11 @@
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
+        "tests/monitor-192k-perf.test.ts::P3-WP1: malformed or short paged getPage() responses safely fall back to exact NaN reader semantics",
+        "tests/monitor-192k-perf.test.ts::P3-WP1: paged display tree matches dense bit-for-bit across pageSizes, incremental builds, ties, specials, and sub-page ring wraps",
+        "tests/monitor-192k-perf.test.ts::P3-WP2: direct readers & scratch buffers preserve boundary chunks (empty groups), halos, and multi-run affine seams",
+        "tests/monitor-192k-perf.test.ts::P3-WP3: LineSelectionLedger differential test across 1-ULP scale jitter, in-place capacity growth, and real zoom miss",
+        "tests/monitor-192k-perf.test.ts::P3-WP3: LineSelectionLedger in-place grow preserves tree consistency if followed by miss and re-prepare",
         "tests/native-cursor-chart.test.ts::a throwing legend pointerleave callback cannot retain disposed line data or chart registration",
         "tests/opentest-monitor-heavy-contract.test.ts::controlled queue retains every raw sample in FIFO order while actual display watermarks can coalesce",
         "tests/rolling-line-render.test.ts::default 1px bounded growing window reaches the real arena before capacity and preserves uploads, source gaps and first full wrap",
@@ -12011,6 +12046,7 @@
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
         "tests/line-inactive-retention.test.ts::default real Chart VBO reuse keeps geometry exact and bounds inactive ownership lifetime",
+        "tests/monitor-192k-perf.test.ts::P3-WP2: direct readers & scratch buffers preserve boundary chunks (empty groups), halos, and multi-run affine seams",
         "tests/monitor-20ch-perf.test.ts::WP3: findRange binary search matches brute-force oracle across affine runs, dense wrapped rings, paged storage, duplicates, and non-monotonic fallbacks",
         "tests/monitor-20ch-perf.test.ts::WP4: SeriesOptions.columnStorage enables PagedColumns with copy-on-write page sharing for identical yValues/renderYValues",
         "tests/opentest-monitor-heavy-contract.test.ts::Scope has two actual replace-frame lines on ordinary X, while six scalar contexts retain high-precision X",
@@ -12139,6 +12175,11 @@
         "tests/line-display-cache.test.ts::small per-channel Y ranges omit unnecessary smooth-turn neighbors while retaining source extrema",
         "tests/line-display-cache.test.ts::sparse zoom returns every real sample and keeps only original join halos",
         "tests/line-inactive-retention.test.ts::default real Chart VBO reuse keeps geometry exact and bounds inactive ownership lifetime",
+        "tests/monitor-192k-perf.test.ts::P3-WP1: malformed or short paged getPage() responses safely fall back to exact NaN reader semantics",
+        "tests/monitor-192k-perf.test.ts::P3-WP1: paged display tree matches dense bit-for-bit across pageSizes, incremental builds, ties, specials, and sub-page ring wraps",
+        "tests/monitor-192k-perf.test.ts::P3-WP2: direct readers & scratch buffers preserve boundary chunks (empty groups), halos, and multi-run affine seams",
+        "tests/monitor-192k-perf.test.ts::P3-WP3: LineSelectionLedger differential test across 1-ULP scale jitter, in-place capacity growth, and real zoom miss",
+        "tests/monitor-192k-perf.test.ts::P3-WP3: LineSelectionLedger in-place grow preserves tree consistency if followed by miss and re-prepare",
         "tests/polar-highlight.test.ts::Polar ${isDark?'dark':'light'} static highlighting changes colors only, preserving styles, paths, gaps, and restoration",
         "tests/polar-public-api.test.ts::Polar setData replaces atomically on the same dataset and preserves source precision, order and style",
         "tests/rolling-line-coverage.test.ts::dense summary spans match independent paged reads for nonuniform X, signed-zero ties, gaps and retention seams",
@@ -12299,6 +12340,11 @@
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
+        "tests/monitor-192k-perf.test.ts::P3-WP1: malformed or short paged getPage() responses safely fall back to exact NaN reader semantics",
+        "tests/monitor-192k-perf.test.ts::P3-WP1: paged display tree matches dense bit-for-bit across pageSizes, incremental builds, ties, specials, and sub-page ring wraps",
+        "tests/monitor-192k-perf.test.ts::P3-WP2: direct readers & scratch buffers preserve boundary chunks (empty groups), halos, and multi-run affine seams",
+        "tests/monitor-192k-perf.test.ts::P3-WP3: LineSelectionLedger differential test across 1-ULP scale jitter, in-place capacity growth, and real zoom miss",
+        "tests/monitor-192k-perf.test.ts::P3-WP3: LineSelectionLedger in-place grow preserves tree consistency if followed by miss and re-prepare",
         "tests/monitor-20ch-perf.test.ts::WP3: findRange binary search matches brute-force oracle across affine runs, dense wrapped rings, paged storage, duplicates, and non-monotonic fallbacks",
         "tests/rolling-line-coverage.test.ts::dense summary spans match independent paged reads for nonuniform X, signed-zero ties, gaps and retention seams",
         "tests/rolling-line-render.test.ts::default 1px bounded growing window reaches the real arena before capacity and preserves uploads, source gaps and first full wrap",
@@ -40988,7 +41034,7 @@
       "paths": [
         "crychart:version"
       ],
-      "signature": "03e112c477af625d0b9473ca283bdc0075d9b7573170182082be73d2d553b736",
+      "signature": "e56bcbab698076d79ab2145296134a58f39e6df72d000acae31975ed0e17df83",
       "status": "mapped",
       "scenarios": [
         "tests/gallery-catalog.test.ts::gallery identity follows the native package and points to its local entry"
@@ -63422,6 +63468,234 @@
         {
           "file": "tests/model-transform-3d.test.ts",
           "expression": "assert.throws(() => mesh.setModelLocation({x: 0, y: 0, z: 0}), /disposed/)"
+        }
+      ]
+    },
+    "tests/monitor-192k-perf.test.ts::P3-WP1: malformed or short paged getPage() responses safely fall back to exact NaN reader semantics": {
+      "file": "tests/monitor-192k-perf.test.ts",
+      "name": "P3-WP1: malformed or short paged getPage() responses safely fall back to exact NaN reader semantics",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(rRef.kind, 'display')"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(rShort.kind, 'display')"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.deepEqual(Array.from(rShort.sourceIndices), Array.from(rRef.sourceIndices))"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.deepEqual(Array.from(flattenPositions(rShort)), Array.from(flattenPositions(rRef)))"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(result.kind, 'display')"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(rNaN.kind, 'display')"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(rUndef.kind, 'display')"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.deepEqual(Array.from(rUndef.sourceIndices), Array.from(rNaN.sourceIndices))"
+        }
+      ]
+    },
+    "tests/monitor-192k-perf.test.ts::P3-WP1: paged display tree matches dense bit-for-bit across pageSizes, incremental builds, ties, specials, and sub-page ring wraps": {
+      "file": "tests/monitor-192k-perf.test.ts",
+      "name": "P3-WP1: paged display tree matches dense bit-for-bit across pageSizes, incremental builds, ties, specials, and sub-page ring wraps",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(rDense.kind, 'display', `pageSize=${pageSize} dense display`)"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(rPaged.kind, 'display', `pageSize=${pageSize} paged display`)"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.deepEqual(Array.from(rPaged.sourceIndices), Array.from(rDense.sourceIndices), `pageSize=${pageSize} sourceIndices`)"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.deepEqual(Array.from(flattenPositions(rPaged)), Array.from(flattenPositions(rDense)), `pageSize=${pageSize} positions`)"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(result.kind, 'display')"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(rd.kind, 'display')"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(rp.kind, 'display')"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.deepEqual(Array.from(rp.sourceIndices), Array.from(rd.sourceIndices))"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.deepEqual(Array.from(flattenPositions(rp)), Array.from(flattenPositions(rd)))"
+        }
+      ]
+    },
+    "tests/monitor-192k-perf.test.ts::P3-WP2: direct readers & scratch buffers preserve boundary chunks (empty groups), halos, and multi-run affine seams": {
+      "file": "tests/monitor-192k-perf.test.ts",
+      "name": "P3-WP2: direct readers & scratch buffers preserve boundary chunks (empty groups), halos, and multi-run affine seams",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(xRuns.kind, 'affine')"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(res.kind, 'display')"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(res.sourceIndices[0], first - 1)"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(res.sourceIndices[res.sourceIndices.length - 1], end + 1)"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(refRes.kind, 'display')"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.deepEqual(Array.from(res.sourceIndices), Array.from(refRes.sourceIndices))"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.deepEqual(Array.from(flattenPositions(res)), Array.from(flattenPositions(refRes)))"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(result.kind, 'display')"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(a1.kind, 'display')"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.ok(pagesMap.size >= 3)"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(scratchSel.length, 0)"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(scratchTop.length, 0)"
+        }
+      ]
+    },
+    "tests/monitor-192k-perf.test.ts::P3-WP3: LineSelectionLedger differential test across 1-ULP scale jitter, in-place capacity growth, and real zoom miss": {
+      "file": "tests/monitor-192k-perf.test.ts",
+      "name": "P3-WP3: LineSelectionLedger differential test across 1-ULP scale jitter, in-place capacity growth, and real zoom miss",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(rc.kind, 'display')"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(rr.kind, 'display')"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(result.kind, 'display')"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(posC.length, posR.length, `position count mismatch at xStart=${xStart}, xEnd=${xEnd}`)"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.deepEqual(Array.from(posC), Array.from(posR), `positions mismatch at xStart=${xStart}, xEnd=${xEnd}`)"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.ok(diff <= Math.max(1, rr.stats.largestSimplifiedPixelSpan) * 1e-12, `span diff ${diff}`)"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.notEqual(deltaStats.lastReason, 'page-capacity-growth', `unexpected page-capacity-growth miss at frame ${i}`)"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.ok(growthHits >= 60, `expected >=60 ledger hits during ramp + jitter, got ${growthHits}`)"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.ok(scrollHits >= 18, `expected >=18 ledger hits during rolling scroll with jitter, got ${scrollHits}`)"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(rcZoomOut.stats.selectionDelta!.lastReason, 'seeded', 'zoom-out < 0.5x must miss and re-seed')"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(rcZoomOutHit.stats.selectionDelta!.lastReason, 'certified-complete-middle')"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(rcZoomIn.stats.selectionDelta!.lastReason, 'seeded', 'zoom-in exceeding maximumSpan must miss and re-seed')"
+        }
+      ]
+    },
+    "tests/monitor-192k-perf.test.ts::P3-WP3: LineSelectionLedger in-place grow preserves tree consistency if followed by miss and re-prepare": {
+      "file": "tests/monitor-192k-perf.test.ts",
+      "name": "P3-WP3: LineSelectionLedger in-place grow preserves tree consistency if followed by miss and re-prepare",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(ledger.seed(makeSource(), policy(10), 0, 4096 * 20, pages), true)"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(ledger.prepare(makeSource(), policy(4), 0, 4096 * 70), undefined)"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(ledger.getStats().lastReason, 'selection-policy-changed')"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.ok(plan, 'expected plan after valid prepare')"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(plan.stable[A.normSpan], 0.08)"
+        },
+        {
+          "file": "tests/monitor-192k-perf.test.ts",
+          "expression": "assert.equal(plan.stable[A.maxSelectedScale], 10)"
         }
       ]
     },

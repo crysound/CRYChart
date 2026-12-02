@@ -199,6 +199,8 @@ export class LineDisplayCache {
   private pagePackets?: DisplayPagePacketCache;
   private arena?: LineDisplayArena;
   private deltaLedger?: LineSelectionLedger;
+  private scratchSelection: number[] = [];
+  private scratchTopology: number[] = [];
 
   constructor(options: {pageSize?: number; leafSize?: number; maximumSummaryBytes?: number; maximumDisplaySamples?: number} = {}) {
     this.pageSize = options.pageSize ?? 4096;
@@ -279,12 +281,53 @@ export class LineDisplayCache {
     let deltaOutputOffset = -1;
     const x = reader(source.x), y = reader(source.y);
     // Borrow only for this synchronous update. Most summary leaves fit wholly
-    // inside one dense ring span; avoid a reader closure call for every value.
-    // A leaf crossing the ring seam and all other storage keep the exact reader.
+    // inside one dense ring span or one paged column page; avoid a reader
+    // closure call for every value. Seam leaves and other storage keep the exact reader.
     const denseY = source.y.kind === 'dense' ? source.y : undefined;
     const denseA = denseY?.slices[0], denseB = denseY?.slices[1];
     const denseFirst = source.firstSampleIndex, denseSplit = denseFirst + (denseA?.length ?? 0);
     const denseComplete = !!denseY && !!denseA && (denseA.length + (denseB?.length ?? 0) === denseY.count);
+    const pagedY = source.y.kind === 'paged' ? source.y : undefined;
+    const pagedFirst = pagedY?.firstIndex ?? 0, pagedEnd = pagedFirst + (pagedY?.count ?? 0), pagedPageSize = pagedY?.pageSize ?? 0;
+    const affineX = source.x.kind === 'affine' ? source.x : undefined;
+    let affineRunCursor = affineX ? affineX.runStart : 0;
+    let directYValues: ArrayLike<number> | undefined, directYBase = 0;
+    let directXRun: {firstIndex: number; count: number; start: number; step: number} | undefined;
+    const prepareDirectReaders = (coverFirst: number, coverEnd: number) => {
+      directYValues = undefined; directXRun = undefined;
+      if (coverFirst >= coverEnd) return;
+      if (denseComplete && coverFirst >= denseFirst && coverEnd <= denseSplit) {
+        directYValues = denseA; directYBase = denseFirst;
+      } else if (denseComplete && denseB && coverFirst >= denseSplit && coverEnd <= source.nextSampleIndex) {
+        directYValues = denseB; directYBase = denseSplit;
+      } else if (pagedY && coverFirst >= pagedFirst && coverEnd <= pagedEnd) {
+        const pFirst = Math.floor(coverFirst / pagedPageSize), pLast = Math.floor((coverEnd - 1) / pagedPageSize);
+        if (pFirst === pLast) {
+          const pStart = pFirst * pagedPageSize, pVals = pagedY.getPage(pFirst);
+          if (pVals && pVals.length >= coverEnd - pStart) {
+            directYValues = pVals; directYBase = pStart;
+          }
+        }
+      }
+      if (affineX) {
+        const runs = affineX.runs;
+        if (affineRunCursor < affineX.runStart || affineRunCursor >= runs.length || runs[affineRunCursor]!.firstIndex > coverFirst) {
+          let low = affineX.runStart, high = runs.length;
+          while (low < high) {
+            const mid = low + Math.floor((high - low) / 2);
+            if (runs[mid]!.firstIndex + runs[mid]!.count <= coverFirst) low = mid + 1;
+            else high = mid;
+          }
+          affineRunCursor = low;
+        } else {
+          while (affineRunCursor < runs.length && runs[affineRunCursor]!.firstIndex + runs[affineRunCursor]!.count <= coverFirst) affineRunCursor++;
+        }
+        const run = runs[affineRunCursor];
+        if (run && coverFirst >= run.firstIndex && coverEnd <= run.firstIndex + run.count) {
+          directXRun = run;
+        }
+      }
+    };
     if (!this.origin) {const firstY = y(first); this.origin = {x: x(first), y: Number.isFinite(firstY) ? firstY : 0, z: 0};}
     const origin = this.origin;
     const arenaMode = request.packetMode === 'arena', pageMode = request.packetMode === 'pages' || arenaMode;
@@ -319,11 +362,16 @@ export class LineDisplayCache {
     const preserveTurn = (center: number) => {
       if (!stats.extremaNeighborsRetained) return false;
       if (center <= source.firstSampleIndex || center + 1 >= source.nextSampleIndex) return false;
-      const currentY = y(center), beforeY = y(center - 1), afterY = y(center + 1);
+      const currentY = directYValues ? directYValues[center - directYBase]! : y(center);
+      const beforeY = directYValues ? directYValues[center - 1 - directYBase]! : y(center - 1);
+      const afterY = directYValues ? directYValues[center + 1 - directYBase]! : y(center + 1);
       if (!Number.isFinite(currentY) || !Number.isFinite(beforeY) || !Number.isFinite(afterY)) return true;
       const dyA = currentY - beforeY, dyB = afterY - currentY;
       if (dyA * dyB > 0) return false;
-      const currentX = x(center), dxA = currentX - x(center - 1), dxB = x(center + 1) - currentX;
+      const currentX = directXRun ? directXRun.start + (center - directXRun.firstIndex) * directXRun.step : x(center);
+      const beforeX = directXRun ? directXRun.start + (center - 1 - directXRun.firstIndex) * directXRun.step : x(center - 1);
+      const afterX = directXRun ? directXRun.start + (center + 1 - directXRun.firstIndex) * directXRun.step : x(center + 1);
+      const dxA = currentX - beforeX, dxB = afterX - currentX;
       if (neighborDistance !== undefined) {
         const ax = dxA * neighborScaleX, ay = dyA * neighborScaleY, bx = dxB * neighborScaleX, by = dyB * neighborScaleY, squaredLimit = neighborDistance * neighborDistance;
         if (ax * ax + ay * ay <= squaredLimit && bx * bx + by * by <= squaredLimit) return false;
@@ -356,15 +404,18 @@ export class LineDisplayCache {
     const scanBoundary = (begin: number, end: number) => {
       let runFirst = begin;
       while (runFirst < end) {
-        const finite = Number.isFinite(y(runFirst)); stats.boundarySamplesScannedThisUpdate++;
-        let runEnd = runFirst + 1, min = runFirst, max = runFirst, minValue = y(runFirst), maxValue = minValue;
+        const firstVal = directYValues ? directYValues[runFirst - directYBase]! : y(runFirst);
+        const finite = Number.isFinite(firstVal); stats.boundarySamplesScannedThisUpdate++;
+        let runEnd = runFirst + 1, min = runFirst, max = runFirst, minValue = firstVal, maxValue = minValue;
         while (runEnd < end) {
-          const value = y(runEnd); stats.boundarySamplesScannedThisUpdate++;
+          const value = directYValues ? directYValues[runEnd - directYBase]! : y(runEnd); stats.boundarySamplesScannedThisUpdate++;
           if (Number.isFinite(value) !== finite) break;
           if (finite) {if (value < minValue) {minValue = value; min = runEnd;} if (value > maxValue) {maxValue = value; max = runEnd;}}
           runEnd++;
         }
-        const span = (x(runEnd - 1) - x(runFirst)) * scale;
+        const xEnd = directXRun ? directXRun.start + (runEnd - 1 - directXRun.firstIndex) * directXRun.step : x(runEnd - 1);
+        const xStart = directXRun ? directXRun.start + (runFirst - directXRun.firstIndex) * directXRun.step : x(runFirst);
+        const span = (xEnd - xStart) * scale;
         if (span <= maximumSpan) choose(runFirst, runEnd, min, max, finite, span);
         else for (let index = runFirst; index < runEnd; index++) emit(index);
         runFirst = runEnd;
@@ -376,7 +427,8 @@ export class LineDisplayCache {
         deltaOutputOffset = this.outputCount; this.outputCount += deltaPlan.stable[A.count]!;
         stats.reusedPages += deltaPlan.stableEndPage - deltaPlan.stableFirstPage;
         stats.reusedSelectionPages += deltaPlan.stableEndPage - deltaPlan.stableFirstPage;
-        stats.largestSimplifiedPixelSpan = Math.max(stats.largestSimplifiedPixelSpan, deltaPlan.stable[A.span]!);
+        const stableSpan = deltaPlan.stable[A.normSpan]! > 0 ? deltaPlan.stable[A.normSpan]! * scale : deltaPlan.stable[A.span]!;
+        stats.largestSimplifiedPixelSpan = Math.max(stats.largestSimplifiedPixelSpan, stableSpan);
         pageIndex = deltaPlan.stableEndPage - 1; continue;
       }
       const chunkStart = chunks.length; pageLargestSpan = 0;
@@ -390,13 +442,27 @@ export class LineDisplayCache {
       if (buildFrom < end) {
         const firstLeaf = Math.floor((buildFrom - page.base) / this.leafSize), lastLeaf = Math.floor((end - 1 - page.base) / this.leafSize);
         // Ancestors may reference already-built leaves, so require the whole
-        // retained page (not just its new tail) to belong to this dense span.
+        // retained page (not just its new tail) to belong to this dense/paged span.
         const activeBegin = Math.max(source.firstSampleIndex, page.base);
         const firstSpan = denseComplete && activeBegin >= denseFirst && end <= denseSplit;
         const pageValues = firstSpan ? denseA : denseComplete && denseB && activeBegin >= denseSplit && end <= source.nextSampleIndex ? denseB : undefined;
+        let builtFast = false;
         if (pageValues) {
           stats.sourceSamplesScannedThisUpdate += buildDensePage(page, pageValues, firstSpan ? denseFirst : denseSplit, source.firstSampleIndex, end, firstLeaf, lastLeaf, this.leaves, this.leafSize);
-        } else {
+          builtFast = true;
+        } else if (pagedY && source.firstSampleIndex >= pagedFirst && end <= pagedEnd) {
+          const pFirst = Math.floor(activeBegin / pagedPageSize), pLast = Math.floor((end - 1) / pagedPageSize);
+          if (pFirst === pLast) {
+            const pStart = pFirst * pagedPageSize, pVals = pagedY.getPage(pFirst);
+            if (pVals && pVals.length >= end - pStart) {
+              const off = Math.max(0, source.firstSampleIndex - pStart);
+              const sliced = off > 0 ? pVals.subarray(off) : pVals;
+              stats.sourceSamplesScannedThisUpdate += buildDensePage(page, sliced, pStart + off, source.firstSampleIndex, end, firstLeaf, lastLeaf, this.leaves, this.leafSize);
+              builtFast = true;
+            }
+          }
+        }
+        if (!builtFast) {
         let scanned = 0;
         for (let leaf = firstLeaf; leaf <= lastLeaf; leaf++) {
           const begin = Math.max(source.firstSampleIndex, page.base + leaf * this.leafSize), leafEnd = Math.min(end, page.base + (leaf + 1) * this.leafSize);
@@ -407,13 +473,26 @@ export class LineDisplayCache {
           if (values) {
             scanDenseLeaf(page, node, values, inFirstSpan ? denseFirst : denseSplit, begin, leafEnd);
           } else {
-            let min = begin, max = begin, minValue = Infinity, maxValue = -Infinity, finite = 0;
-            for (let index = begin; index < leafEnd; index++) {
-              const value = y(index);
-              if (Number.isFinite(value)) {finite++; if (value < minValue) {minValue = value; min = index;} if (value > maxValue) {maxValue = value; max = index;}}
+            let leafFast = false;
+            if (pagedY && begin >= pagedFirst && leafEnd <= pagedEnd) {
+              const lpFirst = Math.floor(begin / pagedPageSize), lpLast = Math.floor((leafEnd - 1) / pagedPageSize);
+              if (lpFirst === lpLast) {
+                const lpStart = lpFirst * pagedPageSize, lpVals = pagedY.getPage(lpFirst);
+                if (lpVals && lpVals.length >= leafEnd - lpStart) {
+                  scanDenseLeaf(page, node, lpVals, lpStart, begin, leafEnd);
+                  leafFast = true;
+                }
+              }
             }
-            page.states[node] = finite === 0 ? 2 : finite === leafEnd - begin ? 1 : 3;
-            page.minimum[node] = min - page.base; page.maximum[node] = max - page.base;
+            if (!leafFast) {
+              let min = begin, max = begin, minValue = Infinity, maxValue = -Infinity, finite = 0;
+              for (let index = begin; index < leafEnd; index++) {
+                const value = y(index);
+                if (Number.isFinite(value)) {finite++; if (value < minValue) {minValue = value; min = index;} if (value > maxValue) {maxValue = value; max = index;}}
+              }
+              page.states[node] = finite === 0 ? 2 : finite === leafEnd - begin ? 1 : 3;
+              page.minimum[node] = min - page.base; page.maximum[node] = max - page.base;
+            }
           }
           scanned += leafEnd - begin;
         }
@@ -462,7 +541,9 @@ export class LineDisplayCache {
         const state = page!.states[node]!;
         const selectedFirst = selection!.length;
         if (clippedFirst === begin && clippedEnd === end && (state === 1 || state === 2)) {
-          const span = (x(end - 1) - x(begin)) * scale;
+          const xEnd = directXRun ? directXRun.start + (end - 1 - directXRun.firstIndex) * directXRun.step : x(end - 1);
+          const xStart = directXRun ? directXRun.start + (begin - directXRun.firstIndex) * directXRun.step : x(begin);
+          const span = (xEnd - xStart) * scale;
           if (span <= maximumSpan) {
             if (!reuseTerminal(node, begin, end, state === 1, span))
               choose(begin, end, page!.base + page!.minimum[node]!, page!.base + page!.maximum[node]!, state === 1, span);
@@ -478,7 +559,8 @@ export class LineDisplayCache {
       };
       let projectionFailed = false;
       const project = (): SelectedPage => {
-        const indices = Float64Array.from(selection!), positions = new Float32Array(indices.length * 2);
+        const indices = new Float64Array(selection!), positions = new Float32Array(indices.length * 2);
+        const dyv = directYValues, dyb = directYBase, dxr = directXRun;
         let strict = true, previous = -Infinity, maximumXError = 0, maximumYError = 0, rangeIndex = 0, projected = 0, reused = 0;
         for (let index = 0; index < indices.length;) {
           const range = reusedProjection?.[rangeIndex];
@@ -491,7 +573,10 @@ export class LineDisplayCache {
             maximumXError = Math.max(maximumXError, old.maximumXError); maximumYError = Math.max(maximumYError, old.maximumYError);
             reused += count; index += count; rangeIndex++; continue;
           }
-          const absolute = indices[index]!, rawX = x(absolute), rawY = y(absolute), px = Math.fround(rawX - origin.x), py = Number.isFinite(rawY) ? Math.fround(rawY - origin.y) : NaN;
+          const absolute = indices[index]!;
+          const rawX = dxr ? dxr.start + (absolute - dxr.firstIndex) * dxr.step : x(absolute);
+          const rawY = dyv ? dyv[absolute - dyb]! : y(absolute);
+          const px = Math.fround(rawX - origin.x), py = Number.isFinite(rawY) ? Math.fround(rawY - origin.y) : NaN;
           if (!Number.isFinite(px) || (Number.isFinite(rawY) && !Number.isFinite(py))) projectionFailed = true;
           positions[index * 2] = px; positions[index * 2 + 1] = py;
           if (!(px > previous)) strict = false; previous = px;
@@ -500,7 +585,7 @@ export class LineDisplayCache {
           projected++; index++;
         }
         stats.projectedSamplesThisUpdate += projected; stats.reusedProjectionSamplesThisUpdate += reused;
-        const groups = Int32Array.from(topology ?? []), groupLookup = request.reuseUnchangedGroups && groups.length ? new Uint16Array(this.leaves * 2) : undefined;
+        const groups = topology ? new Int32Array(topology) : new Int32Array(0), groupLookup = request.reuseUnchangedGroups && groups.length ? new Uint16Array(this.leaves * 2) : undefined;
         if (groupLookup) for (let offset = 0; offset < groups.length; offset += GROUP_STRIDE) groupLookup[groups[offset]!] = offset / GROUP_STRIDE + 1;
         reusedProjection = undefined;
         return {first: activeFirst, end: activeEnd, scale, maximumSpan, directionRatio, neighborFirst, neighborNext, builtNext: page!.builtNext, indices, positions, groups, groupLookup, strict, maximumXError, maximumYError, largestSpan: currentPageLargestSpan, extremaNeighborsRetained: stats.extremaNeighborsRetained, neighborDistance, neighborScaleX, neighborScaleY, audit: selectionAudit};
@@ -526,13 +611,21 @@ export class LineDisplayCache {
       const reuse = cached && cached.first <= queryFirst && cached.end >= queryEnd && scaleRatio >= .5 && cached.largestSpan * scaleRatio <= maximumSpan && cached.maximumSpan === maximumSpan && cached.directionRatio === directionRatio && cached.extremaNeighborsRetained === stats.extremaNeighborsRetained && cached.neighborDistance === neighborDistance && cached.neighborScaleX === neighborScaleX && cached.neighborScaleY === neighborScaleY && cached.neighborNext === neighborNext && cached.builtNext === page.builtNext && (!audit || cached.audit);
       if (!reuse) {
         activeFirst = Math.max(page.base, source.firstSampleIndex); activeEnd = Math.min(page.base + this.pageSize, source.nextSampleIndex);
-        selection = []; selectionAudit = audit ? [] : undefined; topology = []; currentPageLargestSpan = 0;
+        prepareDirectReaders(neighborFirst, neighborNext);
+        selection = this.scratchSelection; selection.length = 0;
+        topology = this.scratchTopology; topology.length = 0;
+        selectionAudit = audit ? [] : undefined; currentPageLargestSpan = 0;
         selectionBoundaryFirst=activeFirst;selectionBoundaryEnd=activeEnd;
-        visit(1, page.base, page.base + this.pageSize);
-        cached = project(); page.selected = cached;
+        try {
+          visit(1, page.base, page.base + this.pageSize);
+          cached = project(); page.selected = cached;
+        } finally {
+          this.scratchSelection.length = 0; this.scratchTopology.length = 0;
+          topology = undefined; selection = undefined; selectionAudit = undefined;
+          directYValues = undefined; directXRun = undefined;
+        }
         if (projectionFailed) return fallback('relative-overflow');
       } else stats.reusedSelectionPages++;
-      topology = undefined; selection = undefined; selectionAudit = undefined;
       const groups = cached!.groups, groupCount = groups.length / GROUP_STRIDE;
       let low = 0, high = groupCount;
       while (low < high) {const middle = (low + high) >>> 1; if (page.base + groups[middle * GROUP_STRIDE + 2]! <= queryFirst) low = middle + 1; else high = middle;}
@@ -548,10 +641,21 @@ export class LineDisplayCache {
       };
       const appendBoundary = (group: number) => {
         const offset = group * GROUP_STRIDE;
-        activeFirst = queryFirst; activeEnd = queryEnd; selection = []; selectionAudit = audit ? [] : undefined; currentPageLargestSpan = 0;
+        activeFirst = queryFirst; activeEnd = queryEnd;
+        prepareDirectReaders(neighborFirst, neighborNext);
+        selection = this.scratchSelection; selection.length = 0;
+        topology = undefined;
+        selectionAudit = audit ? [] : undefined; currentPageLargestSpan = 0;
         selectionBoundaryFirst=activeFirst;selectionBoundaryEnd=activeEnd;
-        visit(groups[offset]!, page!.base + groups[offset + 1]!, page!.base + groups[offset + 2]!);
-        const boundary = project(); selection = undefined; selectionAudit = undefined;
+        let boundary: SelectedPage;
+        try {
+          visit(groups[offset]!, page!.base + groups[offset + 1]!, page!.base + groups[offset + 2]!);
+          boundary = project();
+        } finally {
+          this.scratchSelection.length = 0;
+          selection = undefined; selectionAudit = undefined;
+          directYValues = undefined; directXRun = undefined;
+        }
         append(boundary, 0, boundary.indices.length, `boundary:${group}`);
       };
       let middleFirst = firstGroup, middleEnd = groupEnd;
@@ -676,7 +780,7 @@ export class LineDisplayCache {
     this.clear();
     if (!this.disposed) {this.origin = origin; this.state = state;}
   }
-  clear(): void {this.pages.clear(); this.pagePackets?.clear(); this.arena?.clear(); this.deltaLedger?.clear(); this.state = undefined; this.origin = undefined; this.indices = new Float64Array(0); this.positions = new Float32Array(0); this.outputCount = 0; this.id = nextDisplayId--;}
+  clear(): void {this.pages.clear(); this.pagePackets?.clear(); this.arena?.clear(); this.deltaLedger?.clear(); this.scratchSelection.length = 0; this.scratchTopology.length = 0; this.state = undefined; this.origin = undefined; this.indices = new Float64Array(0); this.positions = new Float32Array(0); this.outputCount = 0; this.id = nextDisplayId--;}
   dispose(): void {if (this.disposed) return; this.clear(); this.disposed = true;}
 
   private merge(page: Page, node: number, y: Reader): void {
