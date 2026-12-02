@@ -74,15 +74,15 @@ export interface LedgerCompletedPlan extends LedgerPlan {
 // All sums are bounded integers; max fields are nonnegative. Reordering neither
 // changes IEEE coordinate operations nor introduces cancellation in statistics.
 export const A = {count: 0, chunks: 1, selection: 2, projection: 3, topology: 4,
-  extra: 5, span: 6, errorX: 7, errorY: 8, strict: 9, firstX: 10, lastX: 11} as const;
-const WIDTH = 12;
+  extra: 5, span: 6, errorX: 7, errorY: 8, normSpan: 9, maxSelectedScale: 10, strict: 11, firstX: 12, lastX: 13} as const;
+const WIDTH = 14;
 const prepared = new WeakSet<object>();
 const completed = new WeakSet<object>();
 function empty(): Float64Array {const a = new Float64Array(WIDTH); a[A.strict] = 1; return a;}
 function combine(left: Float64Array, right: Float64Array): Float64Array {
   const result = new Float64Array(WIDTH);
   for (let i = 0; i <= A.extra; i++) result[i] = left[i]! + right[i]!;
-  for (let i = A.span; i <= A.errorY; i++) result[i] = Math.max(0, left[i]!, right[i]!);
+  for (let i = A.span; i <= A.maxSelectedScale; i++) result[i] = Math.max(0, left[i]!, right[i]!);
   result[A.strict] = Number(!!left[A.strict] && !!right[A.strict] && (!left[A.count] || !right[A.count] || right[A.firstX]! > left[A.lastX]!));
   result[A.firstX] = left[A.count] ? left[A.firstX]! : right[A.firstX]!;
   result[A.lastX] = right[A.count] ? right[A.lastX]! : left[A.lastX]!;
@@ -100,13 +100,15 @@ function foldRange(out: Float64Array, left: Float64Array, leftOffset: number,
   const firstX = leftCount ? left[leftOffset + A.firstX]! : right[rightOffset + A.firstX]!;
   const lastX = rightCount ? right[rightOffset + A.lastX]! : left[leftOffset + A.lastX]!;
   for (let i = 0; i <= A.extra; i++) out[i] = left[leftOffset + i]! + right[rightOffset + i]!;
-  for (let i = A.span; i <= A.errorY; i++) out[i] = Math.max(0, left[leftOffset + i]!, right[rightOffset + i]!);
+  for (let i = A.span; i <= A.maxSelectedScale; i++) out[i] = Math.max(0, left[leftOffset + i]!, right[rightOffset + i]!);
   out[A.strict] = strict; out[A.firstX] = firstX; out[A.lastX] = lastX;
 }
-function samePolicy(a: LedgerPolicy, b: LedgerPolicy): boolean {
-  return a.identity === b.identity && a.binding === b.binding && a.projection === b.projection &&
-    a.preserveNeighbors === b.preserveNeighbors && a.reuseGroups === b.reuseGroups &&
-    a.numbers.length === b.numbers.length && a.numbers.every((n, i) => Object.is(n, b.numbers[i]));
+function samePolicyExceptScale(a: LedgerPolicy, b: LedgerPolicy): boolean {
+  if (a.identity !== b.identity || a.binding !== b.binding || a.projection !== b.projection ||
+    a.preserveNeighbors !== b.preserveNeighbors || a.reuseGroups !== b.reuseGroups ||
+    a.numbers.length !== b.numbers.length) return false;
+  for (let i = 1; i < a.numbers.length; i++) if (!Object.is(a.numbers[i], b.numbers[i])) return false;
+  return true;
 }
 function ownPolicy(p: LedgerPolicy): LedgerPolicy {return Object.freeze({...p, numbers: Object.freeze([...p.numbers])});}
 function expected(source: LedgerSource) {
@@ -136,6 +138,10 @@ export function ownLedgerPage(index: number, cached: LedgerSelection | undefined
     aggregate[A.count] += count; aggregate[A.chunks]++;
     aggregate[A.errorX] = Math.max(aggregate[A.errorX]!, selected.maximumXError);
     aggregate[A.errorY] = Math.max(aggregate[A.errorY]!, selected.maximumYError);
+    if (selected.scale > 0 && Number.isFinite(selected.scale)) {
+      aggregate[A.normSpan] = Math.max(aggregate[A.normSpan]!, selected.largestSpan / selected.scale);
+      aggregate[A.maxSelectedScale] = Math.max(aggregate[A.maxSelectedScale]!, selected.scale);
+    }
     if (!seen.has(selected.positions.buffer)) {seen.add(selected.positions.buffer); aggregate[A.extra] += selected.positions.buffer.byteLength;}
     owned.push(Object.freeze({key: chunk.key, positions: selected.positions, first: chunk.first, count, strictlyMonotonicX: true}));
   }
@@ -181,7 +187,7 @@ export class LineSelectionLedger {
       node = Math.floor(node / 2);
       const target = node * WIDTH, left = node * 2 * WIDTH, right = (node * 2 + 1) * WIDTH;
       for (let i = 0; i <= A.extra; i++) tree[target + i] = tree[left + i]! + tree[right + i]!;
-      for (let i = A.span; i <= A.errorY; i++) tree[target + i] = Math.max(0, tree[left + i]!, tree[right + i]!);
+      for (let i = A.span; i <= A.maxSelectedScale; i++) tree[target + i] = Math.max(0, tree[left + i]!, tree[right + i]!);
       tree[target + A.strict] = Number(!!tree[left + A.strict] && !!tree[right + A.strict] && (!tree[left + A.count] || !tree[right + A.count] || tree[right + A.firstX]! > tree[left + A.lastX]!));
       tree[target + A.firstX] = tree[left + A.count] ? tree[left + A.firstX]! : tree[right + A.firstX]!;
       tree[target + A.lastX] = tree[right + A.count] ? tree[right + A.lastX]! : tree[left + A.lastX]!;
@@ -215,6 +221,18 @@ export class LineSelectionLedger {
     this.work.retainedTypedBytes = this.pages.size ? this.retainedBytes(this.range(this.firstPage, this.endPage)) : 0;
     this.work.auxiliaryTypedBytes = this.tree.byteLength + this.pages.size * WIDTH * Float64Array.BYTES_PER_ELEMENT;
   }
+  private growCapacity(requiredPages: number): void {
+    const targetCapacity = Math.min(this.maximumPages, Math.max(requiredPages * 2, 64));
+    let nextCapacity = Math.max(2, this.capacity || 2);
+    while (nextCapacity < targetCapacity) nextCapacity *= 2;
+    nextCapacity = Math.min(this.maximumPages, nextCapacity);
+    if (nextCapacity <= this.capacity) return;
+    this.capacity = nextCapacity;
+    this.tree = new Float64Array(nextCapacity * 2 * WIDTH);
+    for (let i = 0; i < nextCapacity * 2; i++) this.tree[i * WIDTH + A.strict] = 1;
+    for (const page of this.pages.values()) this.writePage(page.index, page);
+    this.updateResources();
+  }
   seed(source: LedgerSource, policy: LedgerPolicy, visibleFirst: number, visibleEnd: number, pages: readonly LedgerPage[], newlyScannedSamples = 0): boolean {
     this.clear();
     if (this.disposed) throw new Error('Selection ledger is disposed');
@@ -226,7 +244,9 @@ export class LineSelectionLedger {
     if (end - first !== pages.length || pages.some((page, i) => page.index !== first + i || !this.validPage(page))) {this.miss('seed-page-order'); return false;}
     let aggregate = empty(); for (const page of pages) aggregate = combine(aggregate, page.aggregate);
     if (this.retainedBytes(aggregate) > this.maximumTypedBytes) {this.miss('seed-byte-budget'); return false;}
-    let capacity = 2; while (capacity < pages.length) capacity *= 2;
+    const targetCapacity = Math.min(this.maximumPages, Math.max(pages.length * 2, 64));
+    let capacity = 2; while (capacity < targetCapacity) capacity *= 2;
+    capacity = Math.min(this.maximumPages, capacity);
     this.capacity = capacity; this.tree = new Float64Array(capacity * 2 * WIDTH);
     for (let i = 0; i < capacity * 2; i++) this.tree[i * WIDTH + A.strict] = 1;
     this.firstPage = first; this.endPage = end;
@@ -237,12 +257,18 @@ export class LineSelectionLedger {
   prepare(source: LedgerSource, policy: LedgerPolicy, visibleFirst: number, visibleEnd: number): LedgerPlan | undefined {
     if (this.disposed) throw new Error('Selection ledger is disposed');
     if (!this.policy || !this.certificate) return this.miss('not-seeded');
-    if (!samePolicy(this.policy, policy)) return this.miss('selection-policy-changed');
+    if (!samePolicyExceptScale(this.policy, policy)) return this.miss('selection-policy-changed');
+    const scale = policy.numbers[0], prevScale = this.policy.numbers[0], maximumSpan = policy.numbers[1];
+    const exactScale = Object.is(scale, prevScale);
+    if (!exactScale && !(typeof scale === 'number' && Number.isFinite(scale) && scale > 0 &&
+        typeof maximumSpan === 'number' && Number.isFinite(maximumSpan) && maximumSpan > 0)) {
+      return this.miss('selection-policy-changed');
+    }
     const result = certifySourceDelta(source.identity, this.certificate, expected(source));
     if (!result.delta) return this.miss(result.reason);
     if (visibleFirst < this.visibleFirst || visibleEnd < this.visibleEnd || visibleEnd <= visibleFirst) return this.miss('viewport-not-forward');
     const firstPage = Math.floor(visibleFirst / this.pageSize), endPage = Math.floor((visibleEnd - 1) / this.pageSize) + 1;
-    if (endPage - firstPage > this.capacity || endPage - firstPage > this.maximumPages) return this.miss('page-capacity-growth');
+    if (endPage - firstPage > this.maximumPages) return this.miss('page-capacity-growth');
     const stable = certifiedCompletePageRange(result.delta, this.pageSize, this.visibleFirst, this.visibleEnd, visibleFirst, visibleEnd);
     const stableFirstPage = Math.max(stable.firstPage, this.firstPage), stableEndPage = Math.min(stable.endPage, this.endPage);
     if (stableFirstPage >= stableEndPage) return this.miss('no-complete-stable-pages');
@@ -252,8 +278,17 @@ export class LineSelectionLedger {
     // No overflow decision is deferred until the arena has been written.
     if (this.work.retainedTypedBytes + (prefixPages + suffixPages) * this.pageSize * 40 > this.maximumTypedBytes)
       return this.miss('typed-byte-budget');
+    const stableAggregate = this.range(stableFirstPage, stableEndPage);
+    if (!exactScale) {
+      const maxSelectedScale = stableAggregate[A.maxSelectedScale]!, normSpan = stableAggregate[A.normSpan]!;
+      if ((maxSelectedScale > 0 && !(scale! / maxSelectedScale >= 0.5)) ||
+          !(normSpan * scale! <= maximumSpan! * (1 - 2 ** -40))) {
+        return this.miss('selection-policy-changed');
+      }
+    }
+    if (endPage - firstPage > this.capacity) this.growCapacity(endPage - firstPage);
     const plan: LedgerPlan = Object.freeze({owner: this, certificate: result.delta.current, policy: ownPolicy(policy), visibleFirst, visibleEnd,
-      firstPage, endPage, previousFirstPage: this.firstPage, previousEndPage: this.endPage, stableFirstPage, stableEndPage, stable: this.range(stableFirstPage, stableEndPage),
+      firstPage, endPage, previousFirstPage: this.firstPage, previousEndPage: this.endPage, stableFirstPage, stableEndPage, stable: stableAggregate,
       oldStableOffset: this.range(this.firstPage, stableFirstPage)[A.count]!, prefixPages, suffixPages});
     prepared.add(plan); this.planSerial.set(plan, this.serial); return plan;
   }
