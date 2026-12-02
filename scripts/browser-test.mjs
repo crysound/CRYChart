@@ -487,6 +487,408 @@ try {
   );
   evidence.environment.threeD = threeD;
   await page.screenshot({ path: `${directory}/chart3d-visible.png` });
+
+  // Independent WP6 verification block: Shared WebGL2 context (50 charts + restore + offscreen culling).
+  const sharedWarnings = [];
+  const onSharedConsole = (msg) => {
+    if (msg.type() === "warning" || msg.type() === "error") {
+      sharedWarnings.push(msg.text());
+    }
+  };
+  page.on("console", onSharedConsole);
+  await page.goto(`${baseURL}/tests/browser.html`);
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  const sharedResult = await page.evaluate(async () => {
+    const lib = await import("/dist/crychart.js");
+    const origGetContext = HTMLCanvasElement.prototype.getContext;
+    let webgl2CreationCalls = 0;
+    let trackingCalls = true;
+    HTMLCanvasElement.prototype.getContext = function (kind, attrs) {
+      if (trackingCalls && kind === "webgl2") webgl2CreationCalls++;
+      return origGetContext.call(this, kind, attrs);
+    };
+
+    try {
+      const root = document.getElementById("chart");
+      root.replaceChildren();
+      root.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;width:1240px;padding:8px;";
+
+      const sharedCanvas = document.createElement("canvas");
+      const lc = lib.cryChart({
+        sharedContextOptions: { canvas: sharedCanvas, cullOffscreen: false },
+      });
+      const shared = lc.getSharedContext();
+
+      const RED = lib.ColorRGBA(240, 40, 40, 255);
+      const GREEN = lib.ColorRGBA(40, 235, 80, 255);
+      const entries = [];
+
+      // Interleave 50 charts across types and two sizes (400x250 and 600x300):
+      // 20 plain ChartXY, 20 coverage ChartXY, 6 Polar, 4 Heatmap ChartXY.
+      const plan = [];
+      let plainLeft = 20;
+      let covLeft = 20;
+      let polarLeft = 6;
+      let heatLeft = 4;
+      while (plan.length < 50) {
+        if (heatLeft > 0) { plan.push("heatmap"); heatLeft--; }
+        if (covLeft > 0) { plan.push("coverage"); covLeft--; }
+        if (plainLeft > 0) { plan.push("plain"); plainLeft--; }
+        if (polarLeft > 0) { plan.push("polar"); polarLeft--; }
+      }
+
+      for (let i = 0; i < plan.length; i++) {
+        const kind = plan[i];
+        const host = document.createElement("div");
+        const isLarge = i % 2 === 1;
+        host.style.cssText = `width:${isLarge ? 600 : 400}px;height:${isLarge ? 300 : 250}px;position:relative;`;
+        root.append(host);
+
+        if (kind === "plain" || kind === "coverage") {
+          const chart = lc.ChartXY({
+            container: host,
+            experimentalLineCoverage: kind === "coverage",
+          });
+          chart.getDefaultAxisX().setInterval({ start: 0, end: 10, stopAxisAfter: true });
+          chart.getDefaultAxisY().setInterval({ start: 0, end: 10, stopAxisAfter: true });
+          const series = chart.addLineSeries();
+          series.setStrokeStyle(
+            new lib.SolidLine({ fillStyle: new lib.SolidFill({ color: RED }), thickness: 6 }),
+          );
+          const xs = [];
+          const ys = [];
+          for (let k = 0; k <= 20; k++) {
+            xs.push(k * 0.5);
+            ys.push(5);
+          }
+          series.appendSamples({ x: xs, y: ys });
+          chart.renderNow();
+          entries.push({
+            kind,
+            chart,
+            switchToGreen: () => {
+              series.setStrokeStyle(
+                new lib.SolidLine({ fillStyle: new lib.SolidFill({ color: GREEN }), thickness: 6 }),
+              );
+            },
+          });
+        } else if (kind === "polar") {
+          const chart = lc.Polar({ container: host });
+          chart.getAmplitudeAxis().setInterval({ start: 0, end: 10, stopAxisAfter: true });
+          const phm = chart.addHeatmapSeries({
+            sectors: 8,
+            annuli: 4,
+            amplitudeStart: 0,
+            amplitudeEnd: 10,
+          });
+          phm.setFillStyle(
+            new lib.PalettedFill({
+              lut: new lib.LUT({
+                steps: [
+                  { value: 0, color: RED },
+                  { value: 1, color: GREEN },
+                ],
+                interpolate: false,
+              }),
+            }),
+          );
+          phm.invalidateIntensityValues(
+            Array.from({ length: 4 }, () => new Array(8).fill(0)),
+          );
+          const series = chart.addPointLineSeries();
+          series.setStrokeStyle(
+            new lib.SolidLine({ fillStyle: new lib.SolidFill({ color: RED }), thickness: 4 }),
+          );
+          series.setData([
+            { angle: 0, amplitude: 5 },
+            { angle: 120, amplitude: 5 },
+            { angle: 240, amplitude: 5 },
+          ]);
+          chart.renderNow();
+          entries.push({
+            kind,
+            chart,
+            switchToGreen: () => {
+              phm.invalidateIntensityValues(
+                Array.from({ length: 4 }, () => new Array(8).fill(1)),
+              );
+              series.setStrokeStyle(
+                new lib.SolidLine({ fillStyle: new lib.SolidFill({ color: GREEN }), thickness: 4 }),
+              );
+            },
+          });
+        } else {
+          const chart = lc.ChartXY({ container: host });
+          chart.getDefaultAxisX().setInterval({ start: 0, end: 4, stopAxisAfter: true });
+          chart.getDefaultAxisY().setInterval({ start: 0, end: 4, stopAxisAfter: true });
+          const hm = chart.addHeatmapGridSeries({ columns: 4, rows: 4 });
+          hm.setFillStyle(
+            new lib.PalettedFill({
+              lut: new lib.LUT({
+                steps: [
+                  { value: 0, color: RED },
+                  { value: 1, color: GREEN },
+                ],
+                interpolate: false,
+              }),
+            }),
+          );
+          hm.invalidateIntensityValues([
+            [0, 0, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0],
+          ]);
+          chart.renderNow();
+          entries.push({
+            kind,
+            chart,
+            switchToGreen: () => {
+              hm.invalidateIntensityValues([
+                [1, 1, 1, 1],
+                [1, 1, 1, 1],
+                [1, 1, 1, 1],
+                [1, 1, 1, 1],
+              ]);
+            },
+          });
+        }
+      }
+
+      const webgl2CallsAfterCreate = webgl2CreationCalls;
+      const sampleMatches = (chart, predicate) => {
+        const c = chart.canvas;
+        const ctx = c.getContext("2d");
+        const r = chart.plot;
+        const dpr = chart.dpr || 1;
+        const sx = Math.max(0, Math.floor((r.left + r.width * 0.25) * dpr));
+        const sy = Math.max(0, Math.floor((r.top + r.height * 0.25) * dpr));
+        const sw = Math.max(1, Math.min(c.width - sx, Math.ceil(r.width * 0.5 * dpr)));
+        const sh = Math.max(1, Math.min(c.height - sy, Math.ceil(r.height * 0.5 * dpr)));
+        const data = ctx.getImageData(sx, sy, sw, sh).data;
+        let matches = 0;
+        for (let p = 0; p < data.length; p += 4) {
+          if (predicate(data[p], data[p + 1], data[p + 2], data[p + 3])) matches++;
+        }
+        return matches;
+      };
+      const isRed = (r, g, b, a) => r > 170 && g < 110 && b < 110 && a > 200;
+      const isGreen = (r, g, b, a) => g > 170 && r < 110 && b < 130 && a > 200;
+
+      const initialRedMatches = entries.map((e) => ({
+        kind: e.kind,
+        matches: sampleMatches(e.chart, isRed),
+      }));
+
+      // Verify exportToImage() produces non-blank images on 5 sampled charts across all 4 types.
+      const sampleIndices = [0, 1, 2, 3, 25];
+      const exportResults = [];
+      for (const idx of sampleIndices) {
+        const blob = await entries[idx].chart.exportToImage();
+        const bmp = await createImageBitmap(blob);
+        const tmp = document.createElement("canvas");
+        tmp.width = bmp.width;
+        tmp.height = bmp.height;
+        const tctx = tmp.getContext("2d");
+        tctx.drawImage(bmp, 0, 0);
+        const px = tctx.getImageData(0, 0, tmp.width, tmp.height).data;
+        let redCount = 0;
+        for (let p = 0; p < px.length; p += 4) {
+          if (isRed(px[p], px[p + 1], px[p + 2], px[p + 3])) redCount++;
+        }
+        bmp.close();
+        exportResults.push({ idx, kind: entries[idx].kind, size: blob.size, redCount });
+      }
+
+      // Context loss -> mutate ALL 50 charts to GREEN -> restore -> wait until ALL 50 show GREEN pixels.
+      trackingCalls = false;
+      const gl = origGetContext.call(sharedCanvas, "webgl2");
+      const loseExt = gl.getExtension("WEBGL_lose_context");
+      loseExt.loseContext();
+      const waitUntil = async (fn, timeoutMs = 5000) => {
+        const deadline = performance.now() + timeoutMs;
+        while (performance.now() < deadline) {
+          if (fn()) return true;
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+        }
+        return fn();
+      };
+      const lostObserved = await waitUntil(() => shared.getStats().contextLosses === 1);
+      for (const entry of entries) entry.switchToGreen();
+      loseExt.restoreContext();
+
+      const restoredAllGreen = await waitUntil(() => {
+        if (shared.getStats().contextRestores !== 1) return false;
+        for (const entry of entries) {
+          if (sampleMatches(entry.chart, isGreen) === 0) return false;
+        }
+        return true;
+      }, 6000);
+
+      const postRestoreGreenMatches = entries.map((e) => ({
+        kind: e.kind,
+        matches: sampleMatches(e.chart, isGreen),
+      }));
+      const statsAfterRestore = shared.getStats();
+
+      lc.dispose();
+      const chartCountAfterDispose = shared.getChartCount();
+
+      // Scrollable offscreen culling + offscreen context-loss/restore test (50 charts, cullOffscreen: true).
+      root.replaceChildren();
+      const scroller = document.createElement("div");
+      scroller.style.cssText = "width:500px;height:400px;overflow-y:auto;border:1px solid #333;";
+      root.append(scroller);
+      const scrollSharedCanvas = document.createElement("canvas");
+      const scrollLc = lib.cryChart({
+        sharedContextOptions: { canvas: scrollSharedCanvas, cullOffscreen: true },
+      });
+      const scrollShared = scrollLc.getSharedContext();
+      const scrollCharts = [];
+      const renderCounts = new Array(50).fill(0);
+      for (let i = 0; i < 50; i++) {
+        const box = document.createElement("div");
+        box.style.cssText = "width:460px;height:200px;margin-bottom:8px;";
+        scroller.append(box);
+        const c = scrollLc.ChartXY({ container: box });
+        c.getDefaultAxisX().setInterval({ start: 0, end: 10, stopAxisAfter: true });
+        c.getDefaultAxisY().setInterval({ start: 0, end: 10, stopAxisAfter: true });
+        const s = c.addLineSeries();
+        s.setStrokeStyle(
+          new lib.SolidLine({ fillStyle: new lib.SolidFill({ color: RED }), thickness: 6 }),
+        );
+        s.appendSamples({ x: [0, 5, 10], y: [5, 5, 5] });
+        c.renderNow();
+        c.on("render", () => { renderCounts[i]++; });
+        scrollCharts.push({ chart: c, series: s });
+      }
+      scroller.scrollTop = scroller.scrollHeight;
+      await new Promise((r) => setTimeout(r, 350));
+      const offscreenCountAtBottom = scrollShared.getStats().offscreenCharts;
+      renderCounts.fill(0);
+
+      // Stream data for 2 seconds while scrolled to bottom.
+      const streamStart = performance.now();
+      let stepX = 11;
+      while (performance.now() - streamStart < 2000) {
+        for (let i = 0; i < scrollCharts.length; i++) {
+          scrollCharts[i].series.appendSamples({ x: [stepX], y: [5] });
+        }
+        stepX += 1;
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      const topOffscreenRendersDuringStream = renderCounts.slice(0, 10).reduce((a, b) => a + b, 0);
+      const bottomVisibleRendersDuringStream = renderCounts.slice(45).reduce((a, b) => a + b, 0);
+
+      // Trigger context loss & restore while top charts remain offscreen; mutate top charts to GREEN.
+      const scrollGl = origGetContext.call(scrollSharedCanvas, "webgl2");
+      const scrollLoseExt = scrollGl.getExtension("WEBGL_lose_context");
+      scrollLoseExt.loseContext();
+      const scrollLostObserved = await waitUntil(() => scrollShared.getStats().contextLosses === 1);
+      for (let i = 0; i < 2; i++) {
+        scrollCharts[i].series.setStrokeStyle(
+          new lib.SolidLine({ fillStyle: new lib.SolidFill({ color: GREEN }), thickness: 6 }),
+        );
+      }
+      scrollLoseExt.restoreContext();
+      const scrollRestoredObserved = await waitUntil(
+        () => scrollShared.getStats().contextRestores === 1,
+      );
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const topOffscreenRendersAfterRestore = renderCounts[0] + renderCounts[1];
+
+      // Observe re-entry via IntersectionObserver, scroll back to top, and verify top charts
+      // render GREEN pixels on the very next animation frame after becoming intersecting.
+      const topResumedInOneFrame = await new Promise((resolve) => {
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            probe.disconnect();
+            resolve({ resumed: false, framesAfterVisible: -1, green0: 0, green1: 0 });
+          }
+        }, 2000);
+        const probe = new IntersectionObserver((ioEntries) => {
+          if (settled || !ioEntries.some((e) => e.isIntersecting)) return;
+          probe.disconnect();
+          // After IntersectionObserver marks chart visible -> invalidate() schedules 1 rAF;
+          // check immediately on the next rAF after that callback runs.
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              const green0 = sampleMatches(scrollCharts[0].chart, isGreen);
+              const green1 = sampleMatches(scrollCharts[1].chart, isGreen);
+              resolve({
+                resumed: renderCounts[0] > 0 && renderCounts[1] > 0 && green0 > 0 && green1 > 0,
+                framesAfterVisible: 1,
+                green0,
+                green1,
+              });
+            });
+          });
+        }, { threshold: 0 });
+        probe.observe(scrollCharts[0].chart.root);
+        scroller.scrollTop = 0;
+      });
+      scrollLc.dispose();
+
+      return {
+        webgl2CallsAfterCreate,
+        initialRedMin: Math.min(...initialRedMatches.map((x) => x.matches)),
+        initialRedCount: initialRedMatches.filter((x) => x.matches > 0).length,
+        exportResults,
+        lostObserved,
+        restoredAllGreen,
+        postRestoreGreenCount: postRestoreGreenMatches.filter((x) => x.matches > 0).length,
+        statsAfterRestore,
+        chartCountAfterDispose,
+        offscreenCountAtBottom,
+        topOffscreenRendersDuringStream,
+        bottomVisibleRendersDuringStream,
+        scrollLostObserved,
+        scrollRestoredObserved,
+        topOffscreenRendersAfterRestore,
+        topResumedInOneFrame,
+      };
+    } finally {
+      HTMLCanvasElement.prototype.getContext = origGetContext;
+    }
+  });
+  page.off("console", onSharedConsole);
+
+  assert.equal(sharedResult.webgl2CallsAfterCreate, 1);
+  assert.equal(
+    sharedWarnings.some((w) => /Too many active WebGL contexts/i.test(w)),
+    false,
+    `Unexpected WebGL context limit warning: ${sharedWarnings.join("; ")}`,
+  );
+  assert.equal(sharedResult.initialRedCount, 50);
+  assert.ok(sharedResult.initialRedMin > 0);
+  assert.equal(sharedResult.exportResults.length, 5);
+  for (const exp of sharedResult.exportResults) {
+    assert.ok(exp.size > 0 && exp.redCount > 0, `exportToImage blank for chart ${exp.idx} (${exp.kind})`);
+  }
+  assert.equal(sharedResult.lostObserved, true);
+  assert.equal(sharedResult.restoredAllGreen, true);
+  assert.equal(sharedResult.postRestoreGreenCount, 50);
+  assert.equal(sharedResult.statsAfterRestore.contextRestores, 1);
+  assert.equal(sharedResult.chartCountAfterDispose, 0);
+  assert.ok(sharedResult.offscreenCountAtBottom >= 30);
+  assert.equal(sharedResult.topOffscreenRendersDuringStream, 0);
+  assert.ok(sharedResult.bottomVisibleRendersDuringStream > 0);
+  assert.equal(sharedResult.scrollLostObserved, true);
+  assert.equal(sharedResult.scrollRestoredObserved, true);
+  assert.equal(sharedResult.topOffscreenRendersAfterRestore, 0);
+  assert.equal(sharedResult.topResumedInOneFrame.resumed, true);
+  assert.ok(sharedResult.topResumedInOneFrame.green0 > 0);
+  assert.ok(sharedResult.topResumedInOneFrame.green1 > 0);
+  evidence.checks.push(
+    "SharedWebGLContext renders 50 mixed charts with 1 WebGL2 context, restores all 50 with fresh pixels, and culls offscreen charts",
+  );
+  evidence.environment.sharedWebGL = sharedResult;
   await showStep(
     page,
     "CRYChart??? Chrome ??????",

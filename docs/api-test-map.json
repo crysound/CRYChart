@@ -4198,6 +4198,7 @@
         "tests/series-highlight.test.ts::3D line, endpoint and integrated markers retain GPU coordinate bits/cache revisions while changing only uniform colors",
         "tests/series-public-api.test.ts::series array aliases retain samples and binding revisions track mappings rather than appended data",
         "tests/series-public-values.test.ts::public point series fields expose applied materials rotations source ownership visibility and cursor state",
+        "tests/shared-webgl-chart.test.ts::Chart3D rejects sharedContext with UnsupportedFeatureError and keeps default behavior unchanged",
         "tests/spline-default-points.test.ts::unmeasured inherited factories preserve old point defaults",
         "tests/style-public-values.test.ts::all exported point shape constants and public 3D point style fields survive packet preparation without data replacement"
       ]
@@ -4288,6 +4289,7 @@
         "tests/series-highlight.test.ts::3D line, endpoint and integrated markers retain GPU coordinate bits/cache revisions while changing only uniform colors",
         "tests/series-public-api.test.ts::series array aliases retain samples and binding revisions track mappings rather than appended data",
         "tests/series-public-values.test.ts::public point series fields expose applied materials rotations source ownership visibility and cursor state",
+        "tests/shared-webgl-chart.test.ts::Chart3D rejects sharedContext with UnsupportedFeatureError and keeps default behavior unchanged",
         "tests/spline-default-points.test.ts::unmeasured inherited factories preserve old point defaults",
         "tests/style-public-values.test.ts::all exported point shape constants and public 3D point style fields survive packet preparation without data replacement"
       ]
@@ -4448,7 +4450,10 @@
       "signature": "bdec18ee073c0961a8c33c3452398858c4d50169c67ce0ab4a066d52ac02e093",
       "status": "mapped",
       "scenarios": [
-        "tests/chart-public-api-map.test.ts::3D camera diagnostics zoom policy and axis publication preserve requested source ranges"
+        "tests/chart-public-api-map.test.ts::3D camera diagnostics zoom policy and axis publication preserve requested source ranges",
+        "tests/shared-webgl-chart.test.ts::Chart3D rejects sharedContext with UnsupportedFeatureError and keeps default behavior unchanged",
+        "tests/shared-webgl-entry.test.ts::cryChart does not inject sharedContext into Chart3D",
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D"
       ]
     },
     {
@@ -4870,7 +4875,8 @@
         "tests/native-cursor-chart.test.ts::chart-native legend owns registration only and respects per-series exclusion and independent disposal",
         "tests/render-heatmap.test.ts::acknowledged heatmap patches upload their union once while hidden and whole-grid changes stay safe",
         "tests/series-public-api.test.ts::heatmap interpolation palette range cursor formatting and scrolling offsets preserve scalar data",
-        "tests/series-public-values.test.ts::public heatmap fields distinguish fixed and scrolling domains and retain wireframe and axis ownership"
+        "tests/series-public-values.test.ts::public heatmap fields distinguish fixed and scrolling domains and retain wireframe and axis ownership",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas"
       ]
     },
     {
@@ -5135,6 +5141,13 @@
         "tests/series-readback-flat.test.ts::default native columns preserve legacy XY append input without changing explicit custom schemas",
         "tests/series-readback-flat.test.ts::flat series readBack has empty arrays after clear and fresh coordinates after refill",
         "tests/series-readback-flat.test.ts::series readBack follows render mappings while DataSet preserves raw columns and retained index",
+        "tests/shared-webgl-chart.test.ts::captureFrame composites underlay, data canvas, and overlay in shared mode",
+        "tests/shared-webgl-chart.test.ts::default ChartXY without sharedContext calls webgl2 on its own data canvas with zero shared presents",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY preserves previous 2D frame while lost (unchanged size) and redraws at new size if resized then restored",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY renderNow follows resize -> baseline -> clear -> draw -> 2D drawImage order",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
+        "tests/shared-webgl-chart.test.ts::two differently sized shared charts track backingResizes accurately across A, B, A and A, A",
+        "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
         "tests/spline-default-points.test.ts::non-Spline defaults retain unmeasured policies except public-probed Point size7",
         "tests/ui-public-values.test.ts::public cursor grid and marker fields agree with drawing policies and legend row height controls total layout",
         "tests/viewport-culling.test.ts::bounds extend on append and recompute after clear, retention wrap, and data rebinding",
@@ -5803,7 +5816,9 @@
       "signature": "a83a6692ae827420847ee51e98933875658565cdf52b9a40db6849508d942e2f",
       "status": "mapped",
       "scenarios": [
-        "tests/chart-public-api-map.test.ts::image export composes canvas layers converts bytes forwards options and revokes download URLs"
+        "tests/chart-public-api-map.test.ts::image export composes canvas layers converts bytes forwards options and revokes download URLs",
+        "tests/shared-webgl-chart.test.ts::captureFrame composites underlay, data canvas, and overlay in shared mode",
+        "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen"
       ]
     },
     {
@@ -6212,6 +6227,22 @@
         "tests/series-readback-flat.test.ts::flat series readBack has empty arrays after clear and fresh coordinates after refill",
         "tests/series-readback-flat.test.ts::generator file Scope single Y schema derives native automatic X without adding a raw public column",
         "tests/series-readback-flat.test.ts::series readBack follows render mappings while DataSet preserves raw columns and retained index",
+        "tests/shared-webgl-chart.test.ts::Polar chart shares the same WebGL2 context and presents to its 2D data canvas",
+        "tests/shared-webgl-chart.test.ts::captureFrame composites underlay, data canvas, and overlay in shared mode",
+        "tests/shared-webgl-chart.test.ts::default ChartXY without sharedContext calls webgl2 on its own data canvas with zero shared presents",
+        "tests/shared-webgl-chart.test.ts::disposing a shared chart unregisters it and removes its shared canvas listeners without affecting siblings",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY preserves previous 2D frame while lost (unchanged size) and redraws at new size if resized then restored",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY renderNow follows resize -> baseline -> clear -> draw -> 2D drawImage order",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
+        "tests/shared-webgl-chart.test.ts::shared canvas webglcontextrestored triggers crychartcontextrestored and queues a rAF frame",
+        "tests/shared-webgl-chart.test.ts::two differently sized shared charts track backingResizes accurately across A, B, A and A, A",
+        "tests/shared-webgl-offscreen.test.ts::cullOffscreen: false does not construct an IntersectionObserver",
+        "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
+        "tests/shared-webgl-offscreen.test.ts::going offscreen cancels a pending rAF and reschedules one frame upon re-entering viewport",
+        "tests/shared-webgl-offscreen.test.ts::missing global IntersectionObserver works without error as if culling is disabled",
+        "tests/shared-webgl-offscreen.test.ts::offscreen shared chart skips scheduling rAF on invalidate",
+        "tests/shared-webgl-offscreen.test.ts::offscreenCharts stats and observer unobserve/disconnect lifecycle are cleaned up properly",
+        "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state",
         "tests/spline-default-points.test.ts::custom Palette实际传入活跃索引且getter是返回的同一对象",
         "tests/spline-default-points.test.ts::non-Spline defaults retain unmeasured policies except public-probed Point size7",
         "tests/spline-default-points.test.ts::完整custom Theme直接对象优先且不被dataColors改写",
@@ -6635,6 +6666,22 @@
         "tests/series-readback-flat.test.ts::flat series readBack has empty arrays after clear and fresh coordinates after refill",
         "tests/series-readback-flat.test.ts::generator file Scope single Y schema derives native automatic X without adding a raw public column",
         "tests/series-readback-flat.test.ts::series readBack follows render mappings while DataSet preserves raw columns and retained index",
+        "tests/shared-webgl-chart.test.ts::Polar chart shares the same WebGL2 context and presents to its 2D data canvas",
+        "tests/shared-webgl-chart.test.ts::captureFrame composites underlay, data canvas, and overlay in shared mode",
+        "tests/shared-webgl-chart.test.ts::default ChartXY without sharedContext calls webgl2 on its own data canvas with zero shared presents",
+        "tests/shared-webgl-chart.test.ts::disposing a shared chart unregisters it and removes its shared canvas listeners without affecting siblings",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY preserves previous 2D frame while lost (unchanged size) and redraws at new size if resized then restored",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY renderNow follows resize -> baseline -> clear -> draw -> 2D drawImage order",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
+        "tests/shared-webgl-chart.test.ts::shared canvas webglcontextrestored triggers crychartcontextrestored and queues a rAF frame",
+        "tests/shared-webgl-chart.test.ts::two differently sized shared charts track backingResizes accurately across A, B, A and A, A",
+        "tests/shared-webgl-offscreen.test.ts::cullOffscreen: false does not construct an IntersectionObserver",
+        "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
+        "tests/shared-webgl-offscreen.test.ts::going offscreen cancels a pending rAF and reschedules one frame upon re-entering viewport",
+        "tests/shared-webgl-offscreen.test.ts::missing global IntersectionObserver works without error as if culling is disabled",
+        "tests/shared-webgl-offscreen.test.ts::offscreen shared chart skips scheduling rAF on invalidate",
+        "tests/shared-webgl-offscreen.test.ts::offscreenCharts stats and observer unobserve/disconnect lifecycle are cleaned up properly",
+        "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state",
         "tests/spline-default-points.test.ts::custom Palette实际传入活跃索引且getter是返回的同一对象",
         "tests/spline-default-points.test.ts::non-Spline defaults retain unmeasured policies except public-probed Point size7",
         "tests/spline-default-points.test.ts::完整custom Theme直接对象优先且不被dataColors改写",
@@ -7388,7 +7435,11 @@
         "tests/opentest-monitor-heavy-contract.test.ts::Scope has two actual replace-frame lines on ordinary X, while six scalar contexts retain high-precision X",
         "tests/opentest-monitor-heavy-contract.test.ts::actual monitored acquired/filtered class uses two F32 active channels and two empty hidden interpolation companions",
         "tests/opentest-monitor-heavy-contract.test.ts::factory must apply the actual high-precision axis request, and hot snapshots do not query source bounds",
-        "tests/opentest-monitor-heavy-contract.test.ts::monitor fixture preserves actual auto-X F64 three-column mapping and 60s cap, not an assumed 30s full ring"
+        "tests/opentest-monitor-heavy-contract.test.ts::monitor fixture preserves actual auto-X F64 three-column mapping and 60s cap, not an assumed 30s full ring",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY renderNow follows resize -> baseline -> clear -> draw -> 2D drawImage order",
+        "tests/shared-webgl-entry.test.ts::charts created under shared cryChart can opt out via sharedContext: null or renderer: canvas2d",
+        "tests/shared-webgl-entry.test.ts::createCRYChartAdapter forwards sharedContext to its underlying ChartXY",
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D"
       ]
     },
     {
@@ -7605,7 +7656,10 @@
       "scenarios": [
         "tests/axis-resume-notification.test.ts::resuming a saved interval notifies once and schedules an automatic-fit frame",
         "tests/chart3d-camera-change-event.test.ts::camera changes publish the actual copied cameraLocation after effective rendering, not on unchanged setters",
-        "tests/chart3d-camera-change-event.test.ts::viewport and coordinate-domain changes publish once without looping on the page mesh updates or pure data changes"
+        "tests/chart3d-camera-change-event.test.ts::viewport and coordinate-domain changes publish once without looping on the page mesh updates or pure data changes",
+        "tests/shared-webgl-offscreen.test.ts::missing global IntersectionObserver works without error as if culling is disabled",
+        "tests/shared-webgl-offscreen.test.ts::offscreen shared chart skips scheduling rAF on invalidate",
+        "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state"
       ]
     },
     {
@@ -7699,7 +7753,8 @@
         "tests/public-factory-lifecycle.test.ts::public Pyramid factory registers ownership and rejects creation after context disposal",
         "tests/public-factory-lifecycle.test.ts::public Spider factory registers ownership and rejects creation after context disposal",
         "tests/public-factory-lifecycle.test.ts::public SunBurstChart factory registers ownership and rejects creation after context disposal",
-        "tests/public-factory-lifecycle.test.ts::public TreeMapChart factory registers ownership and rejects creation after context disposal"
+        "tests/public-factory-lifecycle.test.ts::public TreeMapChart factory registers ownership and rejects creation after context disposal",
+        "tests/shared-webgl-entry.test.ts::cryChart dispose still disposes internally created sharedContext and throws AggregateError when a chart throws"
       ]
     },
     {
@@ -7907,6 +7962,18 @@
         "tests/series-explicit-solve.test.ts::original curve preview can explicitly solve nodes while excluded from the automatic chart cursor",
         "tests/series-line-blocks.test.ts::experimental series blocks fall back for unsupported styles and cannot trust hidden invalid X",
         "tests/series-line-blocks.test.ts::explicit block preparation releases whole-history projection, preserves every source row and advances only the tail",
+        "tests/shared-webgl-chart.test.ts::Polar chart shares the same WebGL2 context and presents to its 2D data canvas",
+        "tests/shared-webgl-chart.test.ts::default ChartXY without sharedContext calls webgl2 on its own data canvas with zero shared presents",
+        "tests/shared-webgl-chart.test.ts::disposing a shared chart unregisters it and removes its shared canvas listeners without affecting siblings",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY preserves previous 2D frame while lost (unchanged size) and redraws at new size if resized then restored",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY renderNow follows resize -> baseline -> clear -> draw -> 2D drawImage order",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
+        "tests/shared-webgl-chart.test.ts::shared canvas webglcontextrestored triggers crychartcontextrestored and queues a rAF frame",
+        "tests/shared-webgl-chart.test.ts::two differently sized shared charts track backingResizes accurately across A, B, A and A, A",
+        "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
+        "tests/shared-webgl-offscreen.test.ts::missing global IntersectionObserver works without error as if culling is disabled",
+        "tests/shared-webgl-offscreen.test.ts::offscreen shared chart skips scheduling rAF on invalidate",
+        "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state",
         "tests/tdf-cursor-format.test.ts::consumer fourth-row override and hidden titles keep their structure, rich cell styles and exact raw input",
         "tests/tdf-cursor-format.test.ts::finite heat header uses the hit LUT color and one-decimal display without changing the hit or source intensity",
         "tests/tdf-cursor-format.test.ts::heatmap default value rows carry the active LUT units for finite, zero and missing values",
@@ -8031,6 +8098,7 @@
         "tests/reference-xy-interactions.test.ts::empty object explicitly restores default chart routing after disable",
         "tests/reference-xy-interactions.test.ts::public chart undefined prevents fallback rectangle zoom beneath ${kind}",
         "tests/reference-xy-interactions.test.ts::undefined disables chart wheel and restore without disabling independently enabled annotation drag",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY preserves previous 2D frame while lost (unchanged size) and redraws at new size if resized then restored",
         "tests/xy-plot-frame.test.ts::XY themed plot frame paints all four sides without depending on visible axes",
         "tests/xy-plot-frame.test.ts::endpoint grids cannot wash out the frame and an explicitly styled axis still owns its baseline"
       ]
@@ -8116,7 +8184,8 @@
       "status": "mapped",
       "scenarios": [
         "tests/chart-public-api-map.test.ts::chart aliases update title backgrounds cursor visibility events and series ordering",
-        "tests/chart-public-values.test.ts::public chart surfaces own their DOM layers backing dimensions engine aliases and visual lifecycle"
+        "tests/chart-public-values.test.ts::public chart surfaces own their DOM layers backing dimensions engine aliases and visual lifecycle",
+        "tests/shared-webgl-chart.test.ts::captureFrame composites underlay, data canvas, and overlay in shared mode"
       ]
     },
     {
@@ -9165,6 +9234,8 @@
         "tests/series-public-api.test.ts::polar heatmap exposes palette and cursor policies independently from source intensities",
         "tests/series-public-api.test.ts::series attributes cursor formatting interaction aliases and highlight colors preserve source styles",
         "tests/series-public-values.test.ts::public point series fields expose applied materials rotations source ownership visibility and cursor state",
+        "tests/shared-webgl-chart.test.ts::captureFrame composites underlay, data canvas, and overlay in shared mode",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
         "tests/spline-default-points.test.ts::custom Palette实际传入活跃索引且getter是返回的同一对象",
         "tests/spline-default-points.test.ts::完整custom Theme直接对象优先且不被dataColors改写",
         "tests/streaming-line-default-admission.test.ts::fractional positive solid widths retain exact style and unchanged view reuses projected pages",
@@ -9205,7 +9276,8 @@
         "tests/opentest-adapter.test.ts::disposal is idempotent and exports reject asynchronously after disposal",
         "tests/opentest-adapter.test.ts::invalid replacement data does not erase the last valid frame",
         "tests/opentest-adapter.test.ts::non-finite data forms drawing gaps without corrupting original values or caller arrays",
-        "tests/opentest-adapter.test.ts::series visibility and independent clearing preserve the other channel"
+        "tests/opentest-adapter.test.ts::series visibility and independent clearing preserve the other channel",
+        "tests/shared-webgl-entry.test.ts::createCRYChartAdapter forwards sharedContext to its underlying ChartXY"
       ]
     },
     {
@@ -9215,7 +9287,7 @@
       "paths": [
         "crychart:cryChart"
       ],
-      "signature": "c67961929747b12a0fd67d5d0c780c6341362a5383eadc81cc7569fd36bc077a",
+      "signature": "cd56ecee3586a87fc5a0bda7dd74e0de62c7cefe5172d5d4a4074fd004f8cc50",
       "status": "mapped",
       "scenarios": [
         "tests/chart-ownership.test.ts::a failing data-disposal callback cannot strand other chart data or rectangle allocations",
@@ -9241,7 +9313,14 @@
         "tests/public-factory-lifecycle.test.ts::public Pyramid factory registers ownership and rejects creation after context disposal",
         "tests/public-factory-lifecycle.test.ts::public Spider factory registers ownership and rejects creation after context disposal",
         "tests/public-factory-lifecycle.test.ts::public SunBurstChart factory registers ownership and rejects creation after context disposal",
-        "tests/public-factory-lifecycle.test.ts::public TreeMapChart factory registers ownership and rejects creation after context disposal"
+        "tests/public-factory-lifecycle.test.ts::public TreeMapChart factory registers ownership and rejects creation after context disposal",
+        "tests/shared-webgl-entry.test.ts::charts created under shared cryChart can opt out via sharedContext: null or renderer: canvas2d",
+        "tests/shared-webgl-entry.test.ts::cryChart dispose still disposes internally created sharedContext and throws AggregateError when a chart throws",
+        "tests/shared-webgl-entry.test.ts::cryChart disposes internally created sharedContext on dispose() but leaves externally passed one alive",
+        "tests/shared-webgl-entry.test.ts::cryChart does not inject sharedContext into Chart3D",
+        "tests/shared-webgl-entry.test.ts::cryChart validates conflicting, invalid, and disposed sharedContext options",
+        "tests/shared-webgl-entry.test.ts::cryChart with sharedContextOptions shares 1 WebGL2 context across 24 ChartXY, Polar, and Dashboard charts",
+        "tests/shared-webgl-entry.test.ts::default cryChart() and cryChart({ license }) keep getSharedContext() undefined and use original path"
       ]
     },
     {
@@ -9268,7 +9347,8 @@
       "status": "mapped",
       "scenarios": [
         "tests/compatibility-types.test.ts::3D and Polar type names retain actual three-coordinate input and atomic polar replacement",
-        "tests/public-factory-lifecycle.test.ts::public Chart3D factory registers ownership and rejects creation after context disposal"
+        "tests/public-factory-lifecycle.test.ts::public Chart3D factory registers ownership and rejects creation after context disposal",
+        "tests/shared-webgl-entry.test.ts::cryChart does not inject sharedContext into Chart3D"
       ]
     },
     {
@@ -9301,7 +9381,12 @@
         "tests/public-factory-lifecycle.test.ts::public Pyramid factory registers ownership and rejects creation after context disposal",
         "tests/public-factory-lifecycle.test.ts::public Spider factory registers ownership and rejects creation after context disposal",
         "tests/public-factory-lifecycle.test.ts::public SunBurstChart factory registers ownership and rejects creation after context disposal",
-        "tests/public-factory-lifecycle.test.ts::public TreeMapChart factory registers ownership and rejects creation after context disposal"
+        "tests/public-factory-lifecycle.test.ts::public TreeMapChart factory registers ownership and rejects creation after context disposal",
+        "tests/shared-webgl-entry.test.ts::charts created under shared cryChart can opt out via sharedContext: null or renderer: canvas2d",
+        "tests/shared-webgl-entry.test.ts::cryChart dispose still disposes internally created sharedContext and throws AggregateError when a chart throws",
+        "tests/shared-webgl-entry.test.ts::cryChart disposes internally created sharedContext on dispose() but leaves externally passed one alive",
+        "tests/shared-webgl-entry.test.ts::cryChart with sharedContextOptions shares 1 WebGL2 context across 24 ChartXY, Polar, and Dashboard charts",
+        "tests/shared-webgl-entry.test.ts::default cryChart() and cryChart({ license }) keep getSharedContext() undefined and use original path"
       ]
     },
     {
@@ -9315,7 +9400,8 @@
       "status": "mapped",
       "scenarios": [
         "tests/public-factory-lifecycle.test.ts::dashboard factories own their grid cells and release individually disposed children",
-        "tests/public-factory-lifecycle.test.ts::dashboard reports missing DOM and missing containers without registering failed instances"
+        "tests/public-factory-lifecycle.test.ts::dashboard reports missing DOM and missing containers without registering failed instances",
+        "tests/shared-webgl-entry.test.ts::cryChart with sharedContextOptions shares 1 WebGL2 context across 24 ChartXY, Polar, and Dashboard charts"
       ]
     },
     {
@@ -9364,7 +9450,13 @@
         "tests/public-factory-lifecycle.test.ts::public Pyramid factory registers ownership and rejects creation after context disposal",
         "tests/public-factory-lifecycle.test.ts::public Spider factory registers ownership and rejects creation after context disposal",
         "tests/public-factory-lifecycle.test.ts::public SunBurstChart factory registers ownership and rejects creation after context disposal",
-        "tests/public-factory-lifecycle.test.ts::public TreeMapChart factory registers ownership and rejects creation after context disposal"
+        "tests/public-factory-lifecycle.test.ts::public TreeMapChart factory registers ownership and rejects creation after context disposal",
+        "tests/shared-webgl-entry.test.ts::charts created under shared cryChart can opt out via sharedContext: null or renderer: canvas2d",
+        "tests/shared-webgl-entry.test.ts::cryChart dispose still disposes internally created sharedContext and throws AggregateError when a chart throws",
+        "tests/shared-webgl-entry.test.ts::cryChart disposes internally created sharedContext on dispose() but leaves externally passed one alive",
+        "tests/shared-webgl-entry.test.ts::cryChart does not inject sharedContext into Chart3D",
+        "tests/shared-webgl-entry.test.ts::cryChart with sharedContextOptions shares 1 WebGL2 context across 24 ChartXY, Polar, and Dashboard charts",
+        "tests/shared-webgl-entry.test.ts::default cryChart() and cryChart({ license }) keep getSharedContext() undefined and use original path"
       ]
     },
     {
@@ -9422,6 +9514,24 @@
         "tests/public-factory-lifecycle.test.ts::public Spider factory registers ownership and rejects creation after context disposal",
         "tests/public-factory-lifecycle.test.ts::public SunBurstChart factory registers ownership and rejects creation after context disposal",
         "tests/public-factory-lifecycle.test.ts::public TreeMapChart factory registers ownership and rejects creation after context disposal"
+      ]
+    },
+    {
+      "id": "cryChart().getSharedContext",
+      "kind": "factory-method",
+      "source": "src/index.ts",
+      "paths": [
+        "cryChart().getSharedContext"
+      ],
+      "signature": "71497a46f442fc55f785ee2cf7505832fc4174c65d736a0f6cecaed685c341ff",
+      "status": "mapped",
+      "scenarios": [
+        "tests/shared-webgl-entry.test.ts::charts created under shared cryChart can opt out via sharedContext: null or renderer: canvas2d",
+        "tests/shared-webgl-entry.test.ts::cryChart dispose still disposes internally created sharedContext and throws AggregateError when a chart throws",
+        "tests/shared-webgl-entry.test.ts::cryChart disposes internally created sharedContext on dispose() but leaves externally passed one alive",
+        "tests/shared-webgl-entry.test.ts::cryChart does not inject sharedContext into Chart3D",
+        "tests/shared-webgl-entry.test.ts::cryChart with sharedContextOptions shares 1 WebGL2 context across 24 ChartXY, Polar, and Dashboard charts",
+        "tests/shared-webgl-entry.test.ts::default cryChart() and cryChart({ license }) keep getSharedContext() undefined and use original path"
       ]
     },
     {
@@ -9501,7 +9611,8 @@
       "status": "mapped",
       "scenarios": [
         "tests/compatibility-types.test.ts::3D and Polar type names retain actual three-coordinate input and atomic polar replacement",
-        "tests/public-factory-lifecycle.test.ts::public Polar factory registers ownership and rejects creation after context disposal"
+        "tests/public-factory-lifecycle.test.ts::public Polar factory registers ownership and rejects creation after context disposal",
+        "tests/shared-webgl-entry.test.ts::cryChart with sharedContextOptions shares 1 WebGL2 context across 24 ChartXY, Polar, and Dashboard charts"
       ]
     },
     {
@@ -10240,7 +10351,8 @@
       "status": "mapped",
       "scenarios": [
         "tests/chart-public-values.test.ts::public specialty container and dashboard disposal state follow actual host ownership and remove their children",
-        "tests/public-factory-lifecycle.test.ts::dashboard cleanup continues through child and dashboard listener failures"
+        "tests/public-factory-lifecycle.test.ts::dashboard cleanup continues through child and dashboard listener failures",
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D"
       ]
     },
     {
@@ -10253,7 +10365,8 @@
       "signature": "0d4b39b464f3f05b13ea1868cd5c0873e83cf3afb7b6f871c1a9e73b78430fb7",
       "status": "mapped",
       "scenarios": [
-        "tests/public-factory-lifecycle.test.ts::dashboard factories own their grid cells and release individually disposed children"
+        "tests/public-factory-lifecycle.test.ts::dashboard factories own their grid cells and release individually disposed children",
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D"
       ]
     },
     {
@@ -10267,7 +10380,9 @@
       "status": "mapped",
       "scenarios": [
         "tests/public-factory-lifecycle.test.ts::dashboard cleanup continues through child and dashboard listener failures",
-        "tests/public-factory-lifecycle.test.ts::dashboard factories own their grid cells and release individually disposed children"
+        "tests/public-factory-lifecycle.test.ts::dashboard factories own their grid cells and release individually disposed children",
+        "tests/shared-webgl-entry.test.ts::cryChart with sharedContextOptions shares 1 WebGL2 context across 24 ChartXY, Polar, and Dashboard charts",
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D"
       ]
     },
     {
@@ -10295,7 +10410,8 @@
       "status": "mapped",
       "scenarios": [
         "tests/public-factory-lifecycle.test.ts::dashboard cleanup continues through child and dashboard listener failures",
-        "tests/public-factory-lifecycle.test.ts::dashboard factories own their grid cells and release individually disposed children"
+        "tests/public-factory-lifecycle.test.ts::dashboard factories own their grid cells and release individually disposed children",
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D"
       ]
     },
     {
@@ -10308,7 +10424,8 @@
       "signature": "ea67b2110e6ea5b4326c7debc1f8c93e8aad4f725306b30f04545852313ef163",
       "status": "mapped",
       "scenarios": [
-        "tests/public-factory-lifecycle.test.ts::dashboard factories own their grid cells and release individually disposed children"
+        "tests/public-factory-lifecycle.test.ts::dashboard factories own their grid cells and release individually disposed children",
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D"
       ]
     },
     {
@@ -10335,7 +10452,8 @@
       "status": "mapped",
       "scenarios": [
         "tests/chart-public-values.test.ts::public specialty container and dashboard disposal state follow actual host ownership and remove their children",
-        "tests/public-factory-lifecycle.test.ts::dashboard cleanup continues through child and dashboard listener failures"
+        "tests/public-factory-lifecycle.test.ts::dashboard cleanup continues through child and dashboard listener failures",
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D"
       ]
     },
     {
@@ -15089,6 +15207,7 @@
         "tests/render-heatmap.test.ts::acknowledged heatmap patches upload their union once while hidden and whole-grid changes stay safe",
         "tests/series-public-api.test.ts::heatmap interpolation palette range cursor formatting and scrolling offsets preserve scalar data",
         "tests/series-public-values.test.ts::public heatmap fields distinguish fixed and scrolling domains and retain wireframe and axis ownership",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
         "tests/tdf-cursor-format.test.ts::consumer fourth-row override and hidden titles keep their structure, rich cell styles and exact raw input",
         "tests/tdf-cursor-format.test.ts::finite heat header uses the hit LUT color and one-decimal display without changing the hit or source intensity",
         "tests/tdf-cursor-format.test.ts::heatmap default value rows carry the active LUT units for finite, zero and missing values",
@@ -15225,6 +15344,7 @@
         "tests/heatmap-fill-style.test.ts::${kind}：函数更新接收当前样式并返回新的真实样式",
         "tests/heatmap-fill-style.test.ts::${kind}：读取已设置的真实调色板对象",
         "tests/series-public-api.test.ts::polar heatmap exposes palette and cursor policies independently from source intensities",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
         "tests/tdf-cursor-format.test.ts::consumer fourth-row override and hidden titles keep their structure, rich cell styles and exact raw input",
         "tests/tdf-cursor-format.test.ts::finite heat header uses the hit LUT color and one-decimal display without changing the hit or source intensity",
         "tests/tdf-cursor-format.test.ts::heatmap default value rows carry the active LUT units for finite, zero and missing values",
@@ -16134,6 +16254,7 @@
         "tests/series-attributes.test.ts::palette-split line geometry leaves original data and point marker storage intact",
         "tests/series-attributes.test.ts::point LUT values and style buffers are cached during viewport changes",
         "tests/series-public-api.test.ts::polar heatmap exposes palette and cursor policies independently from source intensities",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
         "tests/style-public-values.test.ts::palette individual and gradient fill discriminators and references select actual point colors and Canvas gradients",
         "tests/tdf-cursor-format.test.ts::consumer fourth-row override and hidden titles keep their structure, rich cell styles and exact raw input",
         "tests/tdf-cursor-format.test.ts::finite heat header uses the hit LUT color and one-decimal display without changing the hit or source intensity",
@@ -19009,6 +19130,7 @@
         "tests/series-attributes.test.ts::palette-split line geometry leaves original data and point marker storage intact",
         "tests/series-attributes.test.ts::point LUT values and style buffers are cached during viewport changes",
         "tests/series-public-api.test.ts::polar heatmap exposes palette and cursor policies independently from source intensities",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
         "tests/style-public-values.test.ts::palette individual and gradient fill discriminators and references select actual point colors and Canvas gradients",
         "tests/tdf-cursor-format.test.ts::consumer fourth-row override and hidden titles keep their structure, rich cell styles and exact raw input",
         "tests/tdf-cursor-format.test.ts::finite heat header uses the hit LUT color and one-decimal display without changing the hit or source intensity",
@@ -20469,6 +20591,13 @@
         "tests/series-readback-flat.test.ts::default native columns preserve legacy XY append input without changing explicit custom schemas",
         "tests/series-readback-flat.test.ts::flat series readBack has empty arrays after clear and fresh coordinates after refill",
         "tests/series-readback-flat.test.ts::generator file Scope single Y schema derives native automatic X without adding a raw public column",
+        "tests/shared-webgl-chart.test.ts::captureFrame composites underlay, data canvas, and overlay in shared mode",
+        "tests/shared-webgl-chart.test.ts::default ChartXY without sharedContext calls webgl2 on its own data canvas with zero shared presents",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY preserves previous 2D frame while lost (unchanged size) and redraws at new size if resized then restored",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY renderNow follows resize -> baseline -> clear -> draw -> 2D drawImage order",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
+        "tests/shared-webgl-chart.test.ts::two differently sized shared charts track backingResizes accurately across A, B, A and A, A",
+        "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
         "tests/xy-default-raw-fit.test.ts::Legacy compatibility: explicit XY fit margins retain padding instead of using the new default policy",
         "tests/xy-default-raw-fit.test.ts::default XY Y-fit matches observed Native TimeWave ${observed.channel} raw extrema and stays stable",
         "tests/xy-default-raw-fit.test.ts::default XY multiple points keep raw data bounds through automatic frames and fit requests"
@@ -22888,7 +23017,8 @@
         "tests/polar-layout-integration.test.ts::Polar line clips to the circle while boundary markers retain their complete footprint",
         "tests/polar-public-api.test.ts::Polar nearest hits retain negative amplitude and the OpenTest series cursor override formats native rows",
         "tests/polar-public-api.test.ts::Polar setData replaces atomically on the same dataset and preserves source precision, order and style",
-        "tests/series-public-api.test.ts::polar series factory variants retain raw polar data and formatter highlight lifecycle"
+        "tests/series-public-api.test.ts::polar series factory variants retain raw polar data and formatter highlight lifecycle",
+        "tests/shared-webgl-chart.test.ts::Polar chart shares the same WebGL2 context and presents to its 2D data canvas"
       ]
     },
     {
@@ -22976,6 +23106,7 @@
         "tests/series-public-api.test.ts::polar heatmap exposes palette and cursor policies independently from source intensities",
         "tests/series-public-api.test.ts::polar series factory variants retain raw polar data and formatter highlight lifecycle",
         "tests/series-public-values.test.ts::public polar fields preserve chart ownership dimensions data orientation and angular intensity addressing",
+        "tests/shared-webgl-chart.test.ts::Polar chart shares the same WebGL2 context and presents to its 2D data canvas",
         "tests/spline-default-points.test.ts::unmeasured inherited factories preserve old point defaults"
       ]
     },
@@ -23037,6 +23168,7 @@
         "tests/series-public-api.test.ts::polar heatmap exposes palette and cursor policies independently from source intensities",
         "tests/series-public-api.test.ts::polar series factory variants retain raw polar data and formatter highlight lifecycle",
         "tests/series-public-values.test.ts::public polar fields preserve chart ownership dimensions data orientation and angular intensity addressing",
+        "tests/shared-webgl-chart.test.ts::Polar chart shares the same WebGL2 context and presents to its 2D data canvas",
         "tests/spline-default-points.test.ts::unmeasured inherited factories preserve old point defaults"
       ]
     },
@@ -24067,7 +24199,8 @@
         "tests/polar-public-api.test.ts::Polar nearest hits retain negative amplitude and the OpenTest series cursor override formats native rows",
         "tests/polar-public-api.test.ts::Polar setData replaces atomically on the same dataset and preserves source precision, order and style",
         "tests/series-public-api.test.ts::polar series factory variants retain raw polar data and formatter highlight lifecycle",
-        "tests/series-public-values.test.ts::public polar fields preserve chart ownership dimensions data orientation and angular intensity addressing"
+        "tests/series-public-values.test.ts::public polar fields preserve chart ownership dimensions data orientation and angular intensity addressing",
+        "tests/shared-webgl-chart.test.ts::Polar chart shares the same WebGL2 context and presents to its 2D data canvas"
       ]
     },
     {
@@ -25905,6 +26038,184 @@
       ]
     },
     {
+      "id": "SharedWebGLContext.constructor",
+      "kind": "constructor",
+      "source": "src/shared-webgl-context.ts",
+      "paths": [
+        "crychart:SharedWebGLContext"
+      ],
+      "signature": "27b2a376ae5ecee87bbab318dca9809e3e62d8e0d2fc886d9ffbe1458b8637e3",
+      "status": "mapped",
+      "scenarios": [
+        "tests/shared-webgl-chart.test.ts::Chart3D rejects sharedContext with UnsupportedFeatureError and keeps default behavior unchanged",
+        "tests/shared-webgl-chart.test.ts::Polar chart shares the same WebGL2 context and presents to its 2D data canvas",
+        "tests/shared-webgl-chart.test.ts::captureFrame composites underlay, data canvas, and overlay in shared mode",
+        "tests/shared-webgl-chart.test.ts::disposing a shared chart unregisters it and removes its shared canvas listeners without affecting siblings",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY preserves previous 2D frame while lost (unchanged size) and redraws at new size if resized then restored",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY renderNow follows resize -> baseline -> clear -> draw -> 2D drawImage order",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
+        "tests/shared-webgl-chart.test.ts::shared canvas webglcontextrestored triggers crychartcontextrestored and queues a rAF frame",
+        "tests/shared-webgl-chart.test.ts::two differently sized shared charts track backingResizes accurately across A, B, A and A, A",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext acquires WebGL2 lazily once with exact context attributes",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose preserves externally owned canvas and enforces exclusive active binding",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose releases internal canvas, rejects further registration, and is idempotent",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext handles unavailable WebGL2, throwing getContext, and missing document",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext present guards skip drawImage on invalid state, dimension mismatch, or null ctx",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext presents synchronously after drawArrays with copy composite mode",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext resets complete WebGL2 baseline before each chart draw and ends on TEXTURE0",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext resizes shared canvas only when pixel dimensions change and clamps to 1x1",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext tracks webglcontextlost and webglcontextrestored events",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext validates constructor options and internal core lookup",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext.getStats returns the exact documented key set",
+        "tests/shared-webgl-entry.test.ts::createCRYChartAdapter forwards sharedContext to its underlying ChartXY",
+        "tests/shared-webgl-entry.test.ts::cryChart disposes internally created sharedContext on dispose() but leaves externally passed one alive",
+        "tests/shared-webgl-entry.test.ts::cryChart validates conflicting, invalid, and disposed sharedContext options",
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D",
+        "tests/shared-webgl-offscreen.test.ts::cullOffscreen: false does not construct an IntersectionObserver",
+        "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
+        "tests/shared-webgl-offscreen.test.ts::going offscreen cancels a pending rAF and reschedules one frame upon re-entering viewport",
+        "tests/shared-webgl-offscreen.test.ts::missing global IntersectionObserver works without error as if culling is disabled",
+        "tests/shared-webgl-offscreen.test.ts::offscreen shared chart skips scheduling rAF on invalidate",
+        "tests/shared-webgl-offscreen.test.ts::offscreenCharts stats and observer unobserve/disconnect lifecycle are cleaned up properly",
+        "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state",
+        "tests/shared-webgl-renderer.test.ts::DataRenderer falls back to canvas2d in auto mode and throws in webgl2 mode when sharedContext is unavailable",
+        "tests/shared-webgl-renderer.test.ts::DataRenderer with renderer canvas2d ignores sharedContext without calling acquire",
+        "tests/shared-webgl-renderer.test.ts::DataRenderer with sharedContext never calls webgl2 on data canvas",
+        "tests/shared-webgl-renderer.test.ts::disposed DataRenderer unsubscribes from shared canvas restore events while siblings stay active",
+        "tests/shared-webgl-renderer.test.ts::shared canvas webglcontextlost and webglcontextrestored notify all attached DataRenderers",
+        "tests/shared-webgl-renderer.test.ts::two DataRenderers share one WebGL2 context and compile independent programs"
+      ]
+    },
+    {
+      "id": "SharedWebGLContext.dispose",
+      "kind": "method",
+      "source": "src/shared-webgl-context.ts",
+      "paths": [
+        "SharedWebGLContext.dispose"
+      ],
+      "signature": "bb294253172c400781d8bd25c82fb55482e36696d3c6bf70d184f7c7c2a6c501",
+      "status": "mapped",
+      "scenarios": [
+        "tests/shared-webgl-chart.test.ts::Chart3D rejects sharedContext with UnsupportedFeatureError and keeps default behavior unchanged",
+        "tests/shared-webgl-chart.test.ts::Polar chart shares the same WebGL2 context and presents to its 2D data canvas",
+        "tests/shared-webgl-chart.test.ts::captureFrame composites underlay, data canvas, and overlay in shared mode",
+        "tests/shared-webgl-chart.test.ts::disposing a shared chart unregisters it and removes its shared canvas listeners without affecting siblings",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY preserves previous 2D frame while lost (unchanged size) and redraws at new size if resized then restored",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY renderNow follows resize -> baseline -> clear -> draw -> 2D drawImage order",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
+        "tests/shared-webgl-chart.test.ts::shared canvas webglcontextrestored triggers crychartcontextrestored and queues a rAF frame",
+        "tests/shared-webgl-chart.test.ts::two differently sized shared charts track backingResizes accurately across A, B, A and A, A",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext acquires WebGL2 lazily once with exact context attributes",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose preserves externally owned canvas and enforces exclusive active binding",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose releases internal canvas, rejects further registration, and is idempotent",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext handles unavailable WebGL2, throwing getContext, and missing document",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext present guards skip drawImage on invalid state, dimension mismatch, or null ctx",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext presents synchronously after drawArrays with copy composite mode",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext resets complete WebGL2 baseline before each chart draw and ends on TEXTURE0",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext resizes shared canvas only when pixel dimensions change and clamps to 1x1",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext tracks webglcontextlost and webglcontextrestored events",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext.getStats returns the exact documented key set",
+        "tests/shared-webgl-entry.test.ts::createCRYChartAdapter forwards sharedContext to its underlying ChartXY",
+        "tests/shared-webgl-entry.test.ts::cryChart disposes internally created sharedContext on dispose() but leaves externally passed one alive",
+        "tests/shared-webgl-entry.test.ts::cryChart validates conflicting, invalid, and disposed sharedContext options",
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D",
+        "tests/shared-webgl-offscreen.test.ts::cullOffscreen: false does not construct an IntersectionObserver",
+        "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
+        "tests/shared-webgl-offscreen.test.ts::going offscreen cancels a pending rAF and reschedules one frame upon re-entering viewport",
+        "tests/shared-webgl-offscreen.test.ts::missing global IntersectionObserver works without error as if culling is disabled",
+        "tests/shared-webgl-offscreen.test.ts::offscreen shared chart skips scheduling rAF on invalidate",
+        "tests/shared-webgl-offscreen.test.ts::offscreenCharts stats and observer unobserve/disconnect lifecycle are cleaned up properly",
+        "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state",
+        "tests/shared-webgl-renderer.test.ts::DataRenderer falls back to canvas2d in auto mode and throws in webgl2 mode when sharedContext is unavailable",
+        "tests/shared-webgl-renderer.test.ts::DataRenderer with renderer canvas2d ignores sharedContext without calling acquire",
+        "tests/shared-webgl-renderer.test.ts::DataRenderer with sharedContext never calls webgl2 on data canvas",
+        "tests/shared-webgl-renderer.test.ts::disposed DataRenderer unsubscribes from shared canvas restore events while siblings stay active",
+        "tests/shared-webgl-renderer.test.ts::shared canvas webglcontextlost and webglcontextrestored notify all attached DataRenderers",
+        "tests/shared-webgl-renderer.test.ts::two DataRenderers share one WebGL2 context and compile independent programs"
+      ]
+    },
+    {
+      "id": "SharedWebGLContext.getChartCount",
+      "kind": "method",
+      "source": "src/shared-webgl-context.ts",
+      "paths": [
+        "SharedWebGLContext.getChartCount"
+      ],
+      "signature": "1481ec8cfb9fb3611938163aaa224055085f9de290f22bb28fd497c8225b1167",
+      "status": "mapped",
+      "scenarios": [
+        "tests/shared-webgl-chart.test.ts::Chart3D rejects sharedContext with UnsupportedFeatureError and keeps default behavior unchanged",
+        "tests/shared-webgl-chart.test.ts::Polar chart shares the same WebGL2 context and presents to its 2D data canvas",
+        "tests/shared-webgl-chart.test.ts::disposing a shared chart unregisters it and removes its shared canvas listeners without affecting siblings",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose releases internal canvas, rejects further registration, and is idempotent",
+        "tests/shared-webgl-entry.test.ts::charts created under shared cryChart can opt out via sharedContext: null or renderer: canvas2d",
+        "tests/shared-webgl-entry.test.ts::createCRYChartAdapter forwards sharedContext to its underlying ChartXY",
+        "tests/shared-webgl-entry.test.ts::cryChart disposes internally created sharedContext on dispose() but leaves externally passed one alive",
+        "tests/shared-webgl-entry.test.ts::cryChart does not inject sharedContext into Chart3D",
+        "tests/shared-webgl-entry.test.ts::cryChart with sharedContextOptions shares 1 WebGL2 context across 24 ChartXY, Polar, and Dashboard charts",
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D"
+      ]
+    },
+    {
+      "id": "SharedWebGLContext.getStats",
+      "kind": "method",
+      "source": "src/shared-webgl-context.ts",
+      "paths": [
+        "SharedWebGLContext.getStats"
+      ],
+      "signature": "a8adac4c39cd29ce19e6b993282cb00e28fb4b492c8b51c08ede52ae090a9992",
+      "status": "mapped",
+      "scenarios": [
+        "tests/shared-webgl-chart.test.ts::Polar chart shares the same WebGL2 context and presents to its 2D data canvas",
+        "tests/shared-webgl-chart.test.ts::disposing a shared chart unregisters it and removes its shared canvas listeners without affecting siblings",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY preserves previous 2D frame while lost (unchanged size) and redraws at new size if resized then restored",
+        "tests/shared-webgl-chart.test.ts::two differently sized shared charts track backingResizes accurately across A, B, A and A, A",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext acquires WebGL2 lazily once with exact context attributes",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext handles unavailable WebGL2, throwing getContext, and missing document",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext present guards skip drawImage on invalid state, dimension mismatch, or null ctx",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext presents synchronously after drawArrays with copy composite mode",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext resizes shared canvas only when pixel dimensions change and clamps to 1x1",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext tracks webglcontextlost and webglcontextrestored events",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext.getStats returns the exact documented key set",
+        "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
+        "tests/shared-webgl-offscreen.test.ts::missing global IntersectionObserver works without error as if culling is disabled",
+        "tests/shared-webgl-offscreen.test.ts::offscreenCharts stats and observer unobserve/disconnect lifecycle are cleaned up properly"
+      ]
+    },
+    {
+      "id": "SharedWebGLContext.isAvailable",
+      "kind": "method",
+      "source": "src/shared-webgl-context.ts",
+      "paths": [
+        "SharedWebGLContext.isAvailable"
+      ],
+      "signature": "55b00798214f7ca00db3cedeaa2e5b18478b4fa47291e459cfb4e415bc8061dc",
+      "status": "mapped",
+      "scenarios": [
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext acquires WebGL2 lazily once with exact context attributes",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose preserves externally owned canvas and enforces exclusive active binding",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose releases internal canvas, rejects further registration, and is idempotent",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext handles unavailable WebGL2, throwing getContext, and missing document",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext tracks webglcontextlost and webglcontextrestored events"
+      ]
+    },
+    {
+      "id": "SharedWebGLContext.isDisposed",
+      "kind": "method",
+      "source": "src/shared-webgl-context.ts",
+      "paths": [
+        "SharedWebGLContext.isDisposed"
+      ],
+      "signature": "55b00798214f7ca00db3cedeaa2e5b18478b4fa47291e459cfb4e415bc8061dc",
+      "status": "mapped",
+      "scenarios": [
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose releases internal canvas, rejects further registration, and is idempotent",
+        "tests/shared-webgl-entry.test.ts::cryChart dispose still disposes internally created sharedContext and throws AggregateError when a chart throws",
+        "tests/shared-webgl-entry.test.ts::cryChart disposes internally created sharedContext on dispose() but leaves externally passed one alive",
+        "tests/shared-webgl-entry.test.ts::cryChart with sharedContextOptions shares 1 WebGL2 context across 24 ChartXY, Polar, and Dashboard charts"
+      ]
+    },
+    {
       "id": "SimpleShadingStyle.constructor",
       "kind": "constructor",
       "source": "src/core/styles.ts",
@@ -26701,6 +27012,7 @@
         "tests/series-public-api.test.ts::cursor hit helper preserves computed axes distances and metadata while fill resolution respects transparency",
         "tests/series-public-api.test.ts::series attributes cursor formatting interaction aliases and highlight colors preserve source styles",
         "tests/series-public-values.test.ts::public point series fields expose applied materials rotations source ownership visibility and cursor state",
+        "tests/shared-webgl-chart.test.ts::captureFrame composites underlay, data canvas, and overlay in shared mode",
         "tests/spline-default-points.test.ts::custom Palette实际传入活跃索引且getter是返回的同一对象",
         "tests/spline-default-points.test.ts::完整custom Theme直接对象优先且不被dataColors改写",
         "tests/streaming-line-default-admission.test.ts::fractional positive solid widths retain exact style and unchanged view reuses projected pages",
@@ -30306,7 +30618,7 @@
       "paths": [
         "crychart:ChartOptions"
       ],
-      "signature": "b4d9bca213d93bd39d8ba5b73fbef9d368e520792d870fe7c9146d6736be533b",
+      "signature": "5cc1656c52c16a650f77b5c273f498066a9181447e695f715c9a1a3736e5ac70",
       "status": "type-only",
       "scenarios": []
     },
@@ -30450,6 +30762,17 @@
         "crychart:CRYChartAdapter"
       ],
       "signature": "6c7fde023dfcc1a82fbe8d81a49ee420f59b3bb3c553fc57e4268d6a1f6dee57",
+      "status": "type-only",
+      "scenarios": []
+    },
+    {
+      "id": "type:CryChartOptions",
+      "kind": "type",
+      "source": "src/index.ts",
+      "paths": [
+        "crychart:CryChartOptions"
+      ],
+      "signature": "612301e182e225bd6f7e889ea564e41f98292662e5e41ce9fedda211d63ae92f",
       "status": "type-only",
       "scenarios": []
     },
@@ -30813,7 +31136,7 @@
       "paths": [
         "crychart:FrameworkChartDisplayOptions"
       ],
-      "signature": "6abd132512dd5fc3b8bc783ecdfbb8bc0c77641bd69f5375e63f33082eda2ce8",
+      "signature": "9157616a675cdf032f92e502688b3c71dd0d3c682fa7e1839f86c1df68014724",
       "status": "type-only",
       "scenarios": []
     },
@@ -30824,7 +31147,7 @@
       "paths": [
         "crychart:FrameworkChartOptions"
       ],
-      "signature": "589deb84d88e99dec4b33f868d0fe3f6a905f7e381f5cfef196ce74dd107e54c",
+      "signature": "fb93e9b6acfbac869e6e54f953eab43edacc07ab0f869c6a7cc825d80bc64a8b",
       "status": "type-only",
       "scenarios": []
     },
@@ -31826,6 +32149,28 @@
         "crychart:SeriesXY"
       ],
       "signature": "fdfdd1deab1f81d7551da31a7ea35dc3d44aea0c02c377c28cf3e8912faf11c7",
+      "status": "type-only",
+      "scenarios": []
+    },
+    {
+      "id": "type:SharedContextOptions",
+      "kind": "type",
+      "source": "src/shared-webgl-context.ts",
+      "paths": [
+        "crychart:SharedContextOptions"
+      ],
+      "signature": "a95da290f10b1e5d95a9c2ed6c90ec7fd45666a2bf5ded59c81d43c3b9262bcf",
+      "status": "type-only",
+      "scenarios": []
+    },
+    {
+      "id": "type:SharedWebGLContextStats",
+      "kind": "type",
+      "source": "src/shared-webgl-context.ts",
+      "paths": [
+        "crychart:SharedWebGLContextStats"
+      ],
+      "signature": "4b22c4a6ab0e01a6b01039f01387e7ec5370b65490de702e9884138280da5111",
       "status": "type-only",
       "scenarios": []
     },
@@ -34054,7 +34399,11 @@
       "signature": "5997129ebfcf9e87af32b892b58207bd4df281c1080296e6fba33552cb86a886",
       "status": "mapped",
       "scenarios": [
-        "tests/chart-public-values.test.ts::public chart surfaces own their DOM layers backing dimensions engine aliases and visual lifecycle"
+        "tests/chart-public-values.test.ts::public chart surfaces own their DOM layers backing dimensions engine aliases and visual lifecycle",
+        "tests/shared-webgl-chart.test.ts::captureFrame composites underlay, data canvas, and overlay in shared mode",
+        "tests/shared-webgl-chart.test.ts::default ChartXY without sharedContext calls webgl2 on its own data canvas with zero shared presents",
+        "tests/shared-webgl-chart.test.ts::shared ChartXY preserves previous 2D frame while lost (unchanged size) and redraws at new size if resized then restored",
+        "tests/shared-webgl-chart.test.ts::shared canvas webglcontextrestored triggers crychartcontextrestored and queues a rAF frame"
       ]
     },
     {
@@ -34533,7 +34882,12 @@
       "signature": "8261c401c760ec278a8812713579c20747529f26d9d9cde66b4a178c94f7e002",
       "status": "mapped",
       "scenarios": [
-        "tests/chart-public-values.test.ts::public chart surfaces own their DOM layers backing dimensions engine aliases and visual lifecycle"
+        "tests/chart-public-values.test.ts::public chart surfaces own their DOM layers backing dimensions engine aliases and visual lifecycle",
+        "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
+        "tests/shared-webgl-offscreen.test.ts::going offscreen cancels a pending rAF and reschedules one frame upon re-entering viewport",
+        "tests/shared-webgl-offscreen.test.ts::offscreen shared chart skips scheduling rAF on invalidate",
+        "tests/shared-webgl-offscreen.test.ts::offscreenCharts stats and observer unobserve/disconnect lifecycle are cleaned up properly",
+        "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state"
       ]
     },
     {
@@ -40610,7 +40964,7 @@
       "paths": [
         "crychart:version"
       ],
-      "signature": "5cb4316afde7ff02f1e3d67b4a1bef2fab4b5c2fc53cfa58599faadc19c466bc",
+      "signature": "a053e23611f0ce0b8009cd7e76fce981af22a39ec5249ff86eb14908cf441001",
       "status": "mapped",
       "scenarios": [
         "tests/gallery-catalog.test.ts::gallery identity follows the native package and points to its local entry"
@@ -45363,6 +45717,38 @@
         }
       ]
     },
+    "tests/axis-tick-strategy-type.test.ts::同类型styler重配置仍保留字体对象和formatter，公开getter保持字符串": {
+      "file": "tests/axis-tick-strategy-type.test.ts",
+      "name": "同类型styler重配置仍保留字体对象和formatter，公开getter保持字符串",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/axis-tick-strategy-type.test.ts",
+          "expression": "assert.equal(reconfigured,original)"
+        },
+        {
+          "file": "tests/axis-tick-strategy-type.test.ts",
+          "expression": "assert.equal(reconfigured!.getMajorTickStyle(),previousStyle)"
+        },
+        {
+          "file": "tests/axis-tick-strategy-type.test.ts",
+          "expression": "assert.equal(reconfigured!.getMajorTickStyle().getLabelFont(),font)"
+        },
+        {
+          "file": "tests/axis-tick-strategy-type.test.ts",
+          "expression": "assert.equal(reconfigured!.getCursorFormatter(),formatter)"
+        },
+        {
+          "file": "tests/axis-tick-strategy-type.test.ts",
+          "expression": "assert.equal(axis.getTickStrategy(),AxisTickStrategies.Time)"
+        },
+        {
+          "file": "tests/axis-tick-strategy-type.test.ts",
+          "expression": "assert.equal(axis.formatCursorValue(1.25),'V1.250')"
+        }
+      ]
+    },
     "tests/axis-tick-strategy-type.test.ts::类型由setter选择，白盒可见状态变化不伪造Empty或其他类型": {
       "file": "tests/axis-tick-strategy-type.test.ts",
       "name": "类型由setter选择，白盒可见状态变化不伪造Empty或其他类型",
@@ -45396,38 +45782,6 @@
         {
           "file": "tests/axis-tick-strategy-type.test.ts",
           "expression": "assert.equal(axis.getTickStrategy(),AxisTickStrategies[expected])"
-        }
-      ]
-    },
-    "tests/axis-tick-strategy-type.test.ts::同类型styler重配置仍保留字体对象和formatter，公开getter保持字符串": {
-      "file": "tests/axis-tick-strategy-type.test.ts",
-      "name": "同类型styler重配置仍保留字体对象和formatter，公开getter保持字符串",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/axis-tick-strategy-type.test.ts",
-          "expression": "assert.equal(reconfigured,original)"
-        },
-        {
-          "file": "tests/axis-tick-strategy-type.test.ts",
-          "expression": "assert.equal(reconfigured!.getMajorTickStyle(),previousStyle)"
-        },
-        {
-          "file": "tests/axis-tick-strategy-type.test.ts",
-          "expression": "assert.equal(reconfigured!.getMajorTickStyle().getLabelFont(),font)"
-        },
-        {
-          "file": "tests/axis-tick-strategy-type.test.ts",
-          "expression": "assert.equal(reconfigured!.getCursorFormatter(),formatter)"
-        },
-        {
-          "file": "tests/axis-tick-strategy-type.test.ts",
-          "expression": "assert.equal(axis.getTickStrategy(),AxisTickStrategies.Time)"
-        },
-        {
-          "file": "tests/axis-tick-strategy-type.test.ts",
-          "expression": "assert.equal(axis.formatCursorValue(1.25),'V1.250')"
         }
       ]
     },
@@ -51883,9 +52237,9 @@
         }
       ]
     },
-    "tests/cursor-empty-axis-title.test.ts::标题和单位分别配置时各轴独立选列，显式X/Y标题继续显示": {
+    "tests/cursor-empty-axis-title.test.ts::共享单调X仍使用原生X标题行和保留空中列的组件行": {
       "file": "tests/cursor-empty-axis-title.test.ts",
-      "name": "标题和单位分别配置时各轴独立选列，显式X/Y标题继续显示",
+      "name": "共享单调X仍使用原生X标题行和保留空中列的组件行",
       "dynamic": false,
       "explicit": false,
       "assertions": [
@@ -51899,15 +52253,27 @@
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.equal(rows[0][0].component,series)"
+          "expression": "assert.equal(rows.length,3)"
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.deepEqual(rows.slice(1),specification.expected,JSON.stringify(specification))"
+          "expression": "assert.deepEqual(rows[0],[{text:'2.00 ms'}])"
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.deepEqual(series.getSample(1),{x:2,y:3.5})"
+          "expression": "assert.equal(row.length,3)"
+        },
+        {
+          "file": "tests/cursor-empty-axis-title.test.ts",
+          "expression": "assert.equal(row[0].component,component)"
+        },
+        {
+          "file": "tests/cursor-empty-axis-title.test.ts",
+          "expression": "assert.equal(row[1],'')"
+        },
+        {
+          "file": "tests/cursor-empty-axis-title.test.ts",
+          "expression": "assert.deepEqual(row[2],cell(text))"
         }
       ]
     },
@@ -51951,9 +52317,9 @@
         }
       ]
     },
-    "tests/cursor-empty-axis-title.test.ts::共享单调X仍使用原生X标题行和保留空中列的组件行": {
+    "tests/cursor-empty-axis-title.test.ts::无标题坐标行在百万点命中时保持单值结构": {
       "file": "tests/cursor-empty-axis-title.test.ts",
-      "name": "共享单调X仍使用原生X标题行和保留空中列的组件行",
+      "name": "无标题坐标行在百万点命中时保持单值结构",
       "dynamic": false,
       "explicit": false,
       "assertions": [
@@ -51967,27 +52333,51 @@
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.equal(rows.length,3)"
+          "expression": "assert.equal(rows[0][0].component,series)"
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.deepEqual(rows[0],[{text:'2.00 ms'}])"
+          "expression": "assert.deepEqual(rows.slice(1),[[cell('0')],[cell('0.64')]])"
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.equal(row.length,3)"
+          "expression": "assert.equal(hits[0].x,0)"
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.equal(row[0].component,component)"
+          "expression": "assert.equal(hits[0].y,y)"
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.equal(row[1],'')"
+          "expression": "assert.deepEqual(series.getSample(0),{x:0,y})"
+        }
+      ]
+    },
+    "tests/cursor-empty-axis-title.test.ts::标题和单位分别配置时各轴独立选列，显式X/Y标题继续显示": {
+      "file": "tests/cursor-empty-axis-title.test.ts",
+      "name": "标题和单位分别配置时各轴独立选列，显式X/Y标题继续显示",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/cursor-empty-axis-title.test.ts",
+          "expression": "assert.ok(hits.length>0)"
         },
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.deepEqual(row[2],cell(text))"
+          "expression": "assert.ok(Array.isArray(rows))"
+        },
+        {
+          "file": "tests/cursor-empty-axis-title.test.ts",
+          "expression": "assert.equal(rows[0][0].component,series)"
+        },
+        {
+          "file": "tests/cursor-empty-axis-title.test.ts",
+          "expression": "assert.deepEqual(rows.slice(1),specification.expected,JSON.stringify(specification))"
+        },
+        {
+          "file": "tests/cursor-empty-axis-title.test.ts",
+          "expression": "assert.deepEqual(series.getSample(1),{x:2,y:3.5})"
         }
       ]
     },
@@ -52068,42 +52458,6 @@
         {
           "file": "tests/cursor-empty-axis-title.test.ts",
           "expression": "assert.equal(heat.solveNearest(chart.translateCoordinate({x:.5,y:.5},chart.coordsAxis,chart.coordsClient))!.intensity,3.5)"
-        }
-      ]
-    },
-    "tests/cursor-empty-axis-title.test.ts::无标题坐标行在百万点命中时保持单值结构": {
-      "file": "tests/cursor-empty-axis-title.test.ts",
-      "name": "无标题坐标行在百万点命中时保持单值结构",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.ok(hits.length>0)"
-        },
-        {
-          "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.ok(Array.isArray(rows))"
-        },
-        {
-          "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.equal(rows[0][0].component,series)"
-        },
-        {
-          "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.deepEqual(rows.slice(1),[[cell('0')],[cell('0.64')]])"
-        },
-        {
-          "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.equal(hits[0].x,0)"
-        },
-        {
-          "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.equal(hits[0].y,y)"
-        },
-        {
-          "file": "tests/cursor-empty-axis-title.test.ts",
-          "expression": "assert.deepEqual(series.getSample(0),{x:0,y})"
         }
       ]
     },
@@ -56875,31 +57229,15 @@
         }
       ]
     },
-    "tests/heatmap-default-fill.test.ts::省略 theme 的 ChartXY 使用 darkGold 热图样式": {
+    "tests/heatmap-default-fill.test.ts::custom dark 的三个显式热图字段优先于继承默认，dataColors 不暗中改写它们": {
       "file": "tests/heatmap-default-fill.test.ts",
-      "name": "省略 theme 的 ChartXY 使用 darkGold 热图样式",
+      "name": "custom dark 的三个显式热图字段优先于继承默认，dataColors 不暗中改写它们",
       "dynamic": false,
       "explicit": false,
       "assertions": [
         {
           "file": "tests/heatmap-default-fill.test.ts",
-          "expression": "assert.deepEqual(rgba(chart.addHeatmapGridSeries({columns: 1, rows: 1}).getFillStyle()), expected.darkGold[0])"
-        },
-        {
-          "file": "tests/heatmap-default-fill.test.ts",
-          "expression": "assert.ok(fill instanceof SolidFill, '真实存储必须是主题提供的 SolidFill')"
-        }
-      ]
-    },
-    "tests/heatmap-default-fill.test.ts::通用 dataColors 六色保持原样，不由热图默认色表替换": {
-      "file": "tests/heatmap-default-fill.test.ts",
-      "name": "通用 dataColors 六色保持原样，不由热图默认色表替换",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/heatmap-default-fill.test.ts",
-          "expression": "assert.deepEqual(theme.dataColors.map(c => [c.getR(), c.getG(), c.getB(), c.getA()]), original)"
+          "expression": "assert.equal(add(chart, kind).getFillStyle(), fill)"
         }
       ]
     },
@@ -56920,22 +57258,6 @@
         {
           "file": "tests/heatmap-default-fill.test.ts",
           "expression": "assert.deepEqual(rgba(b.addHeatmapGridSeries({columns: 1, rows: 1}).getFillStyle()), expected.darkGold[0])"
-        }
-      ]
-    },
-    "tests/heatmap-default-fill.test.ts::未取证的附加主题不注入猜测的热图默认值": {
-      "file": "tests/heatmap-default-fill.test.ts",
-      "name": "未取证的附加主题不注入猜测的热图默认值",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/heatmap-default-fill.test.ts",
-          "expression": "assert.equal(theme[field], undefined)"
-        },
-        {
-          "file": "tests/heatmap-default-fill.test.ts",
-          "expression": "assert.equal(chart.addHeatmapGridSeries({columns: 1, rows: 1}).getFillStyle(), undefined)"
         }
       ]
     },
@@ -56963,6 +57285,38 @@
         }
       ]
     },
+    "tests/heatmap-default-fill.test.ts::未取证的附加主题不注入猜测的热图默认值": {
+      "file": "tests/heatmap-default-fill.test.ts",
+      "name": "未取证的附加主题不注入猜测的热图默认值",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/heatmap-default-fill.test.ts",
+          "expression": "assert.equal(theme[field], undefined)"
+        },
+        {
+          "file": "tests/heatmap-default-fill.test.ts",
+          "expression": "assert.equal(chart.addHeatmapGridSeries({columns: 1, rows: 1}).getFillStyle(), undefined)"
+        }
+      ]
+    },
+    "tests/heatmap-default-fill.test.ts::省略 theme 的 ChartXY 使用 darkGold 热图样式": {
+      "file": "tests/heatmap-default-fill.test.ts",
+      "name": "省略 theme 的 ChartXY 使用 darkGold 热图样式",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/heatmap-default-fill.test.ts",
+          "expression": "assert.deepEqual(rgba(chart.addHeatmapGridSeries({columns: 1, rows: 1}).getFillStyle()), expected.darkGold[0])"
+        },
+        {
+          "file": "tests/heatmap-default-fill.test.ts",
+          "expression": "assert.ok(fill instanceof SolidFill, '真实存储必须是主题提供的 SolidFill')"
+        }
+      ]
+    },
     "tests/heatmap-default-fill.test.ts::自有 dark 别名和 custom dark 继承 darkGold 的热图色序": {
       "file": "tests/heatmap-default-fill.test.ts",
       "name": "自有 dark 别名和 custom dark 继承 darkGold 的热图色序",
@@ -56979,47 +57333,35 @@
         }
       ]
     },
-    "tests/heatmap-default-fill.test.ts::custom dark 的三个显式热图字段优先于继承默认，dataColors 不暗中改写它们": {
+    "tests/heatmap-default-fill.test.ts::通用 dataColors 六色保持原样，不由热图默认色表替换": {
       "file": "tests/heatmap-default-fill.test.ts",
-      "name": "custom dark 的三个显式热图字段优先于继承默认，dataColors 不暗中改写它们",
+      "name": "通用 dataColors 六色保持原样，不由热图默认色表替换",
       "dynamic": false,
       "explicit": false,
       "assertions": [
         {
           "file": "tests/heatmap-default-fill.test.ts",
-          "expression": "assert.equal(add(chart, kind).getFillStyle(), fill)"
+          "expression": "assert.deepEqual(theme.dataColors.map(c => [c.getR(), c.getG(), c.getB(), c.getA()]), original)"
         }
       ]
     },
-    "tests/heatmap-fill-style.test.ts::${kind}：读取已设置的真实调色板对象": {
+    "tests/heatmap-fill-style.test.ts::${kind}：SolidFill 与 emptyFill 原样读回且读取不修改数据": {
       "file": "tests/heatmap-fill-style.test.ts",
-      "name": "${kind}：读取已设置的真实调色板对象",
+      "name": "${kind}：SolidFill 与 emptyFill 原样读回且读取不修改数据",
       "dynamic": true,
       "explicit": false,
       "assertions": [
-        {
-          "file": "tests/heatmap-fill-style.test.ts",
-          "expression": "assert.equal(heat.setFillStyle(fill), heat)"
-        },
         {
           "file": "tests/heatmap-fill-style.test.ts",
           "expression": "assert.equal(heat.getFillStyle(), fill)"
         },
         {
           "file": "tests/heatmap-fill-style.test.ts",
-          "expression": "assert.equal(heat.getFillStyle().getPalette(), fill.getPalette())"
+          "expression": "assert.deepEqual(state(heat), before)"
         },
         {
           "file": "tests/heatmap-fill-style.test.ts",
-          "expression": "assert.equal(heat.getFillStyle().getPalette().getUnits(), 'dB')"
-        },
-        {
-          "file": "tests/heatmap-fill-style.test.ts",
-          "expression": "assert.deepEqual([fallback.getR(), fallback.getG(), fallback.getB(), fallback.getA()], [17, 19, 23, 77])"
-        },
-        {
-          "file": "tests/heatmap-fill-style.test.ts",
-          "expression": "assert.deepEqual(state(heat), before, 'getter 不修改数据或修订计数')"
+          "expression": "assert.deepEqual([...heat.data], originalData)"
         }
       ]
     },
@@ -57059,23 +57401,35 @@
         }
       ]
     },
-    "tests/heatmap-fill-style.test.ts::${kind}：SolidFill 与 emptyFill 原样读回且读取不修改数据": {
+    "tests/heatmap-fill-style.test.ts::${kind}：读取已设置的真实调色板对象": {
       "file": "tests/heatmap-fill-style.test.ts",
-      "name": "${kind}：SolidFill 与 emptyFill 原样读回且读取不修改数据",
+      "name": "${kind}：读取已设置的真实调色板对象",
       "dynamic": true,
       "explicit": false,
       "assertions": [
+        {
+          "file": "tests/heatmap-fill-style.test.ts",
+          "expression": "assert.equal(heat.setFillStyle(fill), heat)"
+        },
         {
           "file": "tests/heatmap-fill-style.test.ts",
           "expression": "assert.equal(heat.getFillStyle(), fill)"
         },
         {
           "file": "tests/heatmap-fill-style.test.ts",
-          "expression": "assert.deepEqual(state(heat), before)"
+          "expression": "assert.equal(heat.getFillStyle().getPalette(), fill.getPalette())"
         },
         {
           "file": "tests/heatmap-fill-style.test.ts",
-          "expression": "assert.deepEqual([...heat.data], originalData)"
+          "expression": "assert.equal(heat.getFillStyle().getPalette().getUnits(), 'dB')"
+        },
+        {
+          "file": "tests/heatmap-fill-style.test.ts",
+          "expression": "assert.deepEqual([fallback.getR(), fallback.getG(), fallback.getB(), fallback.getA()], [17, 19, 23, 77])"
+        },
+        {
+          "file": "tests/heatmap-fill-style.test.ts",
+          "expression": "assert.deepEqual(state(heat), before, 'getter 不修改数据或修订计数')"
         }
       ]
     },
@@ -71019,6 +71373,1586 @@
         }
       ]
     },
+    "tests/shared-webgl-chart.test.ts::captureFrame composites underlay, data canvas, and overlay in shared mode": {
+      "file": "tests/shared-webgl-chart.test.ts",
+      "name": "captureFrame composites underlay, data canvas, and overlay in shared mode",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(blob instanceof Blob, true)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.ok(compositeCanvas, \"expected composite export canvas\")"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(drawnSources.length, 3)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(drawnSources[1], chart.canvas)"
+        }
+      ]
+    },
+    "tests/shared-webgl-chart.test.ts::Chart3D rejects sharedContext with UnsupportedFeatureError and keeps default behavior unchanged": {
+      "file": "tests/shared-webgl-chart.test.ts",
+      "name": "Chart3D rejects sharedContext with UnsupportedFeatureError and keeps default behavior unchanged",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.throws( () => new Chart3D({ container: dom.makeContainer(400, 300), sharedContext }), UnsupportedFeatureError, )"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedContext.getChartCount(), 0)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(chart3d.getRenderStats().backend, \"webgl2-3d\")"
+        }
+      ]
+    },
+    "tests/shared-webgl-chart.test.ts::default ChartXY without sharedContext calls webgl2 on its own data canvas with zero shared presents": {
+      "file": "tests/shared-webgl-chart.test.ts",
+      "name": "default ChartXY without sharedContext calls webgl2 on its own data canvas with zero shared presents",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal( dataCanvas.getContextCalls.some((c: any) => c.kind === \"webgl2\"), true, )"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(dataCanvas.drawing.of(\"drawImage\").length, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal((chart as any).sharedCore, undefined)"
+        }
+      ]
+    },
+    "tests/shared-webgl-chart.test.ts::disposing a shared chart unregisters it and removes its shared canvas listeners without affecting siblings": {
+      "file": "tests/shared-webgl-chart.test.ts",
+      "name": "disposing a shared chart unregisters it and removes its shared canvas listeners without affecting siblings",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedContext.getChartCount(), 2)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedFake.listeners.get(\"webglcontextlost\")?.size, 3)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedContext.getChartCount(), 1)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedFake.listeners.get(\"webglcontextlost\")?.size, 2)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedFake.listeners.get(\"webglcontextrestored\")?.size, 2)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedContext.getStats().blits, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedContext.getChartCount(), 0)"
+        }
+      ]
+    },
+    "tests/shared-webgl-chart.test.ts::Polar chart shares the same WebGL2 context and presents to its 2D data canvas": {
+      "file": "tests/shared-webgl-chart.test.ts",
+      "name": "Polar chart shares the same WebGL2 context and presents to its 2D data canvas",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedContext.getChartCount(), 2)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedContext.getStats().blits, 2)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal( sharedFake.getContextCalls.filter((c) => c.kind === \"webgl2\").length, 1, )"
+        }
+      ]
+    },
+    "tests/shared-webgl-chart.test.ts::shared canvas webglcontextrestored triggers crychartcontextrestored and queues a rAF frame": {
+      "file": "tests/shared-webgl-chart.test.ts",
+      "name": "shared canvas webglcontextrestored triggers crychartcontextrestored and queues a rAF frame",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(dom.frames.size, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(restoredEvents, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(dom.frames.size, 1)"
+        }
+      ]
+    },
+    "tests/shared-webgl-chart.test.ts::shared ChartXY preserves previous 2D frame while lost (unchanged size) and redraws at new size if resized then restored": {
+      "file": "tests/shared-webgl-chart.test.ts",
+      "name": "shared ChartXY preserves previous 2D frame while lost (unchanged size) and redraws at new size if resized then restored",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedContext.getStats().blits, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(callsDuringLoss.some((c: any) => c.name === \"drawImage\"), false)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(callsDuringLoss.some((c: any) => c.name === \"clearRect\"), false)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(dataCanvas.width, 500)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(dataCanvas.height, 260)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedContext.getStats().blits, 2)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedFake.canvas.width, 500)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedFake.canvas.height, 260)"
+        }
+      ]
+    },
+    "tests/shared-webgl-chart.test.ts::shared ChartXY renderNow follows resize -> baseline -> clear -> draw -> 2D drawImage order": {
+      "file": "tests/shared-webgl-chart.test.ts",
+      "name": "shared ChartXY renderNow follows resize -> baseline -> clear -> draw -> 2D drawImage order",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.ok(idxResize >= 0, \"expected shared canvas resize\")"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.ok(idxBaseline > idxResize, \"baseline must run after resize\")"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.ok(idxClear > idxBaseline, \"clear must run after baseline\")"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.ok(idxDraw > idxClear, \"line draw must run after clear\")"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.ok(idxPresent > idxDraw, \"2D present drawImage must run after line draw\")"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(chart.getRenderStats().backend, \"webgl2\")"
+        }
+      ]
+    },
+    "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas": {
+      "file": "tests/shared-webgl-chart.test.ts",
+      "name": "shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(presentCalls.length, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.ok(lastDrawArrays >= 0, \"heatmap drawArrays expected\")"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.ok(lastDrawInstanced >= 0, \"line drawArraysInstanced expected\")"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.ok(presentIdx > lastDrawArrays && presentIdx > lastDrawInstanced)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedFake.listeners.get(\"webglcontextlost\")?.size, 3)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedFake.listeners.get(\"webglcontextrestored\")?.size, 3)"
+        }
+      ]
+    },
+    "tests/shared-webgl-chart.test.ts::two differently sized shared charts track backingResizes accurately across A, B, A and A, A": {
+      "file": "tests/shared-webgl-chart.test.ts",
+      "name": "two differently sized shared charts track backingResizes accurately across A, B, A and A, A",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedFake.canvas.width, 640)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedFake.canvas.height, 400)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedContext.getStats().backingResizes, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedFake.canvas.width, 300)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedFake.canvas.height, 200)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedContext.getStats().backingResizes, 2)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedContext.getStats().backingResizes, 3)"
+        }
+      ]
+    },
+    "tests/shared-webgl-context.test.ts::SharedWebGLContext acquires WebGL2 lazily once with exact context attributes": {
+      "file": "tests/shared-webgl-context.test.ts",
+      "name": "SharedWebGLContext acquires WebGL2 lazily once with exact context attributes",
+      "dynamic": false,
+      "explicit": true,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(fake.getContextCalls.length, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().available, false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().backingWidth, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().backingHeight, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.isAvailable(), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(fake.getContextCalls.length, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(fake.getContextCalls[0]!.kind, \"webgl2\")"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.deepEqual(fake.getContextCalls[0]!.attrs, { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: false, })"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(msaaCtx.isAvailable(), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(msaaFake.getContextCalls[0]!.attrs.antialias, true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(sharedContextCore(msaaCtx).cullOffscreen, false)"
+        }
+      ]
+    },
+    "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose preserves externally owned canvas and enforces exclusive active binding": {
+      "file": "tests/shared-webgl-context.test.ts",
+      "name": "SharedWebGLContext dispose preserves externally owned canvas and enforces exclusive active binding",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.isAvailable(), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.throws( () => new SharedWebGLContext({ canvas: externalFake.canvas }), /already bound to an active SharedWebGLContext/i, )"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(externalFake.getGL()!.loseContextCalls, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(externalFake.canvas.width, 640)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(externalFake.canvas.height, 360)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(externalFake.listeners.get(\"webglcontextlost\")?.size ?? 0, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(externalFake.listeners.get(\"webglcontextrestored\")?.size ?? 0, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(reused.isAvailable(), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(sharedContextCore(reused).acquire(), externalFake.getGL())"
+        }
+      ]
+    },
+    "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose releases internal canvas, rejects further registration, and is idempotent": {
+      "file": "tests/shared-webgl-context.test.ts",
+      "name": "SharedWebGLContext dispose releases internal canvas, rejects further registration, and is idempotent",
+      "dynamic": false,
+      "explicit": true,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getChartCount(), 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.isAvailable(), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.isDisposed(), false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.isDisposed(), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getChartCount(), 0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(internalFake.getGL()!.loseContextCalls, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(internalFake.canvas.width, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(internalFake.canvas.height, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(internalFake.listeners.get(\"webglcontextlost\")?.size ?? 0, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(internalFake.listeners.get(\"webglcontextrestored\")?.size ?? 0, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(core.acquire(), null)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.throws(() => core.register(client), /disposed/i)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.doesNotThrow(() => core.unregister(client))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.doesNotThrow(() => ctx.dispose())"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(unusedFake.canvas.width, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(unusedFake.canvas.height, 1)"
+        }
+      ]
+    },
+    "tests/shared-webgl-context.test.ts::SharedWebGLContext handles unavailable WebGL2, throwing getContext, and missing document": {
+      "file": "tests/shared-webgl-context.test.ts",
+      "name": "SharedWebGLContext handles unavailable WebGL2, throwing getContext, and missing document",
+      "dynamic": false,
+      "explicit": true,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(nullCtx.isAvailable(), false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(sharedContextCore(nullCtx).beginChartDraw(320, 240), false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(nullCtx.getStats().available, false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(nullFake.getContextCalls.length, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(throwCtx.isAvailable(), false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(sharedContextCore(throwCtx).beginChartDraw(320, 240), false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(throwCtx.getStats().available, false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(noDocCtx.isAvailable(), false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(sharedContextCore(noDocCtx).beginChartDraw(100, 100), false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(noDocCtx.getStats().available, false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(noDocCtx.getStats().backingWidth, 0)"
+        }
+      ]
+    },
+    "tests/shared-webgl-context.test.ts::SharedWebGLContext present guards skip drawImage on invalid state, dimension mismatch, or null ctx": {
+      "file": "tests/shared-webgl-context.test.ts",
+      "name": "SharedWebGLContext present guards skip drawImage on invalid state, dimension mismatch, or null ctx",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(target2d.records.length, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().blits, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(core.beginChartDraw(300, 200), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(core.beginChartDraw(300, 200), false)"
+        }
+      ]
+    },
+    "tests/shared-webgl-context.test.ts::SharedWebGLContext presents synchronously after drawArrays with copy composite mode": {
+      "file": "tests/shared-webgl-context.test.ts",
+      "name": "SharedWebGLContext presents synchronously after drawArrays with copy composite mode",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(core.beginChartDraw(320, 200), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(drawArraysIndex >= 0 && drawImageIndex > drawArraysIndex)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(blit)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.deepEqual(blit.args, [fake.canvas, 0, 0])"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(blit.globalCompositeOperation, \"copy\")"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(blit.globalAlpha, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(blit.imageSmoothingEnabled, false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(target2d.records.at(-1)!.name, \"restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(target2d.getSavedDepth(), 0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().blits, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().chartDraws, 1)"
+        }
+      ]
+    },
+    "tests/shared-webgl-context.test.ts::SharedWebGLContext resets complete WebGL2 baseline before each chart draw and ends on TEXTURE0": {
+      "file": "tests/shared-webgl-context.test.ts",
+      "name": "SharedWebGLContext resets complete WebGL2 baseline before each chart draw and ends on TEXTURE0",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(gl)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(core.beginChartDraw(320, 180), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"bindFramebuffer\", [gl.DRAW_FRAMEBUFFER, null]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"bindFramebuffer\", [gl.READ_FRAMEBUFFER, null]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"drawBuffers\", [[gl.BACK]]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"readBuffer\", [gl.BACK]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"bindVertexArray\", [null]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"disableVertexAttribArray\", [i]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"vertexAttribDivisor\", [i, 0]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"bindBuffer\", [target, null]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"bindTransformFeedback\", [gl.TRANSFORM_FEEDBACK, null]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"activeTexture\", [gl.TEXTURE0 + unit]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"bindSampler\", [unit, null]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.deepEqual( activeTexCalls.map((call: SharedGLCall) => call.args[0]), [gl.TEXTURE0 + 2, gl.TEXTURE0 + 1, gl.TEXTURE0], )"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(activeTexCalls.at(-1)!.args[0], gl.TEXTURE0)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"pixelStorei\", [gl.UNPACK_ALIGNMENT, 4]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"pixelStorei\", [gl.PACK_ALIGNMENT, 4]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"pixelStorei\", [gl.UNPACK_ROW_LENGTH, 0]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"pixelStorei\", [gl.UNPACK_SKIP_ROWS, 0]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"pixelStorei\", [gl.UNPACK_SKIP_PIXELS, 0]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"pixelStorei\", [gl.UNPACK_IMAGE_HEIGHT, 0]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"pixelStorei\", [gl.UNPACK_SKIP_IMAGES, 0]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"pixelStorei\", [gl.UNPACK_FLIP_Y_WEBGL, false]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"pixelStorei\", [gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"useProgram\", [null]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"colorMask\", [true, true, true, true]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"depthMask\", [true]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"stencilMask\", [0xff]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"disable\", [cap]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"enable\", [gl.BLEND]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"enable\", [gl.DITHER]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"blendEquationSeparate\", [gl.FUNC_ADD, gl.FUNC_ADD]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"blendFuncSeparate\", [gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"viewport\", [0, 0, 320, 180]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"scissor\", [0, 0, 320, 180]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"clearColor\", [0, 0, 0, 0]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.ok(hasCall(\"clear\", [gl.COLOR_BUFFER_BIT]))"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(sharedContextCore(zeroAttribCtx).beginChartDraw(100, 100), true)"
+        }
+      ]
+    },
+    "tests/shared-webgl-context.test.ts::SharedWebGLContext resizes shared canvas only when pixel dimensions change and clamps to 1x1": {
+      "file": "tests/shared-webgl-context.test.ts",
+      "name": "SharedWebGLContext resizes shared canvas only when pixel dimensions change and clamps to 1x1",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(core.beginChartDraw(300, 200), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(core.beginChartDraw(400, 100), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().backingResizes, 2)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(fake.canvas.width, 400)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(fake.canvas.height, 100)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().backingWidth, 400)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().backingHeight, 100)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(core.beginChartDraw(0, 0), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(fake.canvas.width, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(fake.canvas.height, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().backingResizes, 3)"
+        }
+      ]
+    },
+    "tests/shared-webgl-context.test.ts::SharedWebGLContext tracks webglcontextlost and webglcontextrestored events": {
+      "file": "tests/shared-webgl-context.test.ts",
+      "name": "SharedWebGLContext tracks webglcontextlost and webglcontextrestored events",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.isAvailable(), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(lostEvent.defaultPrevented, true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().contextLosses, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().available, false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(core.beginChartDraw(300, 200), false)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().contextRestores, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().available, true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(core.beginChartDraw(300, 200), true)"
+        }
+      ]
+    },
+    "tests/shared-webgl-context.test.ts::SharedWebGLContext validates constructor options and internal core lookup": {
+      "file": "tests/shared-webgl-context.test.ts",
+      "name": "SharedWebGLContext validates constructor options and internal core lookup",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.throws(() => new SharedWebGLContext(5 as any), TypeError)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.throws(() => new SharedWebGLContext(null as any), TypeError)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.throws(() => new SharedWebGLContext({ canvas: {} as any }), TypeError)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.throws(() => new SharedWebGLContext({ canvas: null as any }), TypeError)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.throws(() => sharedContextCore({} as any), TypeError)"
+        }
+      ]
+    },
+    "tests/shared-webgl-context.test.ts::SharedWebGLContext.getStats returns the exact documented key set": {
+      "file": "tests/shared-webgl-context.test.ts",
+      "name": "SharedWebGLContext.getStats returns the exact documented key set",
+      "dynamic": false,
+      "explicit": true,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.deepEqual(Object.keys(stats).sort(), [ \"available\", \"backingHeight\", \"backingResizes\", \"backingWidth\", \"blits\", \"chartDraws\", \"contextLosses\", \"contextRestores\", \"disposed\", \"offscreenCharts\", \"registeredCharts\", ])"
+        }
+      ]
+    },
+    "tests/shared-webgl-entry.test.ts::charts created under shared cryChart can opt out via sharedContext: null or renderer: canvas2d": {
+      "file": "tests/shared-webgl-entry.test.ts",
+      "name": "charts created under shared cryChart can opt out via sharedContext: null or renderer: canvas2d",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(dom.webgl2Calls.length, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(shared.getChartCount(), 0)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(ownChart.getRenderStats().backend, \"webgl2\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(cpuChart.getRenderStats().backend, \"canvas2d\")"
+        }
+      ]
+    },
+    "tests/shared-webgl-entry.test.ts::createCRYChartAdapter forwards sharedContext to its underlying ChartXY": {
+      "file": "tests/shared-webgl-entry.test.ts",
+      "name": "createCRYChartAdapter forwards sharedContext to its underlying ChartXY",
+      "dynamic": false,
+      "explicit": true,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(shared.getChartCount(), 1)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(dom.webgl2Calls.length, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(adapter.getChart().getRenderStats().backend, \"webgl2\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(shared.getChartCount(), 0)"
+        }
+      ]
+    },
+    "tests/shared-webgl-entry.test.ts::cryChart dispose still disposes internally created sharedContext and throws AggregateError when a chart throws": {
+      "file": "tests/shared-webgl-entry.test.ts",
+      "name": "cryChart dispose still disposes internally created sharedContext and throws AggregateError when a chart throws",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.throws(() => lc.dispose(), AggregateError)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(shared.isDisposed(), true)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.throws(() => lc2.dispose(), AggregateError)"
+        }
+      ]
+    },
+    "tests/shared-webgl-entry.test.ts::cryChart disposes internally created sharedContext on dispose() but leaves externally passed one alive": {
+      "file": "tests/shared-webgl-entry.test.ts",
+      "name": "cryChart disposes internally created sharedContext on dispose() but leaves externally passed one alive",
+      "dynamic": false,
+      "explicit": true,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(ownedShared.isDisposed(), true)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(lcExt.getSharedContext(), extShared)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(extShared.isDisposed(), false)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(extShared.getChartCount(), 0)"
+        }
+      ]
+    },
+    "tests/shared-webgl-entry.test.ts::cryChart does not inject sharedContext into Chart3D": {
+      "file": "tests/shared-webgl-entry.test.ts",
+      "name": "cryChart does not inject sharedContext into Chart3D",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(c3d.getRenderStats().backend, \"webgl2-3d\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(dom.webgl2Calls.length, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(shared.getChartCount(), 0)"
+        }
+      ]
+    },
+    "tests/shared-webgl-entry.test.ts::cryChart validates conflicting, invalid, and disposed sharedContext options": {
+      "file": "tests/shared-webgl-entry.test.ts",
+      "name": "cryChart validates conflicting, invalid, and disposed sharedContext options",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.throws( () => cryChart({ sharedContext: shared, sharedContextOptions: {} }), TypeError, )"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.throws(() => cryChart({ sharedContext: {} as any }), TypeError)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.throws(() => cryChart({ sharedContext: shared }), /disposed/i)"
+        }
+      ]
+    },
+    "tests/shared-webgl-entry.test.ts::cryChart with sharedContextOptions shares 1 WebGL2 context across 24 ChartXY, Polar, and Dashboard charts": {
+      "file": "tests/shared-webgl-entry.test.ts",
+      "name": "cryChart with sharedContextOptions shares 1 WebGL2 context across 24 ChartXY, Polar, and Dashboard charts",
+      "dynamic": false,
+      "explicit": true,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.ok(shared instanceof SharedWebGLContext)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal( sharedFake.getContextCalls.filter((c) => c.kind === \"webgl2\").length, 1, )"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(dom.webgl2Calls.length, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(shared.getChartCount(), 24)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(shared.isDisposed(), true)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(shared.getChartCount(), 0)"
+        }
+      ]
+    },
+    "tests/shared-webgl-entry.test.ts::default cryChart() and cryChart({ license }) keep getSharedContext() undefined and use original path": {
+      "file": "tests/shared-webgl-entry.test.ts",
+      "name": "default cryChart() and cryChart({ license }) keep getSharedContext() undefined and use original path",
+      "dynamic": false,
+      "explicit": true,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(lcDefault.getSharedContext(), undefined)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(dom.webgl2Calls.length, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(lcLicensed.getSharedContext(), undefined)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(dom.webgl2Calls.length, 2)"
+        }
+      ]
+    },
+    "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D": {
+      "file": "tests/shared-webgl-entry.test.ts",
+      "name": "direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(shared.getChartCount(), 2)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(xy.getRenderStats().backend, \"webgl2\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(polar.getRenderStats().backend, \"webgl2\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.ok(pie)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(c3d.getRenderStats().backend, \"webgl2-3d\")"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(dom.webgl2Calls.length, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-entry.test.ts",
+          "expression": "assert.equal(shared.getChartCount(), 0)"
+        }
+      ]
+    },
+    "tests/shared-webgl-offscreen.test.ts::cullOffscreen: false does not construct an IntersectionObserver": {
+      "file": "tests/shared-webgl-offscreen.test.ts",
+      "name": "cullOffscreen: false does not construct an IntersectionObserver",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(io.instances.length, 0)"
+        }
+      ]
+    },
+    "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen": {
+      "file": "tests/shared-webgl-offscreen.test.ts",
+      "name": "explicit renderNow and captureFrame continue working while chart is offscreen",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(shared.getStats().blits, blitsBefore + 1)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(blob instanceof Blob, true)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(shared.getStats().blits, blitsBefore + 2)"
+        }
+      ]
+    },
+    "tests/shared-webgl-offscreen.test.ts::going offscreen cancels a pending rAF and reschedules one frame upon re-entering viewport": {
+      "file": "tests/shared-webgl-offscreen.test.ts",
+      "name": "going offscreen cancels a pending rAF and reschedules one frame upon re-entering viewport",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(dom.frames.size, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(cancelled, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(dom.frames.size, 0)"
+        }
+      ]
+    },
+    "tests/shared-webgl-offscreen.test.ts::missing global IntersectionObserver works without error as if culling is disabled": {
+      "file": "tests/shared-webgl-offscreen.test.ts",
+      "name": "missing global IntersectionObserver works without error as if culling is disabled",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(shared.getStats().offscreenCharts, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(dom.frames.size, 1)"
+        }
+      ]
+    },
+    "tests/shared-webgl-offscreen.test.ts::offscreen shared chart skips scheduling rAF on invalidate": {
+      "file": "tests/shared-webgl-offscreen.test.ts",
+      "name": "offscreen shared chart skips scheduling rAF on invalidate",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(dom.frames.size, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(io.instances.length, 1)"
+        }
+      ]
+    },
+    "tests/shared-webgl-offscreen.test.ts::offscreenCharts stats and observer unobserve/disconnect lifecycle are cleaned up properly": {
+      "file": "tests/shared-webgl-offscreen.test.ts",
+      "name": "offscreenCharts stats and observer unobserve/disconnect lifecycle are cleaned up properly",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(io.instances.length, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.deepEqual(observer.observed, [chartA.root, chartB.root])"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(shared.getStats().offscreenCharts, 2)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(shared.getStats().offscreenCharts, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(shared.getStats().offscreenCharts, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.deepEqual(observer.unobserved, [chartA.root])"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(observer.disconnected, true)"
+        }
+      ]
+    },
+    "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state": {
+      "file": "tests/shared-webgl-offscreen.test.ts",
+      "name": "returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(dom.frames.size, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal((chart as any).sharedDeferred, true)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal(dom.frames.size, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-offscreen.test.ts",
+          "expression": "assert.equal((chart as any).sharedDeferred, false)"
+        }
+      ]
+    },
+    "tests/shared-webgl-renderer.test.ts::DataRenderer falls back to canvas2d in auto mode and throws in webgl2 mode when sharedContext is unavailable": {
+      "file": "tests/shared-webgl-renderer.test.ts",
+      "name": "DataRenderer falls back to canvas2d in auto mode and throws in webgl2 mode when sharedContext is unavailable",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-renderer.test.ts",
+          "expression": "assert.equal(autoRenderer.backend, \"canvas2d\")"
+        },
+        {
+          "file": "tests/shared-webgl-renderer.test.ts",
+          "expression": "assert.equal(autoRenderer.sharedContext, undefined)"
+        },
+        {
+          "file": "tests/shared-webgl-renderer.test.ts",
+          "expression": "assert.equal( dataAuto.getContextCalls.some((c) => c.kind === \"2d\"), true, )"
+        },
+        {
+          "file": "tests/shared-webgl-renderer.test.ts",
+          "expression": "assert.equal( dataAuto.getContextCalls.some((c) => c.kind === \"webgl2\"), false, )"
+        },
+        {
+          "file": "tests/shared-webgl-renderer.test.ts",
+          "expression": "assert.throws( () => new DataRenderer(dataStrict.canvas, { renderer: \"webgl2\", sharedContext }), /CRYChart WebGL2 renderer is unavailable/, )"
+        }
+      ]
+    },
+    "tests/shared-webgl-renderer.test.ts::DataRenderer with renderer canvas2d ignores sharedContext without calling acquire": {
+      "file": "tests/shared-webgl-renderer.test.ts",
+      "name": "DataRenderer with renderer canvas2d ignores sharedContext without calling acquire",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-renderer.test.ts",
+          "expression": "assert.equal(renderer.backend, \"canvas2d\")"
+        },
+        {
+          "file": "tests/shared-webgl-renderer.test.ts",
+          "expression": "assert.equal(renderer.sharedContext, undefined)"
+        },
+        {
+          "file": "tests/shared-webgl-renderer.test.ts",
+          "expression": "assert.equal(sharedFake.getContextCalls.length, 0)"
+        }
+      ]
+    },
+    "tests/shared-webgl-renderer.test.ts::DataRenderer with sharedContext never calls webgl2 on data canvas": {
+      "file": "tests/shared-webgl-renderer.test.ts",
+      "name": "DataRenderer with sharedContext never calls webgl2 on data canvas",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-renderer.test.ts",
+          "expression": "assert.equal( dataFake.getContextCalls.some((c) => c.kind === \"webgl2\"), false, )"
+        },
+        {
+          "file": "tests/shared-webgl-renderer.test.ts",
+          "expression": "assert.equal(renderer.gl, sharedFake.getGL())"
+        },
+        {
+          "file": "tests/shared-webgl-renderer.test.ts",
+          "expression": "assert.equal(renderer.backend, \"webgl2\")"
+        },
+        {
+          "file": "tests/shared-webgl-renderer.test.ts",
+          "expression": "assert.equal(renderer.sharedContext, sharedContext)"
+        },
+        {
+          "file": "tests/shared-webgl-renderer.test.ts",
+          "expression": "assert.equal(renderer.contextEvents, sharedFake.canvas)"
+        }
+      ]
+    },
+    "tests/shared-webgl-renderer.test.ts::disposed DataRenderer unsubscribes from shared canvas restore events while siblings stay active": {
+      "file": "tests/shared-webgl-renderer.test.ts",
+      "name": "disposed DataRenderer unsubscribes from shared canvas restore events while siblings stay active",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-renderer.test.ts",
+          "expression": "assert.equal(gl.createdPrograms, programsBeforeRestore + 1)"
+        },
+        {
+          "file": "tests/shared-webgl-renderer.test.ts",
+          "expression": "assert.equal(restoredA, 0)"
+        },
+        {
+          "file": "tests/shared-webgl-renderer.test.ts",
+          "expression": "assert.equal(restoredB, 1)"
+        }
+      ]
+    },
+    "tests/shared-webgl-renderer.test.ts::shared canvas webglcontextlost and webglcontextrestored notify all attached DataRenderers": {
+      "file": "tests/shared-webgl-renderer.test.ts",
+      "name": "shared canvas webglcontextlost and webglcontextrestored notify all attached DataRenderers",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-renderer.test.ts",
+          "expression": "assert.ok(drawsBeforeLoss >= 2)"
+        },
+        {
+          "file": "tests/shared-webgl-renderer.test.ts",
+          "expression": "assert.equal( gl.calls.filter((c) => c.name === \"drawArraysInstanced\").length, drawsBeforeLoss, )"
+        },
+        {
+          "file": "tests/shared-webgl-renderer.test.ts",
+          "expression": "assert.equal(gl.createdPrograms, programsBeforeRestore + 2)"
+        },
+        {
+          "file": "tests/shared-webgl-renderer.test.ts",
+          "expression": "assert.equal(restoredA, 1)"
+        },
+        {
+          "file": "tests/shared-webgl-renderer.test.ts",
+          "expression": "assert.equal(restoredB, 1)"
+        }
+      ]
+    },
+    "tests/shared-webgl-renderer.test.ts::two DataRenderers share one WebGL2 context and compile independent programs": {
+      "file": "tests/shared-webgl-renderer.test.ts",
+      "name": "two DataRenderers share one WebGL2 context and compile independent programs",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-renderer.test.ts",
+          "expression": "assert.equal(rA.gl, rB.gl)"
+        },
+        {
+          "file": "tests/shared-webgl-renderer.test.ts",
+          "expression": "assert.equal( sharedFake.getContextCalls.filter((c) => c.kind === \"webgl2\").length, 1, )"
+        },
+        {
+          "file": "tests/shared-webgl-renderer.test.ts",
+          "expression": "assert.equal(sharedFake.getGL()!.createdPrograms, 2)"
+        }
+      ]
+    },
     "tests/source-visibility.test.ts::nonmonotonic or nonfinite hidden X prevents source visibility optimization": {
       "file": "tests/source-visibility.test.ts",
       "name": "nonmonotonic or nonfinite hidden X prevents source visibility optimization",
@@ -72063,82 +73997,6 @@
         }
       ]
     },
-    "tests/spline-default-points.test.ts::默认与独立chart从0开始，dark别名和custom dark不丢字段": {
-      "file": "tests/spline-default-points.test.ts",
-      "name": "默认与独立chart从0开始，dark别名和custom dark不丢字段",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.deepEqual(rgba(a.addSplineSeries().getPointFillStyle()),defaults.palettes.darkGold.pointSeriesFillStyle.values[1].rgba)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.deepEqual(rgba(b.addSplineSeries().getPointFillStyle()),defaults.palettes.darkGold.pointSeriesFillStyle.values[0].rgba)"
-        }
-      ]
-    },
-    "tests/spline-default-points.test.ts::完整custom Theme直接对象优先且不被dataColors改写": {
-      "file": "tests/spline-default-points.test.ts",
-      "name": "完整custom Theme直接对象优先且不被dataColors改写",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(s.getPointFillStyle(),fill)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(s.getPointStrokeStyle(),stroke)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(s.getPointSize(),7)"
-        }
-      ]
-    },
-    "tests/spline-default-points.test.ts::显式点覆盖和原样条线宽/31样本/非直线几何保持": {
-      "file": "tests/spline-default-points.test.ts",
-      "name": "显式点覆盖和原样条线宽/31样本/非直线几何保持",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(originalStroke.getThickness(),1.5)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(s.getStrokeStyle().getThickness(),5)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.deepEqual(Array.from({length:31},(_,i)=>s.getSample(i)),points)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.ok(s.drawPacket('line').positions.length>62)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(s.getPointSize(),0)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(s.getPointFillStyle(),emptyFill)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(s.getPointStrokeStyle(),emptyLine)"
-        },
-        {
-          "file": "tests/spline-default-points.test.ts",
-          "expression": "assert.equal(s.getCurvePreprocessing(),undefined)"
-        }
-      ]
-    },
     "tests/spline-default-points.test.ts::custom Palette实际传入活跃索引且getter是返回的同一对象": {
       "file": "tests/spline-default-points.test.ts",
       "name": "custom Palette实际传入活跃索引且getter是返回的同一对象",
@@ -72204,6 +74062,82 @@
         {
           "file": "tests/spline-default-points.test.ts",
           "expression": "assert.equal(s.getPointFillStyle(),emptyFill)"
+        }
+      ]
+    },
+    "tests/spline-default-points.test.ts::完整custom Theme直接对象优先且不被dataColors改写": {
+      "file": "tests/spline-default-points.test.ts",
+      "name": "完整custom Theme直接对象优先且不被dataColors改写",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(s.getPointFillStyle(),fill)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(s.getPointStrokeStyle(),stroke)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(s.getPointSize(),7)"
+        }
+      ]
+    },
+    "tests/spline-default-points.test.ts::显式点覆盖和原样条线宽/31样本/非直线几何保持": {
+      "file": "tests/spline-default-points.test.ts",
+      "name": "显式点覆盖和原样条线宽/31样本/非直线几何保持",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(originalStroke.getThickness(),1.5)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(s.getStrokeStyle().getThickness(),5)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.deepEqual(Array.from({length:31},(_,i)=>s.getSample(i)),points)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.ok(s.drawPacket('line').positions.length>62)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(s.getPointSize(),0)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(s.getPointFillStyle(),emptyFill)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(s.getPointStrokeStyle(),emptyLine)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.equal(s.getCurvePreprocessing(),undefined)"
+        }
+      ]
+    },
+    "tests/spline-default-points.test.ts::默认与独立chart从0开始，dark别名和custom dark不丢字段": {
+      "file": "tests/spline-default-points.test.ts",
+      "name": "默认与独立chart从0开始，dark别名和custom dark不丢字段",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.deepEqual(rgba(a.addSplineSeries().getPointFillStyle()),defaults.palettes.darkGold.pointSeriesFillStyle.values[1].rgba)"
+        },
+        {
+          "file": "tests/spline-default-points.test.ts",
+          "expression": "assert.deepEqual(rgba(b.addSplineSeries().getPointFillStyle()),defaults.palettes.darkGold.pointSeriesFillStyle.values[0].rgba)"
         }
       ]
     },
@@ -73487,122 +75421,6 @@
         }
       ]
     },
-    "tests/time-minor-integration.test.ts::同型styler保留用户显式字体与emptyFill，计算不会重新激活标签": {
-      "file": "tests/time-minor-integration.test.ts",
-      "name": "同型styler保留用户显式字体与emptyFill，计算不会重新激活标签",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(axis.tickStrategy,strategy)"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(strategy.minor.getLabelFont(),font)"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(strategy.minor.getLabelFillStyle(),emptyFill)"
-        }
-      ]
-    },
-    "tests/time-minor-integration.test.ts::显式emptyFill隐藏文字但保留完整一分钟基础格线，主格线不重复": {
-      "file": "tests/time-minor-integration.test.ts",
-      "name": "显式emptyFill隐藏文字但保留完整一分钟基础格线，主格线不重复",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.deepEqual(layout.minor.map(t=>t.value),Array.from({length:49},(_,i)=>i*60000).filter(v=>!major.has(v)))"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(axis.tickStrategy.minor.getLabelFillStyle(),emptyFill)"
-        }
-      ]
-    },
-    "tests/time-minor-integration.test.ts::小时和微小域不被新默认minor模型改变": {
-      "file": "tests/time-minor-integration.test.ts",
-      "name": "小时和微小域不被新默认minor模型改变",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.ok(axis.tickLayout(620,undefined,()=>1).minor.every(t=>t.label===''))"
-        }
-      ]
-    },
-    "tests/time-minor-integration.test.ts::真实测量入口保留负时间、origin和formatting offset原语义": {
-      "file": "tests/time-minor-integration.test.ts",
-      "name": "真实测量入口保留负时间、origin和formatting offset原语义",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.deepEqual(layout.minor.map(t=>t.value),[-2400000,-2100000,-1500000,-1200000,-600000,-300000])"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(layout.minor[0].label,'-00:40:00')"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(layout.minor[0].label,'23:21:00')"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(axis.formatValue(-2400000),'23:21:00')"
-        }
-      ]
-    },
-    "tests/time-minor-integration.test.ts::自定义formatters原值和完整文本原样输出，一次布局不重复调用同层同值": {
-      "file": "tests/time-minor-integration.test.ts",
-      "name": "自定义formatters原值和完整文本原样输出，一次布局不重复调用同层同值",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(t.label,'M:'+t.value)"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(t.label,'m:'+t.value)"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(new Set(calls).size,calls.length)"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.ok(calls.every(v=>Number(v.slice(1))>=0&&Number(v.slice(1))<=2880000))"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.equal(axis.formatValue(.1234),'C:0.1234')"
-        }
-      ]
-    },
-    "tests/time-minor-integration.test.ts::自定义placement文字和自动peer不被新密度逻辑重排": {
-      "file": "tests/time-minor-integration.test.ts",
-      "name": "自定义placement文字和自动peer不被新密度逻辑重排",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.deepEqual(axis.tickLayout(620,undefined,()=>999),{major:[{value:123.25,label:'主原文'}],minor:[{value:456.75,label:'次原文'}]})"
-        },
-        {
-          "file": "tests/time-minor-integration.test.ts",
-          "expression": "assert.deepEqual(axis.tickLayout(620,undefined,()=>999).minor.map(t=>t.value),numericTickPositions(0,2880000,620).minor)"
-        }
-      ]
-    },
     "tests/time-minor-integration.test.ts::Canvas使用与密度计算相同的minor字体并实际绘制，emptyFill仍隐藏": {
       "file": "tests/time-minor-integration.test.ts",
       "name": "Canvas使用与密度计算相同的minor字体并实际绘制，emptyFill仍隐藏",
@@ -73683,6 +75501,162 @@
         }
       ]
     },
+    "tests/time-minor-integration.test.ts::同型styler保留用户显式字体与emptyFill，计算不会重新激活标签": {
+      "file": "tests/time-minor-integration.test.ts",
+      "name": "同型styler保留用户显式字体与emptyFill，计算不会重新激活标签",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(axis.tickStrategy,strategy)"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(strategy.minor.getLabelFont(),font)"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(strategy.minor.getLabelFillStyle(),emptyFill)"
+        }
+      ]
+    },
+    "tests/time-minor-integration.test.ts::小时和微小域不被新默认minor模型改变": {
+      "file": "tests/time-minor-integration.test.ts",
+      "name": "小时和微小域不被新默认minor模型改变",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.ok(axis.tickLayout(620,undefined,()=>1).minor.every(t=>t.label===''))"
+        }
+      ]
+    },
+    "tests/time-minor-integration.test.ts::显式emptyFill隐藏文字但保留完整一分钟基础格线，主格线不重复": {
+      "file": "tests/time-minor-integration.test.ts",
+      "name": "显式emptyFill隐藏文字但保留完整一分钟基础格线，主格线不重复",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.deepEqual(layout.minor.map(t=>t.value),Array.from({length:49},(_,i)=>i*60000).filter(v=>!major.has(v)))"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(axis.tickStrategy.minor.getLabelFillStyle(),emptyFill)"
+        }
+      ]
+    },
+    "tests/time-minor-integration.test.ts::真实测量入口保留负时间、origin和formatting offset原语义": {
+      "file": "tests/time-minor-integration.test.ts",
+      "name": "真实测量入口保留负时间、origin和formatting offset原语义",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.deepEqual(layout.minor.map(t=>t.value),[-2400000,-2100000,-1500000,-1200000,-600000,-300000])"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(layout.minor[0].label,'-00:40:00')"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(layout.minor[0].label,'23:21:00')"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(axis.formatValue(-2400000),'23:21:00')"
+        }
+      ]
+    },
+    "tests/time-minor-integration.test.ts::自定义formatters原值和完整文本原样输出，一次布局不重复调用同层同值": {
+      "file": "tests/time-minor-integration.test.ts",
+      "name": "自定义formatters原值和完整文本原样输出，一次布局不重复调用同层同值",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(t.label,'M:'+t.value)"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(t.label,'m:'+t.value)"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(new Set(calls).size,calls.length)"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.ok(calls.every(v=>Number(v.slice(1))>=0&&Number(v.slice(1))<=2880000))"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.equal(axis.formatValue(.1234),'C:0.1234')"
+        }
+      ]
+    },
+    "tests/time-minor-integration.test.ts::自定义placement文字和自动peer不被新密度逻辑重排": {
+      "file": "tests/time-minor-integration.test.ts",
+      "name": "自定义placement文字和自动peer不被新密度逻辑重排",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.deepEqual(axis.tickLayout(620,undefined,()=>999),{major:[{value:123.25,label:'主原文'}],minor:[{value:456.75,label:'次原文'}]})"
+        },
+        {
+          "file": "tests/time-minor-integration.test.ts",
+          "expression": "assert.deepEqual(axis.tickLayout(620,undefined,()=>999).minor.map(t=>t.value),numericTickPositions(0,2880000,620).minor)"
+        }
+      ]
+    },
+    "tests/time-style-boundaries.test.ts::TIME-REVIEW-01：迟绑定主题真正用于Time测量与绘制，默认种子不标显式": {
+      "file": "tests/time-style-boundaries.test.ts",
+      "name": "TIME-REVIEW-01：迟绑定主题真正用于Time测量与绘制，默认种子不标显式",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.equal(r.resolvedMajorFont,'normal normal bold 20px Georgia')"
+        },
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.ok(r.drawn.length>0)"
+        },
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.ok(r.drawn.every((p:any)=>p.font==='normal normal bold 20px Georgia'||p.font==='normal normal bold 10px Georgia'))"
+        },
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.equal(axis.tickStrategy.major.hasLabelFontOverride(),false)"
+        },
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.equal(axis.tickStrategy.minor.hasLabelFontOverride(),false)"
+        },
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.ok(actual.drawn.some(p=>p.text==='00:03:00'&&p.font==='normal normal bold 10px Georgia'))"
+        },
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.ok(actual.measured.some(p=>p.text==='00:03:00'&&p.font==='normal normal bold 10px Georgia'))"
+        },
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.equal(axis.tickStrategy.getMinorTickStyle().getLabelFont().getFamily(),'Georgia')"
+        }
+      ]
+    },
     "tests/time-style-boundaries.test.ts::区间与placement来回切换不遗留默认minor可见性，保留原formatter": {
       "file": "tests/time-style-boundaries.test.ts",
       "name": "区间与placement来回切换不遗留默认minor可见性，保留原formatter",
@@ -73700,6 +75674,22 @@
         {
           "file": "tests/time-style-boundaries.test.ts",
           "expression": "assert.deepEqual(draw(axis,h.theme).drawn.map(p=>p.text),['only-major'])"
+        }
+      ]
+    },
+    "tests/time-style-boundaries.test.ts::域外用户显式开启minor仍生效，默认范围保护不屏蔽用户样式": {
+      "file": "tests/time-style-boundaries.test.ts",
+      "name": "域外用户显式开启minor仍生效，默认范围保护不屏蔽用户样式",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.ok(actual.drawn.some(p=>!['T0','T3600000','T7200000'].includes(p.text)))"
+        },
+        {
+          "file": "tests/time-style-boundaries.test.ts",
+          "expression": "assert.ok(actual.drawn.every(p=>p.font==='normal normal bold 20px Georgia'))"
         }
       ]
     },
@@ -73768,62 +75758,6 @@
         {
           "file": "tests/time-style-boundaries.test.ts",
           "expression": "assert.ok(actual.drawn.some(p=>p.text==='00:03:00'&&p.fill==='rgba(10, 40, 90, 1)'))"
-        }
-      ]
-    },
-    "tests/time-style-boundaries.test.ts::域外用户显式开启minor仍生效，默认范围保护不屏蔽用户样式": {
-      "file": "tests/time-style-boundaries.test.ts",
-      "name": "域外用户显式开启minor仍生效，默认范围保护不屏蔽用户样式",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.ok(actual.drawn.some(p=>!['T0','T3600000','T7200000'].includes(p.text)))"
-        },
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.ok(actual.drawn.every(p=>p.font==='normal normal bold 20px Georgia'))"
-        }
-      ]
-    },
-    "tests/time-style-boundaries.test.ts::TIME-REVIEW-01：迟绑定主题真正用于Time测量与绘制，默认种子不标显式": {
-      "file": "tests/time-style-boundaries.test.ts",
-      "name": "TIME-REVIEW-01：迟绑定主题真正用于Time测量与绘制，默认种子不标显式",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.equal(r.resolvedMajorFont,'normal normal bold 20px Georgia')"
-        },
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.ok(r.drawn.length>0)"
-        },
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.ok(r.drawn.every((p:any)=>p.font==='normal normal bold 20px Georgia'||p.font==='normal normal bold 10px Georgia'))"
-        },
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.equal(axis.tickStrategy.major.hasLabelFontOverride(),false)"
-        },
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.equal(axis.tickStrategy.minor.hasLabelFontOverride(),false)"
-        },
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.ok(actual.drawn.some(p=>p.text==='00:03:00'&&p.font==='normal normal bold 10px Georgia'))"
-        },
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.ok(actual.measured.some(p=>p.text==='00:03:00'&&p.font==='normal normal bold 10px Georgia'))"
-        },
-        {
-          "file": "tests/time-style-boundaries.test.ts",
-          "expression": "assert.equal(axis.tickStrategy.getMinorTickStyle().getLabelFont().getFamily(),'Georgia')"
         }
       ]
     },
