@@ -2,6 +2,16 @@
 
 All notable changes to `@crysound/crychart` are documented in this file.
 
+## [1.0.10] - 2026-12-03
+
+### Added
+- **Tiled WebGL2 `SpectrogramSeries` (`ChartXY.addSpectrogramSeries`)**: Added tiled time-frequency spectrogram engine supporting uniform (`step`) and arbitrary monotonic (`values`) Y axes, linear and logarithmic Y-axis projection with zero/negative-frequency clipping, dual-layer coarse overview + high-resolution detail windows (`setOverview` / `setDetailWindow` / `clearDetailWindow` / `onDetailNeeded`), unit-gated `float32` / `float16` storage, hard CPU/GPU memory budgets with rolling retention eviction, and exact `sampleAtWorld` / `solveNearest` queries.
+- **Unified series ID allocation (`series-id.ts`)**: Shared monotonic series IDs across `PointLineAreaSeries`, `HeatmapSeries`, and `SpectrogramSeries` to prevent GPU palette cache collisions.
+
+### Performance
+- **Multi-tier `LineDisplayCache` up to `262144`-sample pages**: Added Tier 2/3 page sizes (`262144/1024`, `262144/4096`) using `Uint32Array` extremum indices when `pageSize > 65536`, 50% downgrade hysteresis, `maxPages = 512` promotion cap on Tier 0/1, memoized fallback keys, and per-page `useLocalOrigins` Float32 precision recovery for long high-sample-rate recordings (e.g. >131s @ 192 kHz).
+- **High-water-mark `SharedWebGLContext` backing canvas**: Kept the shared WebGL2 drawing buffer monotonically non-shrinking (clamped to `min(MAX_RENDERBUFFER_SIZE, MAX_VIEWPORT_DIMS)`) with top-left sub-rect `present()` blitting and unified `gl.drawingBufferHeight` Y-origin across XY, heatmap, and spectrogram renderers.
+
 ## [1.0.9] - 2026-12-01
 
 ### Performance

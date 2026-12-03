@@ -90,8 +90,8 @@ type Reader = (index: number) => number;
 // boundary group is queried again when a viewport or retained prefix advances.
 const GROUP_STRIDE = 5;
 type SelectedPage = {first: number; end: number; scale: number; maximumSpan: number; directionRatio: number; neighborFirst: number; neighborNext: number; builtNext: number; indices: Float64Array; positions: Float32Array; groups: Int32Array; groupLookup?: Uint16Array;
-  strict: boolean; maximumXError: number; maximumYError: number; largestSpan: number; extremaNeighborsRetained: boolean; neighborDistance?: number; neighborScaleX: number; neighborScaleY: number; audit?: readonly LineDisplayAudit[]};
-type Page = {base: number; builtNext: number; states: Uint8Array; minimum: Uint16Array; maximum: Uint16Array; selected?: SelectedPage};
+  strict: boolean; maximumXError: number; maximumYError: number; largestSpan: number; extremaNeighborsRetained: boolean; neighborDistance?: number; neighborScaleX: number; neighborScaleY: number; audit?: readonly LineDisplayAudit[]; origin?: DrawPacket['origin']};
+type Page = {base: number; builtNext: number; states: Uint8Array; minimum: Uint16Array | Uint32Array; maximum: Uint16Array | Uint32Array; selected?: SelectedPage};
 
 /** Small dense-only loop, outside update's selection/ledger closures. All reads
  * are from the current borrowed span. Scalar locals preserve earliest ties and
@@ -190,6 +190,7 @@ export class LineDisplayCache {
   private pages = new Map<number, Page>();
   private state?: State;
   private origin?: DrawPacket['origin'];
+  private useLocalOrigins = false;
   private indices = new Float64Array(0);
   private positions = new Float32Array(0);
   private outputCount = 0;
@@ -205,10 +206,11 @@ export class LineDisplayCache {
   constructor(options: {pageSize?: number; leafSize?: number; maximumSummaryBytes?: number; maximumDisplaySamples?: number} = {}) {
     this.pageSize = options.pageSize ?? 4096;
     this.leafSize = options.leafSize ?? 16;
-    if (!isPowerOfTwo(this.pageSize) || this.pageSize > 32768 || !isPowerOfTwo(this.leafSize) || this.leafSize > this.pageSize)
-      throw new RangeError('Display tree page/leaf sizes must be powers of two with leaf <= page <= 32768');
+    if (!isPowerOfTwo(this.pageSize) || this.pageSize > 262144 || !isPowerOfTwo(this.leafSize) || this.leafSize > this.pageSize || this.pageSize / this.leafSize > 32768)
+      throw new RangeError('Display tree page/leaf sizes must be powers of two with leaf <= page <= 262144 and <= 32768 leaves');
     this.leaves = this.pageSize / this.leafSize;
-    this.pageBytes = this.leaves * 2 * (Uint8Array.BYTES_PER_ELEMENT + Uint16Array.BYTES_PER_ELEMENT * 2);
+    const indexBytes = this.pageSize > 65536 ? Uint32Array.BYTES_PER_ELEMENT : Uint16Array.BYTES_PER_ELEMENT;
+    this.pageBytes = this.leaves * 2 * (Uint8Array.BYTES_PER_ELEMENT + indexBytes * 2);
     this.maximumSummaryBytes = options.maximumSummaryBytes ?? 8 * 1024 * 1024;
     this.maximumDisplaySamples = options.maximumDisplaySamples ?? 1048576;
     if (!(this.maximumSummaryBytes >= 0) || !Number.isSafeInteger(this.maximumDisplaySamples) || this.maximumDisplaySamples < 2)
@@ -264,7 +266,10 @@ export class LineDisplayCache {
     stats.requestedSourceSamples = last - first + 1;
     const firstPage = Math.floor(first / this.pageSize), lastPage = Math.floor(last / this.pageSize), wantedCount = lastPage - firstPage + 1;
     if (wantedCount * this.pageBytes > this.maximumSummaryBytes) return fallback('resource-limit');
-    const deltaEnabled = request.reuseCertifiedPages === true && request.packetMode === 'arena' && request.collectAudit !== true;
+    const pageMode = request.packetMode === 'pages' || request.packetMode === 'arena';
+    const localOrigins = pageMode && this.useLocalOrigins;
+    const arenaMode = request.packetMode === 'arena' && !localOrigins;
+    const deltaEnabled = request.reuseCertifiedPages === true && arenaMode && request.collectAudit !== true;
     const deltaPolicy = (): LedgerPolicy => ({identity: source.identity, binding: request.bindingRevision, projection: selectionPolicyKey,
       preserveNeighbors: stats.extremaNeighborsRetained, reuseGroups: request.reuseUnchangedGroups === true,
       numbers: [scale, maximumSpan, directionRatio, neighborDistance, neighborScaleX, neighborScaleY, this.origin?.x, this.origin?.y, this.origin?.z]});
@@ -330,7 +335,6 @@ export class LineDisplayCache {
     };
     if (!this.origin) {const firstY = y(first); this.origin = {x: x(first), y: Number.isFinite(firstY) ? firstY : 0, z: 0};}
     const origin = this.origin;
-    const arenaMode = request.packetMode === 'arena', pageMode = request.packetMode === 'pages' || arenaMode;
     const includeIndices = request.collectAudit === true || (!pageMode && request.collectSourceIndices !== false);
     if (!includeIndices && this.indices.length) this.indices = new Float64Array(0);
     if (pageMode) {
@@ -435,7 +439,8 @@ export class LineDisplayCache {
       let page = this.pages.get(pageIndex);
       if (!page) {
         const base = pageIndex * this.pageSize;
-        page = {base, builtNext: Math.max(base, source.firstSampleIndex), states: new Uint8Array(this.leaves * 2), minimum: new Uint16Array(this.leaves * 2), maximum: new Uint16Array(this.leaves * 2)};
+        const IndexArray = this.pageSize > 65536 ? Uint32Array : Uint16Array;
+        page = {base, builtNext: Math.max(base, source.firstSampleIndex), states: new Uint8Array(this.leaves * 2), minimum: new IndexArray(this.leaves * 2), maximum: new IndexArray(this.leaves * 2)};
         this.pages.set(pageIndex, page);
       } else stats.reusedPages++;
       const end = Math.min(page.base + this.pageSize, source.nextSampleIndex), buildFrom = Math.max(source.firstSampleIndex, page.builtNext);
@@ -561,10 +566,16 @@ export class LineDisplayCache {
       const project = (): SelectedPage => {
         const indices = new Float64Array(selection!), positions = new Float32Array(indices.length * 2);
         const dyv = directYValues, dyb = directYBase, dxr = directXRun;
+        let pageOrigin = origin;
+        if (localOrigins && indices.length > 0) {
+          const firstIdx = indices[0]!;
+          const firstX = dxr ? dxr.start + (firstIdx - dxr.firstIndex) * dxr.step : x(firstIdx);
+          if (Number.isFinite(firstX)) pageOrigin = {x: firstX, y: origin.y, z: 0};
+        }
         let strict = true, previous = -Infinity, maximumXError = 0, maximumYError = 0, rangeIndex = 0, projected = 0, reused = 0;
         for (let index = 0; index < indices.length;) {
           const range = reusedProjection?.[rangeIndex];
-          if (range?.outputFirst === index) {
+          if (range?.outputFirst === index && (!localOrigins || range.selected.origin?.x === pageOrigin.x)) {
             const old = range.selected, count = range.end - range.first;
             positions.set(old.positions.subarray(range.first * 2, range.end * 2), index * 2);
             if (!(old.positions[range.first * 2]! > previous)) strict = false;
@@ -573,22 +584,23 @@ export class LineDisplayCache {
             maximumXError = Math.max(maximumXError, old.maximumXError); maximumYError = Math.max(maximumYError, old.maximumYError);
             reused += count; index += count; rangeIndex++; continue;
           }
+          if (range?.outputFirst === index) rangeIndex++;
           const absolute = indices[index]!;
           const rawX = dxr ? dxr.start + (absolute - dxr.firstIndex) * dxr.step : x(absolute);
           const rawY = dyv ? dyv[absolute - dyb]! : y(absolute);
-          const px = Math.fround(rawX - origin.x), py = Number.isFinite(rawY) ? Math.fround(rawY - origin.y) : NaN;
+          const px = Math.fround(rawX - pageOrigin.x), py = Number.isFinite(rawY) ? Math.fround(rawY - pageOrigin.y) : NaN;
           if (!Number.isFinite(px) || (Number.isFinite(rawY) && !Number.isFinite(py))) projectionFailed = true;
           positions[index * 2] = px; positions[index * 2 + 1] = py;
           if (!(px > previous)) strict = false; previous = px;
-          maximumXError = Math.max(maximumXError, Math.abs(origin.x + px - rawX));
-          if (Number.isFinite(rawY)) maximumYError = Math.max(maximumYError, Math.abs(origin.y + py - rawY));
+          maximumXError = Math.max(maximumXError, Math.abs(pageOrigin.x + px - rawX));
+          if (Number.isFinite(rawY)) maximumYError = Math.max(maximumYError, Math.abs(pageOrigin.y + py - rawY));
           projected++; index++;
         }
         stats.projectedSamplesThisUpdate += projected; stats.reusedProjectionSamplesThisUpdate += reused;
         const groups = topology ? new Int32Array(topology) : new Int32Array(0), groupLookup = request.reuseUnchangedGroups && groups.length ? new Uint16Array(this.leaves * 2) : undefined;
         if (groupLookup) for (let offset = 0; offset < groups.length; offset += GROUP_STRIDE) groupLookup[groups[offset]!] = offset / GROUP_STRIDE + 1;
         reusedProjection = undefined;
-        return {first: activeFirst, end: activeEnd, scale, maximumSpan, directionRatio, neighborFirst, neighborNext, builtNext: page!.builtNext, indices, positions, groups, groupLookup, strict, maximumXError, maximumYError, largestSpan: currentPageLargestSpan, extremaNeighborsRetained: stats.extremaNeighborsRetained, neighborDistance, neighborScaleX, neighborScaleY, audit: selectionAudit};
+        return {first: activeFirst, end: activeEnd, scale, maximumSpan, directionRatio, neighborFirst, neighborNext, builtNext: page!.builtNext, indices, positions, groups, groupLookup, strict, maximumXError, maximumYError, largestSpan: currentPageLargestSpan, extremaNeighborsRetained: stats.extremaNeighborsRetained, neighborDistance, neighborScaleX, neighborScaleY, audit: selectionAudit, origin: localOrigins ? pageOrigin : undefined};
       };
       const append = (selected: SelectedPage, begin: number, end: number, role: string) => {
         if (begin >= end || !ensureIndices(this.outputCount + end - begin)) return;
@@ -681,7 +693,7 @@ export class LineDisplayCache {
       if (Number.isFinite(rawY)) stats.maximumProjectionYError = Math.max(stats.maximumProjectionYError, Math.abs(origin.y + py - rawY));
       return undefined;
     };
-    if (hasBefore) {const failed = projectHalo(0); if (failed) return failed;}
+    if (hasBefore && !localOrigins) {const failed = projectHalo(0); if (failed) return failed;}
     let stableProjected = false;
     const projectStable = () => {
       if (!deltaPlan || stableProjected) return;
@@ -692,18 +704,29 @@ export class LineDisplayCache {
       stats.maximumProjectionYError = Math.max(stats.maximumProjectionYError, a[A.errorY]!);
       stableProjected = true;
     };
+    let prevOriginX = origin.x;
     for (const chunk of chunks) {
       if (deltaPlan && chunk.offset >= deltaOutputOffset) projectStable();
       const values = chunk.selected;
+      const chunkOriginX = values.origin?.x ?? origin.x;
       if (!pageMode) this.positions.set(values.positions.subarray(chunk.first * 2, chunk.end * 2), chunk.offset * 2);
-      if (!(values.positions[chunk.first * 2]! > previous)) strict = false;
+      if (localOrigins) {
+        const prevAbs = Number.isFinite(previous) ? prevOriginX + previous : -Infinity;
+        const currAbs = chunkOriginX + values.positions[chunk.first * 2]!;
+        if (!(currAbs > prevAbs)) strict = false;
+        // Also verify the inter-chunk Float32 bridge in the previous chunk's local origin stays strictly increasing.
+        if (Number.isFinite(previous) && !(Math.fround(currAbs - prevOriginX) > previous)) strict = false;
+      } else {
+        if (!(values.positions[chunk.first * 2]! > previous)) strict = false;
+      }
       if (!values.strict) for (let index = chunk.first + 1; index < chunk.end; index++) if (!(values.positions[index * 2]! > values.positions[(index - 1) * 2]!)) {strict = false; break;}
       previous = values.positions[(chunk.end - 1) * 2]!;
+      prevOriginX = chunkOriginX;
       stats.maximumProjectionXError = Math.max(stats.maximumProjectionXError, values.maximumXError);
       stats.maximumProjectionYError = Math.max(stats.maximumProjectionYError, values.maximumYError);
     }
     projectStable();
-    if (hasAfter) {const failed = projectHalo(count - 1); if (failed) return failed;}
+    if (hasAfter && !localOrigins) {const failed = projectHalo(count - 1); if (failed) return failed;}
     stats.selectedDisplaySamples = count; stats.submittedDisplaySamples = count - Number(hasBefore) - Number(hasAfter);
     stats.omittedDisplaySamples = stats.requestedSourceSamples - stats.submittedDisplaySamples;
     stats.displayReduction = stats.omittedDisplaySamples > 0;
@@ -718,23 +741,37 @@ export class LineDisplayCache {
       // geometry. Keep min/max summaries: only display selections/coordinates
       // and their GPU/ledger certificates depend on this origin. Re-reading all
       // retained source samples here causes periodic stalls at high rates.
-      if (!strict && allowRebase) {
+      if (!strict && allowRebase && !localOrigins) {
         const center = x(first) / 2 + x(last) / 2;
         if (Number.isFinite(center) && center !== origin.x) {
           this.origin = {...origin, x: center};
           for (const page of this.pages.values()) page.selected = undefined;
           this.pagePackets?.clear(); this.arena?.clear(); this.deltaLedger?.clear();
           const retry = this.updateProjection(request, false);
-          retry.stats.projectionRebasesThisUpdate++;
-          // Preserve actual work counters from both attempts, but publish only
-          // the accepted projection's errors, allocations and geometry counts.
+          if (retry.kind === 'display') {
+            retry.stats.projectionRebasesThisUpdate++;
+            for (const key of ['sourceSamplesScannedThisUpdate', 'boundarySamplesScannedThisUpdate',
+              'visitedSummaryNodes', 'projectedSamplesThisUpdate', 'reusedProjectionSamplesThisUpdate',
+              'reusedTerminalGroups', 'evictedPages'] as const) retry.stats[key] += stats[key];
+            return retry;
+          }
+        }
+        // When total visible X span exceeds single-origin Float32 sample resolution
+        // (e.g. >131s @ 192 kHz), switch to per-page local origins so each page
+        // retains full Float32 precision without falling back to raw LineBlockCache.
+        if (pageMode && chunks.length > 1) {
+          this.useLocalOrigins = true;
+          for (const page of this.pages.values()) page.selected = undefined;
+          this.pagePackets?.clear(); this.arena?.clear(); this.deltaLedger?.clear();
+          const localRetry = this.updateProjection(request, false);
+          localRetry.stats.projectionRebasesThisUpdate++;
           for (const key of ['sourceSamplesScannedThisUpdate', 'boundarySamplesScannedThisUpdate',
             'visitedSummaryNodes', 'projectedSamplesThisUpdate', 'reusedProjectionSamplesThisUpdate',
-            'reusedTerminalGroups', 'evictedPages'] as const) retry.stats[key] += stats[key];
-          return retry;
+            'reusedTerminalGroups', 'evictedPages'] as const) localRetry.stats[key] += stats[key];
+          return localRetry;
         }
       }
-      // Even a centered origin cannot represent every possible source spacing.
+      // Even per-page local origins cannot represent every possible source spacing.
       // Keep the strict-order safety gate and bound recovery to one attempt.
       if (!strict) return fallback('unverified-x-order');
       if (arenaMode) {
@@ -753,7 +790,7 @@ export class LineDisplayCache {
         if (deltaEnabled) stats.selectionDelta = this.deltaLedger!.getStats();
         return {kind: 'display', packets: packed.packets, sourceIndices: includeIndices ? this.indices.subarray(0, count) : this.indices, sourceIndicesIncluded: includeIndices, stats, audit};
       }
-      const packed = this.pagePackets!.update(chunks.map(chunk => ({key: chunk.key, positions: chunk.selected.positions, first: chunk.first, count: chunk.end - chunk.first, strictlyMonotonicX: true})),
+      const packed = this.pagePackets!.update(chunks.map(chunk => ({key: chunk.key, positions: chunk.selected.positions, first: chunk.first, count: chunk.end - chunk.first, strictlyMonotonicX: true, origin: chunk.selected.origin})),
         {strokeGroup: request.strokeGroup ?? this.id, origin: this.origin, domain: request.domain, clipRect: request.clipRect, thickness: request.style.thickness, color: [...request.style.color]});
       stats.pagePackets = packed.stats;
       const projected = new Set<ArrayBufferLike>();
@@ -780,7 +817,7 @@ export class LineDisplayCache {
     this.clear();
     if (!this.disposed) {this.origin = origin; this.state = state;}
   }
-  clear(): void {this.pages.clear(); this.pagePackets?.clear(); this.arena?.clear(); this.deltaLedger?.clear(); this.scratchSelection.length = 0; this.scratchTopology.length = 0; this.state = undefined; this.origin = undefined; this.indices = new Float64Array(0); this.positions = new Float32Array(0); this.outputCount = 0; this.id = nextDisplayId--;}
+  clear(): void {this.pages.clear(); this.pagePackets?.clear(); this.arena?.clear(); this.deltaLedger?.clear(); this.scratchSelection.length = 0; this.scratchTopology.length = 0; this.state = undefined; this.origin = undefined; this.useLocalOrigins = false; this.indices = new Float64Array(0); this.positions = new Float32Array(0); this.outputCount = 0; this.id = nextDisplayId--;}
   dispose(): void {if (this.disposed) return; this.clear(); this.disposed = true;}
 
   private merge(page: Page, node: number, y: Reader): void {

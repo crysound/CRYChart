@@ -40,9 +40,39 @@ import {LineDisplayCache,type LineDisplayResult} from './line-display-cache.js';
 import {visibleSourceSegments} from './viewport.js';
 import {isDenseStreamingLineWindow,isDenseStreamingLineViewport,isAffineLineAxis,relativeProjectionPixelError} from './streaming-line-policy.js';
 import {validateSolveMode,xyCursorHit,type CoordinateClient,type SolveNearestMode,type SolveResultXY,type SolveResultHeatmap,type SeriesCursorFormatter} from './cursor-api.js';
+import {allocateSeriesId} from './series-id.js';
 
-let nextSeriesId = 1;
 const dataSetBindings=new WeakMap<DataSetXY,{count:number;owned:boolean}>();
+const LINE_DISPLAY_SUMMARY_BUDGET_BYTES = 8 * 1024 * 1024;
+const LINE_DISPLAY_TIERS = [
+  { pageSize: 4096,   leafSize: 16,   pageBytes: (4096 / 16) * 2 * 5,     maxPages: 512 },
+  { pageSize: 32768,  leafSize: 128,  pageBytes: (32768 / 128) * 2 * 5,   maxPages: 512 },
+  { pageSize: 262144, leafSize: 1024, pageBytes: (262144 / 1024) * 2 * 9, maxPages: 1820 },
+  { pageSize: 262144, leafSize: 4096, pageBytes: (262144 / 4096) * 2 * 9, maxPages: 7281 },
+] as const;
+
+function lineDisplayTierFits(tierIndex: number, first: number, last: number, budgetFraction: number): boolean {
+  const tier = LINE_DISPLAY_TIERS[tierIndex]!;
+  const wantedPages = Math.floor(last / tier.pageSize) - Math.floor(first / tier.pageSize) + 1;
+  return wantedPages <= tier.maxPages * budgetFraction
+    && wantedPages * tier.pageBytes <= LINE_DISPLAY_SUMMARY_BUDGET_BYTES * budgetFraction;
+}
+
+function selectLineDisplayTier(currentTier: number, first: number, last: number): number {
+  if (last <= first) return currentTier;
+  if (!lineDisplayTierFits(currentTier, first, last, 1)) {
+    for (let tier = currentTier + 1; tier < LINE_DISPLAY_TIERS.length; tier++) {
+      if (lineDisplayTierFits(tier, first, last, 1)) return tier;
+    }
+    return LINE_DISPLAY_TIERS.length - 1;
+  }
+  if (currentTier > 0) {
+    for (let tier = 0; tier < currentTier; tier++) {
+      if (lineDisplayTierFits(tier, first, last, 0.5)) return tier;
+    }
+  }
+  return currentTier;
+}
 interface SeriesReadBackResult {
   xValues: NumericArray;
   yValues: NumericArray;
@@ -96,7 +126,7 @@ export interface SeriesOptions extends DataSetXYOptions {
 import {ComponentHighlightState,highlightColor} from './component-highlight.js';
 export class PointLineAreaSeries {
   private readonly componentHighlight=new ComponentHighlightState();
-  readonly id = nextSeriesId++;
+  readonly id = allocateSeriesId();
   readonly events = new EventHub();
   readonly axisX: Axis;
   readonly axisY: Axis;
@@ -146,6 +176,8 @@ export class PointLineAreaSeries {
   private lineBlocks?:LineBlockCache;
   private lineBlockResult?:LineBlockResult;
   private lineDisplay?:LineDisplayCache;
+  private lineDisplayTier = 0;
+  private lineDisplayFallbackKey?: string;
   private lineDisplayResult?:LineDisplayResult;
   private projectionMonotonicX = true;
   private projectionStrictX=true;
@@ -218,7 +250,7 @@ export class PointLineAreaSeries {
   protected changed() {
     if(this.visibleFitCache&&this.visibleFitCache.epoch!==this.dataSet.getContentEpoch())this.visibleFitCache=undefined;
     if(this.dataSet.getSampleCount()===0){
-      this.clearLineDisplayCache();
+      this.resetLineDisplayCache();
       this.lineBlocks?.clear();this.lineBlockResult=undefined;
       this.packed=undefined;this.projectionStorage=undefined;
       this.projectionState=undefined;this.packetRevision=-1;
@@ -252,7 +284,7 @@ export class PointLineAreaSeries {
     this.changeToken = value.onChange(() => this.changed());
     this.packetRevision = -1;
     this.lineBlocks?.clear();this.lineBlockResult=undefined;
-    this.clearLineDisplayCache();
+    this.resetLineDisplayCache();
     this.styleRevision++;
     this.bindingRevision++;
     try{this.changed();}finally{releaseDataSet(previous);}
@@ -752,7 +784,7 @@ export class PointLineAreaSeries {
       this.projectionState = undefined;
       this.attributes.clear();
       cleanup(()=>this.lineBlocks?.dispose());this.lineBlockResult=undefined;
-      cleanup(()=>this.lineDisplay?.dispose());this.lineDisplay=undefined;this.lineDisplayResult=undefined;
+      cleanup(()=>this.lineDisplay?.dispose());this.lineDisplay=undefined;this.lineDisplayTier=0;this.lineDisplayFallbackKey=undefined;this.lineDisplayResult=undefined;
       cleanup(()=>releaseDataSet(this.dataSet));
       if(failures.length)throw new AggregateError(failures,'Series disposal completed with consumer or resource errors');
     }
@@ -830,6 +862,7 @@ export class PointLineAreaSeries {
   }
   getLineBlockStats(){return this.lineBlockResult?.kind==='blocks'?{...this.lineBlockResult.stats}:undefined;}
   private clearLineDisplayCache(){this.lineDisplay?.clear();this.lineDisplayResult=undefined;}
+  private resetLineDisplayCache(){this.lineDisplay?.dispose();this.lineDisplay=undefined;this.lineDisplayTier=0;this.lineDisplayFallbackKey=undefined;this.lineDisplayResult=undefined;}
   private highPrecisionLinePacketsSafe(packets:readonly DrawPacket[],plotRect:Rect,dpr:number):boolean{
     if(this.axisX.type!=='linear-highPrecision'&&this.axisY.type!=='linear-highPrecision')return true;
     const yBounds=this.axisY.type==='linear-highPrecision'?this.bounds('y'):undefined;
@@ -881,10 +914,23 @@ export class PointLineAreaSeries {
     if(!data.hasColumn(x)||!data.hasColumn(y))return fallback();
     const visibleSegments=visibleSourceSegments(data,x,this.axisX.getInterval(),clipRect.width,thickness);if(!visibleSegments)return fallback();
     const interval=(axis:Axis)=>{const value=axis.getRenderInterval?.()??axis.getInterval();return domainForStack(axis.inverted?{start:value.end,end:value.start}:value,axis.getScreenRange());};
-    const color=fillColor(fill),next=data.getNextSampleIndex();this.lineDisplay??=new LineDisplayCache();
+    const color=fillColor(fill),next=data.getNextSampleIndex(),firstSampleIndex=next-data.getSampleCount();
+    const visibleFirst=Math.max(firstSampleIndex,visibleSegments.first),visibleLast=Math.min(next-1,visibleSegments.end);
+    const targetTier=selectLineDisplayTier(this.lineDisplayTier,visibleFirst,visibleLast);
+    if(!this.lineDisplay||targetTier!==this.lineDisplayTier){
+      this.lineDisplay?.dispose();
+      this.lineDisplayTier=targetTier;
+      this.lineDisplayFallbackKey=undefined;
+      const tier=LINE_DISPLAY_TIERS[targetTier]!;
+      this.lineDisplay=new LineDisplayCache({pageSize:tier.pageSize,leafSize:tier.leafSize,maximumSummaryBytes:LINE_DISPLAY_SUMMARY_BUDGET_BYTES});
+    }
     const arena=streamingArena||(this.chart as any).renderer?.lineCoverageUnion===true;
-    const result=this.lineDisplay.update({source:{identity:data,contentEpoch:data.getContentEpoch(),revision:data.revision,firstSampleIndex:next-data.getSampleCount(),nextSampleIndex:next,x:data.getColumnRuns(x),y:data.getColumnRuns(y)},strokeGroup:this.id,coordinateMode:'linear',projectionKey:`${x}:${y}:linear`,bindingRevision:this.bindingRevision,styleRevision:this.styleRevision,visibleSegments,domain:{x:interval(this.axisX),y:interval(this.axisY)},clipRect,style:{color:[color.r,color.g,color.b,color.a],thickness},monotonicX:'verified-strict',plotRect,devicePixelRatio:dpr,maximumPixelSpan,extremaPairProof:color.a===1&&thickness===2&&!this.axisX.inverted&&!this.axisY.inverted?proveExtremaPair(data,x,y):undefined,reuseCertifiedPages:true,packetMode:arena?'arena':pagePackets?'pages':'flat',reuseUnchangedGroups:arena,collectSourceIndices:!arena});
-    if(result.kind==='fallback')return fallback();
+    const xDom=interval(this.axisX),yDom=interval(this.axisY);
+    const fallbackKey=`${data.getContentEpoch()}:${data.revision}:${this.bindingRevision}:${this.styleRevision}:${visibleFirst}:${visibleLast}:${xDom.start}:${xDom.end}:${yDom.start}:${yDom.end}:${plotRect.width}:${plotRect.height}:${clipRect.left}:${clipRect.top}:${clipRect.width}:${clipRect.height}:${dpr}:${maximumPixelSpan}:${targetTier}:${arena?1:pagePackets?2:0}`;
+    if(this.lineDisplayFallbackKey===fallbackKey)return fallback();
+    const result=this.lineDisplay.update({source:{identity:data,contentEpoch:data.getContentEpoch(),revision:data.revision,firstSampleIndex,nextSampleIndex:next,x:data.getColumnRuns(x),y:data.getColumnRuns(y)},strokeGroup:this.id,coordinateMode:'linear',projectionKey:`${x}:${y}:linear`,bindingRevision:this.bindingRevision,styleRevision:this.styleRevision,visibleSegments,domain:{x:xDom,y:yDom},clipRect,style:{color:[color.r,color.g,color.b,color.a],thickness},monotonicX:'verified-strict',plotRect,devicePixelRatio:dpr,maximumPixelSpan,extremaPairProof:color.a===1&&thickness===2&&!this.axisX.inverted&&!this.axisY.inverted?proveExtremaPair(data,x,y):undefined,reuseCertifiedPages:true,packetMode:arena?'arena':pagePackets?'pages':'flat',reuseUnchangedGroups:arena,collectSourceIndices:!arena});
+    if(result.kind==='fallback'){this.lineDisplayFallbackKey=fallbackKey;return fallback();}
+    this.lineDisplayFallbackKey=undefined;
     if(!this.highPrecisionLinePacketsSafe(result.packets??(result.packet?[result.packet]:[]),plotRect,dpr))return fallback();
     this.lineDisplayResult=result;
     this.lineBlocks?.clear();this.lineBlockResult=undefined;
@@ -1140,7 +1186,7 @@ export class SplineSeries extends PointLineAreaSeries {
   }
 }
 export class HeatmapSeries {
-  readonly id = nextSeriesId++;
+  readonly id = allocateSeriesId();
   readonly kind = "heatmap";
   readonly axisX: Axis;
   readonly axisY: Axis;

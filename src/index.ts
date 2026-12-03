@@ -7,6 +7,26 @@ export * from "./axis.js";
 export * from "./formatting-functions.js";
 export * from "./time-formatting.js";
 export * from "./series.js";
+export {
+  SpectrogramSeries,
+  type SpectrogramSeriesOptions,
+  type SolveResultSpectrogram,
+  type SpectrogramDownsamplingMode,
+  type SpectrogramValueTransform,
+  type SpectrogramXAnchor,
+  type SpectrogramResolutionLayer,
+} from "./spectrogram-series.js";
+export type {
+  SpectrogramYAxisSpec,
+  SpectrogramYBoundary,
+  SpectrogramYGeometry,
+  SpectrogramColumnBatch,
+  SpectrogramRetentionPolicy,
+  SpectrogramColumnView,
+  SpectrogramMemoryStats,
+  SpectrogramStorageFormat,
+  SpectrogramValueRange,
+} from "./spectrogram-store.js";
 export * from "./geometry.js";
 export * from "./hierarchy.js";
 export * from "./ui.js";
@@ -126,7 +146,7 @@ export function cryChart(options: CryChartOptions = {}) {
     getSharedContext: () => shared,
   };
 }
-export const version = "1.0.9";
+export const version = "1.0.10";
 export class Dashboard {
   readonly root: HTMLDivElement;
   private readonly sharedContext?: SharedWebGLContext | null;

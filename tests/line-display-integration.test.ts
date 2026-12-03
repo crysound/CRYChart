@@ -135,3 +135,166 @@ test('192kHz 60-second rolling waveform keeps display reduction across Float32 o
     assert.ok(originChanges >= 2, 'exercise repeated origin recovery, not just initial projection');
   } finally {chart.dispose(); data.dispose();}
 });
+
+test('192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom', () => {
+  // Exceeds Tier 0 limit (3276 pages * 4096 = 13,418,496 samples = 69.89s @ 192kHz).
+  const initialCount = 13_410_000;
+  const appendBatch = 600_000; // Crosses 14,010,000 samples (> 13.42M Tier 0 limit)
+  const step = 1000 / 192000;
+  const chart = new ChartXY({experimentalLineDisplayPixels: 1, experimentalLineDisplayPackets: true, experimentalLineCoverage: true});
+  const data = new DataSetXY({
+    schema: {x: {storage: Float64Array, auto: true, pattern: 'progressive'}, y: {storage: Float64Array}},
+    columnStorage: {mode: 'paged', pageSize: 4096, maxPoolBytesPerStorage: 1024 * 1024},
+  });
+  data.setMaxSampleCount({mode: 'auto'});
+  const chunk = new Float64Array(192000);
+  for (let offset = 0; offset < initialCount; offset += chunk.length) {
+    const len = Math.min(chunk.length, initialCount - offset);
+    const slice = len === chunk.length ? chunk : chunk.subarray(0, len);
+    slice.fill(0);
+    // Inject a known positive spike inside the first 100k samples and negative spike near 13.4M
+    if (offset === 0) slice[50000] = 9.5;
+    if (offset + len > 13_400_000 && offset <= 13_400_000) slice[13_400_000 - offset] = -8.5;
+    data.appendSamples({y: slice}, offset === 0 ? {start: 0, step} : undefined);
+  }
+  const series = chart.addLineSeries({schema: data.schema}).setDataSet(data).setDataMapping({x: 'x', y: 'y'});
+  series.setStrokeStyle(new SolidLine({thickness: 1, fillStyle: new SolidFill({color: ColorRGBA(30, 200, 170, 255)})}));
+  chart.getDefaultAxisY().setInterval({start: -10, end: 10});
+
+  try {
+    // Pass 1: Tier 0 (<= 13.42M samples)
+    chart.getDefaultAxisX().setInterval({start: 0, end: (initialCount - 1) * step});
+    series.drawLineDisplayPackets(rect, rect, 1.5, 1, true);
+    const statsT0 = series.getLineDisplayStats();
+    assert.ok(statsT0, 'Tier 0 should use display cache before 13.42M');
+    assert.equal(series.getLineBlockStats(), undefined);
+    assert.ok(statsT0.summaryBytes <= 8 * 1024 * 1024);
+
+    // Pass 2: Append past 13.42M -> promotes to Tier 1 (32768/128), still <= 8 MiB, NO LineBlockCache fallback!
+    const tail = new Float64Array(appendBatch);
+    tail[appendBatch - 100] = 7.25;
+    data.appendSamples({y: tail});
+    const totalCount = data.getSampleCount();
+    chart.getDefaultAxisX().setInterval({start: 0, end: (totalCount - 1) * step});
+    const packetsT1 = series.drawLineDisplayPackets(rect, rect, 1.5, 1, true);
+    const statsT1 = series.getLineDisplayStats();
+    assert.ok(statsT1, 'Tier 1 must keep display simplification past 13.42M samples');
+    assert.equal(series.getLineBlockStats(), undefined, 'must NOT fall back to raw LineBlockCache');
+    assert.equal(statsT1.displayReduction, true);
+    assert.ok(statsT1.summaryBytes <= 8 * 1024 * 1024, `summaryBytes=${statsT1.summaryBytes} must stay <= 8 MiB`);
+    assert.ok(statsT1.submittedDisplaySamples < 100000, `submitted=${statsT1.submittedDisplaySamples}`);
+
+    // Verify all 3 injected extrema survived Tier 1 simplification
+    const allY: number[] = [];
+    for (const p of packetsT1) {
+      for (let i = 0; i < p.count; i++) allY.push(p.positions[i * 2 + 1]! + p.origin.y);
+    }
+    assert.ok(allY.some((v) => Math.abs(v - 9.5) < 1e-3), '9.5 spike must survive Tier 1');
+    assert.ok(allY.some((v) => Math.abs(v - (-8.5)) < 1e-3), '-8.5 spike must survive Tier 1');
+    assert.ok(allY.some((v) => Math.abs(v - 7.25) < 1e-3), '7.25 tail spike must survive Tier 1');
+
+    // Pass 3: Incremental tail append in Tier 1 only scans newly appended tail samples (not all 14M!)
+    const smallTail = new Float64Array(4096);
+    data.appendSamples({y: smallTail});
+    chart.getDefaultAxisX().setInterval({start: 0, end: (data.getSampleCount() - 1) * step});
+    series.drawLineDisplayPackets(rect, rect, 1.5, 1, true);
+    const statsInc = series.getLineDisplayStats()!;
+    assert.ok(statsInc.sourceSamplesScannedThisUpdate <= 4096 + 256, `expected incremental scan, got ${statsInc.sourceSamplesScannedThisUpdate}`);
+
+    // Pass 4: Zoom into [0, 5s] (< 50% of Tier 0 budget) -> smoothly downgrades back to Tier 0 with spike intact
+    chart.getDefaultAxisX().setInterval({start: 0, end: 5000});
+    const zoomPackets = series.drawLineDisplayPackets(rect, rect, 1.5, 1, true);
+    const statsZoom = series.getLineDisplayStats()!;
+    assert.ok(statsZoom.summaryPages < 300);
+    const zoomY: number[] = [];
+    for (const p of zoomPackets) for (let i = 0; i < p.count; i++) zoomY.push(p.positions[i * 2 + 1]! + p.origin.y);
+    assert.ok(zoomY.some((v) => Math.abs(v - 9.5) < 1e-3), '9.5 spike must survive zoom downgrade');
+
+    // Pass 5: Zoom back out to full 14M -> promotes cleanly back to Tier 1 without fallback
+    chart.getDefaultAxisX().setInterval({start: 0, end: (data.getSampleCount() - 1) * step});
+    series.drawLineDisplayPackets(rect, rect, 1.5, 1, true);
+    assert.ok(series.getLineDisplayStats(), 'zoom back out must stay on Tier 1');
+    assert.equal(series.getLineBlockStats(), undefined);
+  } finally {chart.dispose(); data.dispose();}
+});
+
+test('repeated non-summary resource-limit fallback memoizes key and avoids rebuilding display cache every frame', () => {
+  const {chart, data, series} = setup(20000);
+  try {
+    // First populate via normal call, then swap in a tiny maximumDisplaySamples cache at Tier 0.
+    series.drawLineDisplayPackets(rect, rect, 1, 1, true);
+    const tiny = new (series as any).lineDisplay.constructor({maximumDisplaySamples: 10});
+    let updateCalls = 0;
+    const origUpdate = tiny.update.bind(tiny);
+    tiny.update = (req: any) => { updateCalls++; return origUpdate(req); };
+    (series as any).lineDisplay.dispose();
+    (series as any).lineDisplay = tiny;
+
+    // Frame 1 hits resource-limit (:671) and falls back.
+    series.drawLineDisplayPackets(rect, rect, 1, 1, true);
+    assert.equal(series.getLineDisplayStats(), undefined);
+    assert.equal(updateCalls, 1);
+
+    // Frame 2 with identical data/viewport skips redundant LineDisplayCache.update() rebuild!
+    series.drawLineDisplayPackets(rect, rect, 1, 1, true);
+    assert.equal(series.getLineDisplayStats(), undefined);
+    assert.equal(updateCalls, 1, 'memoized fallback key must prevent per-frame summary rebuild');
+  } finally {chart.dispose(); data.dispose();}
+});
+
+test('192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache', () => {
+  // Exceeds single-origin Float32 sample precision limit at 192 kHz:
+  // totalSpan/2 = 90,000 ms > 65,536 ms -> ulp(90,000) = 0.0078125 ms > step (0.005208 ms).
+  const totalCount = 192000 * 180; // 34,560,000 samples (3 minutes @ 192 kHz)
+  const step = 1000 / 192000;
+  const chart = new ChartXY({experimentalLineDisplayPixels: 1, experimentalLineDisplayPackets: true, experimentalLineCoverage: true});
+  const data = new DataSetXY({
+    schema: {x: {storage: Float64Array, auto: true, pattern: 'progressive'}, y: {storage: Float64Array}},
+    columnStorage: {mode: 'paged', pageSize: 4096, maxPoolBytesPerStorage: 1024 * 1024},
+  });
+  data.setMaxSampleCount({mode: 'auto'});
+  const chunk = new Float64Array(192000);
+  // Populate sharp alternating peaks near both edges so adjacent neighbors are retained and would collide under single origin.
+  for (let sec = 0; sec < 180; sec++) {
+    chunk.fill(0);
+    if (sec === 0 || sec === 179) {
+      for (let k = 10; k < 200; k += 2) chunk[k] = 5;
+      chunk[100] = -7;
+    }
+    data.appendSamples({y: chunk}, sec === 0 ? {start: 0, step} : undefined);
+  }
+  const series = chart.addLineSeries({schema: data.schema}).setDataSet(data).setDataMapping({x: 'x', y: 'y'});
+  series.setStrokeStyle(new SolidLine({thickness: 1, fillStyle: new SolidFill({color: ColorRGBA(30, 200, 170, 255)})}));
+  chart.getDefaultAxisY().setInterval({start: -10, end: 10});
+
+  try {
+    chart.getDefaultAxisX().setInterval({start: 0, end: (totalCount - 1) * step});
+    const packets = series.drawLineDisplayPackets(rect, rect, 1.5, 1, true);
+    const stats = series.getLineDisplayStats();
+    assert.ok(stats, '3-min 192kHz waveform must stay in LineDisplayCache via per-page local origins');
+    assert.equal(series.getLineBlockStats(), undefined, 'must NOT fall back to raw LineBlockCache at >131s');
+    assert.equal(stats.displayReduction, true);
+    assert.ok(stats.submittedDisplaySamples < 100000, `submitted=${stats.submittedDisplaySamples}`);
+    // Tier 2 (262144/1024) keeps packet/draw-call count bounded (~264 packets at 34.56M samples, down from >2100).
+    assert.ok(stats.summaryPages <= 200, `expected <= 200 Tier 2 pages at 34.56M, got ${stats.summaryPages}`);
+    assert.ok(packets.length > 10 && packets.length <= 400, `expected bounded packets <= 400, got ${packets.length}`);
+    for (const p of packets) {
+      assert.equal(p.strictlyMonotonicX, true);
+      for (let i = 1; i < p.count; i++) assert.ok(p.positions[i * 2]! > p.positions[(i - 1) * 2]!);
+    }
+
+    // Incremental tail append after switching to local origins stays O(tail), not full rebuild!
+    const tail = new Float64Array(4096);
+    tail[2048] = 8.25;
+    data.appendSamples({y: tail});
+    chart.getDefaultAxisX().setInterval({start: 0, end: (data.getSampleCount() - 1) * step});
+    const packets2 = series.drawLineDisplayPackets(rect, rect, 1.5, 1, true);
+    const stats2 = series.getLineDisplayStats()!;
+    assert.ok(stats2.sourceSamplesScannedThisUpdate <= 4096 + 1024, `expected incremental scan, got ${stats2.sourceSamplesScannedThisUpdate}`);
+    assert.equal(stats2.projectionRebasesThisUpdate, 0);
+    assert.ok(packets2.some((p) => {
+      for (let i = 0; i < p.count; i++) if (Math.abs((p.positions[i * 2 + 1]! + p.origin.y) - 8.25) < 1e-3) return true;
+      return false;
+    }), 'tail spike must appear in local-origin display packets');
+  } finally {chart.dispose(); data.dispose();}
+});
