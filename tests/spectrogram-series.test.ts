@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Chart3D, ChartXY, Polar } from "../src/chart.js";
 import { UnsupportedFeatureError } from "../src/contracts.js";
+import { sharedChartDocument } from "./helpers/fake-shared-webgl.js";
 import { LUT, PalettedFill, ColorRGBA } from "../src/core/styles.js";
 import {
   SpectrogramTileStore,
@@ -500,7 +501,8 @@ test("SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFo
   }
 });
 
-test("SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches", () => {
+test("SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches", (t) => {
+  const dom = sharedChartDocument(t, { dpr: 1 });
   const polar = new Polar();
   const chart3d = new Chart3D();
   try {
@@ -513,7 +515,7 @@ test("SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and
     chart3d.dispose();
   }
 
-  const chart = new ChartXY({ renderer: "canvas2d" });
+  const chart = new ChartXY({ container: dom.makeContainer(160, 96) });
   try {
     // Series created without Y axis rejects data mutations until setYAxis is called.
     const series = chart.addSpectrogramSeries({
@@ -631,6 +633,11 @@ test("SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and
     chart.getDefaultAxisX().setInterval({ start: 0, end: 80 });
     chart.renderNow();
 
+    // Exercise Canvas2D nearest + disabled interpolation branch.
+    series.setDownsampling("nearest");
+    series.setIntensityInterpolation("disabled");
+    chart.renderNow();
+
     // Exercise throwing listener isolation during context restoration.
     const internals = spectrogramInternals(series);
     assert.ok(internals.getVisibleTiles(0, 80).length >= 2);
@@ -734,4 +741,36 @@ test("SpectrogramTileStore validation, nested arrays, overlap/duplicate xStart, 
   assert.equal(store.setStorageFormat("float32"), true);
   assert.equal(store.appendColumns({ xStarts: [0], xEnds: [10], values: [[1, 2, 3]] }), true);
   assert.equal(readTileValue(store.getTiles()[0]!, 0, 2), 3);
+});
+
+test("ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats", (t) => {
+  const dom = sharedChartDocument(t, { dpr: 1, allowDataCanvasWebGL2: true });
+  const chart = new ChartXY({ container: dom.makeContainer(200, 120) });
+  try {
+    const series = chart.addSpectrogramSeries({
+      yAxis: { kind: "uniform", start: 0, step: 100, count: 4 },
+      storageFormat: "float16",
+    });
+    series.setOverview({
+      xStarts: [0, 50],
+      xEnds: [50, 100],
+      values: new Float32Array([-60, -40, -20, -10, -50, -30, -15, -5]),
+    });
+    series.setDetailWindow({
+      xStarts: [10, 20],
+      xEnds: [20, 30],
+      values: new Float32Array([-20, -10, -5, 0, -15, -8, -4, 0]),
+    });
+    chart.getDefaultAxisX().setInterval({ start: 0, end: 100 });
+    chart.getDefaultAxisY().setInterval({ start: 0, end: 300 });
+    chart.renderNow();
+    const stats = chart.getRenderStats();
+    assert.equal(stats.spectrogramBackend, "webgl2");
+    assert.ok((stats.spectrogramStats?.drawCalls ?? 0) >= 2);
+    assert.ok(series.getMemoryStats().gpuTiles >= 2);
+    series.releaseGpuResources();
+    assert.equal(series.getMemoryStats().gpuTiles, 0);
+  } finally {
+    chart.dispose();
+  }
 });

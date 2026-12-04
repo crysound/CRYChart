@@ -2490,6 +2490,7 @@
         "tests/series-line-blocks.test.ts::experimental series blocks fall back for unsupported styles and cannot trust hidden invalid X",
         "tests/series-line-blocks.test.ts::explicit block preparation releases whole-history projection, preserves every source row and advances only the tail",
         "tests/series-public-api.test.ts::cursor hit helper preserves computed axes distances and metadata while fill resolution respects transparency",
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
         "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
         "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
         "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
@@ -5394,6 +5395,7 @@
       "signature": "52a95716e1877ab40f54d84a544803b7d867075222b397420e3e8ca45538a644",
       "status": "mapped",
       "scenarios": [
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
         "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
         "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
         "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
@@ -6289,6 +6291,7 @@
         "tests/shared-webgl-offscreen.test.ts::offscreen shared chart skips scheduling rAF on invalidate",
         "tests/shared-webgl-offscreen.test.ts::offscreenCharts stats and observer unobserve/disconnect lifecycle are cleaned up properly",
         "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state",
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
         "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
         "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
         "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
@@ -6736,6 +6739,7 @@
         "tests/shared-webgl-offscreen.test.ts::offscreen shared chart skips scheduling rAF on invalidate",
         "tests/shared-webgl-offscreen.test.ts::offscreenCharts stats and observer unobserve/disconnect lifecycle are cleaned up properly",
         "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state",
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
         "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
         "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
         "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
@@ -7324,6 +7328,7 @@
         "tests/series-attributes.test.ts::point LUT values and style buffers are cached during viewport changes",
         "tests/series-line-blocks.test.ts::experimental series blocks fall back for unsupported styles and cannot trust hidden invalid X",
         "tests/series-line-blocks.test.ts::explicit block preparation releases whole-history projection, preserves every source row and advances only the tail",
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
         "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/stroke-geometry.test.ts::spline render geometry caches separately from original samples used by cursor and point markers",
         "tests/viewport-culling.test.ts::culling keeps thick markers at the boundary and lines crossing a viewport",
@@ -7421,6 +7426,7 @@
         "tests/rolling-line-render.test.ts::small, not-full and non-WebGL lines keep the normal draw packet path",
         "tests/series-line-blocks.test.ts::experimental series blocks fall back for unsupported styles and cannot trust hidden invalid X",
         "tests/series-line-blocks.test.ts::explicit block preparation releases whole-history projection, preserves every source row and advances only the tail",
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
         "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/viewport-culling.test.ts::culling keeps thick markers at the boundary and lines crossing a viewport",
         "tests/viewport-culling.test.ts::offscreen precision blocks retain data but avoid projection until entering the viewport",
@@ -7505,7 +7511,8 @@
         "tests/shared-webgl-chart.test.ts::shared ChartXY renderNow follows resize -> baseline -> clear -> draw -> 2D drawImage order",
         "tests/shared-webgl-entry.test.ts::charts created under shared cryChart can opt out via sharedContext: null or renderer: canvas2d",
         "tests/shared-webgl-entry.test.ts::createCRYChartAdapter forwards sharedContext to its underlying ChartXY",
-        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D"
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D",
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats"
       ]
     },
     {
@@ -8041,6 +8048,7 @@
         "tests/shared-webgl-offscreen.test.ts::missing global IntersectionObserver works without error as if culling is disabled",
         "tests/shared-webgl-offscreen.test.ts::offscreen shared chart skips scheduling rAF on invalidate",
         "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state",
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
         "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
         "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/spectrogram-series.test.ts::SpectrogramTileStore enforces tileColumns <= 4096 and Canvas2D fallback renders cleanly",
@@ -28629,6 +28637,7 @@
       "signature": "ddf982d5aab2d2814a8e43289cfaabd9bbca5594510b6256cf24ec7a3c85a856",
       "status": "mapped",
       "scenarios": [
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
         "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
       ]
     },
@@ -28888,6 +28897,7 @@
       "signature": "fdd865e0a13ccc3a3b6975930d19f95069507109fad4670d5fb0a397e338090a",
       "status": "mapped",
       "scenarios": [
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
         "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
       ]
     },
@@ -28943,6 +28953,7 @@
       "signature": "6b8e68d96c778c1745d0a93e5d3ff7993d237f8ab2559ead7b494c4df5384a8a",
       "status": "mapped",
       "scenarios": [
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
         "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
         "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
@@ -29055,6 +29066,7 @@
       "signature": "6b8e68d96c778c1745d0a93e5d3ff7993d237f8ab2559ead7b494c4df5384a8a",
       "status": "mapped",
       "scenarios": [
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
         "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
         "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
@@ -75878,6 +75890,38 @@
         }
       ]
     },
+    "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats": {
+      "file": "tests/spectrogram-series.test.ts",
+      "name": "ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(stats.spectrogramBackend, \"webgl2\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.ok((stats.spectrogramStats?.drawCalls ?? 0) >= 2)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.ok(series.getMemoryStats().gpuTiles >= 2)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getMemoryStats().gpuTiles, 0)"
+        }
+      ]
+    },
     "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded": {
       "file": "tests/spectrogram-series.test.ts",
       "name": "SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
@@ -76192,6 +76236,14 @@
       "dynamic": false,
       "explicit": false,
       "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
         {
           "file": "tests/spectrogram-series.test.ts",
           "expression": "assert.throws(() => polar.addSpectrogramSeries(), UnsupportedFeatureError)"
