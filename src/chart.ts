@@ -30,6 +30,17 @@ import {
   sampleHeatmapIntensity,
   type DrawPacketHeatmap,
 } from "./render-heatmap.js";
+import {
+  DataRendererSpectrogram,
+  type DrawPacketSpectrogram,
+  type SpectrogramVisibleTileDraw,
+} from "./render-spectrogram.js";
+import {
+  SpectrogramSeries,
+  spectrogramInternals,
+  type SpectrogramSeriesOptions,
+} from "./spectrogram-series.js";
+import { readTileValue } from "./spectrogram-store.js";
 import { UIElement, Cursor, LegendBox } from "./ui.js";
 import {NativeLegend,type LegendOptions} from './native-legend.js';
 import {IconRegistry,type ImageFillSource,type IconProperties} from './custom-icon.js';
@@ -165,6 +176,7 @@ export class ChartXY {
   private sharedOffscreen = false;
   private sharedDeferred = false;
   private heatmapRenderer?: DataRendererHeatmap;
+  private spectrogramRenderer?: DataRendererSpectrogram;
   private heatmapPalettes = new Map<
     number,
     { style: any; min: number; max: number; bytes: Uint8Array; stops?:Float32Array }
@@ -172,6 +184,10 @@ export class ChartXY {
   private heatCache = new Map<
     number,
     { revision: number; canvas: HTMLCanvasElement; samplingKey?: string }
+  >();
+  private spectrogramCache = new Map<
+    number,
+    { revision: number; canvas: HTMLCanvasElement; samplingKey: string }
   >();
   private cleanups: (() => void)[] = [];
   protected cursor: Cursor;
@@ -452,6 +468,25 @@ export class ChartXY {
     this.invalidate();
     return s;
   }
+  addSpectrogramSeries(options: SpectrogramSeriesOptions = {}) {
+    if (this.kind !== "xy") {
+      throw new UnsupportedFeatureError("addSpectrogramSeries is only supported on ChartXY");
+    }
+    const s = new SpectrogramSeries(this, options);
+    const fill = this.theme["heatmapScrollingGridSeriesFillStyle"];
+    if (fill !== undefined) {
+      s.setFillStyle(typeof fill === "function" ? fill(this.series.length) : fill);
+    }
+    spectrogramInternals(s).attachGpuHooks(
+      () => this.spectrogramRenderer?.getSeriesGpuStats(s.id) ?? { gpuBytes: 0, gpuTiles: 0 },
+      () => this.spectrogramRenderer?.releaseSeries(s.id),
+    );
+    this.series.push(s);
+    this.initializeSeriesAnimation(s);
+    this.legend.registerSeries(s, options.legend);
+    this.invalidate();
+    return s;
+  }
   addSurfaceGridSeries(options: any = {}):any {
     const s = new SurfaceGridSeries(this, options);
     this.surfaceSeries.push(s);
@@ -501,7 +536,9 @@ export class ChartXY {
       const j = this.surfaceSeries.indexOf(series);
       if (j >= 0) this.surfaceSeries.splice(j, 1);
       this.heatCache.delete(series.id);
+      this.spectrogramCache.delete(series.id);
       this.heatmapPalettes.delete(series.id);
+      this.spectrogramRenderer?.releaseSeries(series.id);
       this.invalidate();
     }
   }
@@ -996,6 +1033,7 @@ export class ChartXY {
     if (offscreen === this.sharedOffscreen || this.disposed) return;
     this.sharedOffscreen = offscreen;
     if (offscreen) {
+      this.spectrogramRenderer?.releaseAllTextures();
       if (this.frame && typeof cancelAnimationFrame === "function") {
         cancelAnimationFrame(this.frame);
         this.frame = 0;
@@ -1103,6 +1141,12 @@ export class ChartXY {
             !this.gpuHeatmap(s)
           )
             this.drawHeatmap(backdrop, s);
+          else if (
+            s instanceof SpectrogramSeries &&
+            backdrop &&
+            !this.gpuSpectrogram(s)
+          )
+            this.drawSpectrogram(backdrop, s);
           else if (s instanceof GeometrySeries && backdrop)
             s.draw(
               s instanceof SegmentSeries && ctx ? ctx : backdrop,
@@ -1505,6 +1549,203 @@ export class ChartXY {
     }
     ctx.drawImage(cache.canvas, r.left, r.top, r.width, r.height);
   }
+  protected drawSpectrogram(ctx: CanvasRenderingContext2D, s: SpectrogramSeries) {
+    const geom = s.getYAxis();
+    if (!geom || (!s.hasDetailWindow() && !s.hasOverview())) return;
+    const r = this.getSeriesScreenRect(s);
+    const width = Math.max(1, Math.round(r.width * this.dpr));
+    const height = Math.max(1, Math.round(r.height * this.dpr));
+    const x = s.axisX.getRenderInterval();
+    const y = s.axisY.getRenderInterval();
+    const samplingKey = [
+      width,
+      height,
+      x.start,
+      x.end,
+      y.start,
+      y.end,
+      s.axisX.inverted,
+      s.axisY.inverted,
+      s.axisX.type,
+      s.axisY.type,
+      s.getIntensityInterpolation(),
+      s.getDownsampling(),
+      s.getValueTransform(),
+      s.getStorageFormat(),
+    ].join(":");
+    let cache = this.spectrogramCache.get(s.id);
+    if (!cache || cache.revision !== s.revision || cache.samplingKey !== samplingKey) {
+      const canvas = cache?.canvas ?? document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const c = canvas.getContext("2d")!;
+      const pixels = c.createImageData(width, height);
+      const internals = spectrogramInternals(s);
+      const yLutInfo = internals.getYLut(height);
+      const lut = s.palette?.getLUT?.() ?? s.palette?.lut;
+      if (yLutInfo) {
+        const yLut = yLutInfo.lut;
+        const rows = geom.rows;
+        const downsamplingMax = s.getDownsampling() !== "nearest";
+        const bilinear = s.getIntensityInterpolation() === "bilinear";
+        const layers = internals.getVisibleLayerTiles(x.start, x.end);
+        const searchOrder = layers.detail.length
+          ? [layers.detail, layers.overview]
+          : [layers.overview];
+        if (layers.detail.length || layers.overview.length) {
+          for (let px = 0; px < width; px++) {
+            const x0 = s.axisX.fractionToValue(px / width);
+            const x1 = s.axisX.fractionToValue((px + 1) / width);
+            const xc = s.axisX.fractionToValue((px + 0.5) / width);
+            const xLow = Math.min(x0, x1);
+            const xHigh = Math.max(x0, x1);
+            // Prefer detail layer over overview when detail covers this screen pixel column.
+            let hitTile = layers.detail[0] ?? layers.overview[0]!;
+            let colStart = -1;
+            let colEnd = -1;
+            for (const layerTiles of searchOrder) {
+              for (const tile of layerTiles) {
+                if (tile.maxX < xLow || tile.minX > xHigh) continue;
+                let low = 0;
+                let high = tile.count;
+                while (low < high) {
+                  const mid = (low + high) >>> 1;
+                  if (tile.xEnds[mid]! < xLow) low = mid + 1;
+                  else high = mid;
+                }
+                let rLow = -1;
+                let rHigh = tile.count - 1;
+                while (rLow < rHigh) {
+                  const mid = (rLow + rHigh + 1) >>> 1;
+                  if (tile.xStarts[mid]! <= xHigh) rLow = mid;
+                  else rHigh = mid - 1;
+                }
+                if (low < tile.count && rLow >= low) {
+                  if (low === rLow && (xc < tile.xStarts[low]! || xc > tile.xEnds[low]!)) {
+                    continue;
+                  }
+                  hitTile = tile;
+                  colStart = low;
+                  colEnd = rLow;
+                  break;
+                }
+              }
+              if (colStart >= 0) break;
+            }
+            if (colStart < 0) continue;
+            for (let rowPx = 0; rowPx < height; rowPx++) {
+              const py = height - 1 - rowPx;
+              const yBase = py * 4;
+              if (yLut[yBase + 3]! < 0.5) continue;
+              const rowStart = Math.round(yLut[yBase]!);
+              const rowEnd = Math.round(yLut[yBase + 1]!);
+              const exactRow = yLut[yBase + 2]!;
+              let raw = NaN;
+              if ((rowEnd > rowStart || colEnd > colStart) && downsamplingMax) {
+                const colSpan = colEnd - colStart + 1;
+                const rowSpan = rowEnd - rowStart + 1;
+                const xSteps = Math.min(colSpan, 4);
+                const ySteps = Math.min(rowSpan, 8);
+                let best = -Infinity;
+                let found = false;
+                for (let xi = 0; xi < xSteps; xi++) {
+                  const col = xSteps === 1 ? colStart : colStart + Math.floor((xi * (colSpan - 1)) / (xSteps - 1));
+                  for (let yi = 0; yi < ySteps; yi++) {
+                    const row = ySteps === 1 ? rowStart : rowStart + Math.floor((yi * (rowSpan - 1)) / (ySteps - 1));
+                    const val = readTileValue(hitTile, col, row);
+                    if (Number.isFinite(val) && (!found || val > best)) {
+                      best = val;
+                      found = true;
+                    }
+                  }
+                }
+                if (found) raw = best;
+              } else if (bilinear) {
+                const r0 = Math.max(0, Math.min(rows - 1, Math.floor(exactRow)));
+                const r1 = Math.min(rows - 1, r0 + 1);
+                const ty = Math.max(0, Math.min(1, exactRow - r0));
+                const v0 = readTileValue(hitTile, colStart, r0);
+                const v1 = readTileValue(hitTile, colStart, r1);
+                if (ty === 0) raw = v0;
+                else if (Number.isFinite(v0) && Number.isFinite(v1)) raw = v0 * (1 - ty) + v1 * ty;
+              } else {
+                raw = readTileValue(hitTile, colStart, rowStart);
+              }
+              const v = internals.applyValueTransform(raw);
+              if (!Number.isFinite(v)) continue;
+              const f = Math.max(
+                0,
+                Math.min(
+                  1,
+                  (v - s.intensityRange.start) /
+                    (s.intensityRange.end - s.intensityRange.start || 1),
+                ),
+              );
+              const color =
+                lut?.getColor(v) ??
+                s.palette?.getColor?.() ??
+                ColorRGBA(
+                  255 * f,
+                  220 * Math.sin((f * Math.PI) / 2),
+                  150 * (1 - f) + 40,
+                );
+              const idx = (rowPx * width + px) * 4;
+              pixels.data[idx] = color.r * 255;
+              pixels.data[idx + 1] = color.g * 255;
+              pixels.data[idx + 2] = color.b * 255;
+              pixels.data[idx + 3] = color.a * 255;
+            }
+          }
+        }
+      }
+      c.putImageData(pixels, 0, 0);
+      cache = { revision: s.revision, canvas, samplingKey };
+      this.spectrogramCache.set(s.id, cache);
+    }
+    ctx.drawImage(cache.canvas, r.left, r.top, r.width, r.height);
+  }
+  private resolvePaletteCache(s: { id: number; palette: any; intensityRange: { start: number; end: number } }) {
+    const lut = s.palette?.getLUT?.() ?? s.palette?.lut;
+    const steps = lut?.getSteps?.();
+    const min = steps?.length ? steps[0].value : s.intensityRange.start;
+    const max = steps?.length ? steps[steps.length - 1].value : s.intensityRange.end;
+    let cache = this.heatmapPalettes.get(s.id);
+    if (!cache || cache.style !== s.palette || cache.min !== min || cache.max !== max) {
+      const sample = lut
+        ? (v: number) => lut.getColor(v)
+        : s.palette?.getColor
+          ? () => s.palette.getColor()
+          : (value: number) => {
+              const f = Math.max(0, Math.min(1, (value - min) / (max - min || 1)));
+              return {
+                r: f,
+                g: (220 / 255) * Math.sin((f * Math.PI) / 2),
+                b: (150 * (1 - f) + 40) / 255,
+                a: 1,
+              };
+            };
+      cache = {
+        style: s.palette,
+        min,
+        max,
+        bytes: buildHeatmapPalette(sample, min, max),
+      };
+      if (steps?.length) {
+        const entries = steps.length === 1 ? [steps[0], steps[0]] : steps;
+        cache.stops = Float32Array.from(entries, (step: any) => step.value);
+        cache.bytes = new Uint8Array(entries.length * 4);
+        entries.forEach((step: any, index: number) => {
+          const color = step.color;
+          cache!.bytes.set(
+            [color.r * 255, color.g * 255, color.b * 255, color.a * 255].map(Math.round),
+            index * 4,
+          );
+        });
+      }
+      this.heatmapPalettes.set(s.id, cache);
+    }
+    return { cache, lut, min, max };
+  }
   protected renderData(packets: DrawPacket[]) {
     const shared = this.sharedCore;
     if (shared && !shared.beginChartDraw(this.canvas!.width, this.canvas!.height)) return;
@@ -1588,6 +1829,74 @@ export class ChartXY {
         ...(s instanceof PolarHeatmapSeries?{polar:{angleOrigin:this.polarAngleOrigin*Math.PI/180,direction:(this.polarClockwise?-1:1) as 1|-1,innerRadius:s.axisY.valueToFraction(y.start),outerRadius:s.axisY.valueToFraction(y.end),radiusFraction:(this as unknown as Polar).getPolarLayout().dataRadius/Math.max(1e-12,Math.min(this.plot.width,this.plot.height)),nodeSampling:true}}:{}),
       });
     }
+    const spectrogramPackets: DrawPacketSpectrogram[] = [];
+    for (const s of this.series) {
+      if (
+        !(s instanceof SpectrogramSeries) ||
+        !s.visible ||
+        s.disposed ||
+        !this.gpuSpectrogram(s)
+      )
+        continue;
+      const geom = s.getYAxis();
+      if (!geom) continue;
+      const { cache, lut, min, max } = this.resolvePaletteCache(s);
+      const seriesRect = this.getSeriesScreenRect(s);
+      const yLutHeight = Math.max(1, Math.round(seriesRect.height * this.dpr));
+      const internals = spectrogramInternals(s);
+      const yLutInfo = internals.getYLut(yLutHeight);
+      if (!yLutInfo) continue;
+      const xi = s.axisX.getRenderInterval();
+      const laneX = s.axisX.getScreenRange();
+      const laneY = s.axisY.getScreenRange();
+      const visibleTiles = internals.getVisibleTiles(xi.start, xi.end);
+      const tileDraws: SpectrogramVisibleTileDraw[] = [];
+      for (const tile of visibleTiles) {
+        if (tile.count <= 0) continue;
+        const tx0 = s.axisX.valueToScreenFraction(tile.minX);
+        const tx1 = s.axisX.valueToScreenFraction(tile.maxX);
+        if (!Number.isFinite(tx0) || !Number.isFinite(tx1)) continue;
+        const quadX0 = Math.max(laneX.start, Math.min(tx0, tx1));
+        const quadX1 = Math.min(laneX.end, Math.max(tx0, tx1));
+        if (!(quadX1 > quadX0)) continue;
+        const world0 = s.axisX.screenFractionToValue(quadX0);
+        const world1 = s.axisX.screenFractionToValue(quadX1);
+        if (!Number.isFinite(world0) || !Number.isFinite(world1)) continue;
+        // Pre-subtract tile origin in Float64 so the shader never computes absolute worldX.
+        const relXStart = world0 - tile.minX;
+        const relXSpan = world1 - world0;
+        const quadPixelW = Math.max(
+          1,
+          (quadX1 - quadX0) * this.plot.width * this.dpr,
+        );
+        tileDraws.push({
+          tile,
+          quadExtent: [quadX0, quadX1, laneY.start, laneY.end],
+          relXStart,
+          relXSpan,
+          relXPixelWidth: Math.abs(relXSpan) / quadPixelW,
+        });
+      }
+      spectrogramPackets.push({
+        id: s.id,
+        rows: geom.rows,
+        yLut: yLutInfo.lut,
+        yLutHeight: yLutInfo.height,
+        yLutRevision: yLutInfo.revision,
+        tiles: tileDraws,
+        liveTileIds: internals.getLiveTileIds(),
+        gpuMaxBytes: s.getGpuBudgetBytes(),
+        ...(this.gpuClipPolicy === "contained" ? { clipRect: seriesRect } : {}),
+        intensityRange: { start: min, end: max },
+        palette: cache.bytes,
+        paletteStops: cache.stops,
+        paletteRevision: s.paletteRevision,
+        paletteFilter: lut?.getInterpolation?.() === false ? "nearest" : "linear",
+        intensityInterpolation: s.getIntensityInterpolation(),
+        downsampling: s.getDownsampling(),
+        valueTransform: s.getValueTransform(),
+      });
+    }
     if (
       grids.length &&
       !this.heatmapRenderer &&
@@ -1599,16 +1908,44 @@ export class ChartXY {
         this.canvas,
         {clipPolicy:this.gpuClipPolicy,contextEvents:this.renderer.contextEvents},
       );
+    if (
+      spectrogramPackets.length &&
+      !this.spectrogramRenderer &&
+      this.renderer?.gl &&
+      this.canvas
+    )
+      this.spectrogramRenderer = new DataRendererSpectrogram(
+        this.renderer.gl,
+        this.canvas,
+        {
+          clipPolicy: this.gpuClipPolicy,
+          contextEvents: this.renderer.contextEvents,
+          onContextRestored: () => {
+            for (const series of this.series) {
+              if (series instanceof SpectrogramSeries && !series.disposed) {
+                spectrogramInternals(series).handleContextRestored();
+              }
+            }
+          },
+        },
+      );
     const gl=this.renderer?.gl;
     const rasterTarget=this.gpuClipPolicy==='contained'&&gl?rasterTargetForRect(null,gl.drawingBufferWidth,gl.drawingBufferHeight,this.plot,this.dpr):undefined;
+    let cleared = false;
     this.heatmapRenderer?.render(grids, this.plot, this.dpr, {
-      clear: grids.length > 0,
+      clear: grids.length > 0 && !cleared,
       rasterTarget,
     });
+    if (grids.length > 0) cleared = true;
     for(const grid of grids)if(this.heatmapRenderer?.getUploadedRevision(grid.id)===grid.revision){const series=this.series.find(series=>series.id===grid.id);if(series instanceof HeatmapSeries)series.acknowledgeDataRevision(grid.revision);}
+    this.spectrogramRenderer?.render(spectrogramPackets, this.plot, this.dpr, {
+      clear: spectrogramPackets.length > 0 && !cleared,
+      rasterTarget,
+    });
+    if (spectrogramPackets.length > 0) cleared = true;
     this.renderer?.render(packets, this.plot, this.dpr, {
       experimentalHiddenLineOwners:this.kind==='xy'?new Set(this.series.filter(s=>s.constructor===PointLineAreaSeries&&s.kind==='line'&&!s.disposed&&!s.visible&&!s.axisZ&&s.getSampleCount()>0).map(s=>s.id)):undefined,
-      clear: grids.length === 0,
+      clear: !cleared,
       rasterTarget,
     });
     if (shared) shared.present(this.sharedPresent, this.canvas!.width, this.canvas!.height);
@@ -1619,6 +1956,18 @@ export class ChartXY {
       s.axisX.type !== "logarithmic" &&
       s.axisY.type !== "logarithmic"
     );
+  }
+  private cachedGlMaxTex = 0;
+  private cachedGlRef?: WebGL2RenderingContext;
+  private gpuSpectrogram(s: SpectrogramSeries) {
+    const gl = this.renderer?.gl;
+    if (!gl || s.axisX.type === "logarithmic") return false;
+    if (this.cachedGlRef !== gl) {
+      this.cachedGlRef = gl;
+      this.cachedGlMaxTex = Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) || 0;
+    }
+    const rows = s.getYAxis()?.rows ?? 0;
+    return this.cachedGlMaxTex <= 0 || rows <= this.cachedGlMaxTex;
   }
   protected drawCursor(ctx: CanvasRenderingContext2D) {
     if(this.kind==='xy'&&(this.structuredCursor||this.series.some(series=>series.getCursorFormattingOverride?.()))){this.drawStructuredCursor(ctx);return;}
@@ -1711,6 +2060,9 @@ export class ChartXY {
       }
       if(series instanceof HeatmapSeries){
         const scale={x:series.axisX,y:series.axisY},first=this.translatePoint({x:series.start.x+candidate.column*series.step.x,y:series.start.y+candidate.row*series.step.y},scale,this.coordsPixel),last=this.translatePoint({x:series.start.x+(candidate.column+1)*series.step.x,y:series.start.y+(candidate.row+1)*series.step.y},scale,this.coordsPixel);
+        if(pixel.x>=Math.min(first.x,last.x)&&pixel.x<=Math.max(first.x,last.x)&&pixel.y>=Math.min(first.y,last.y)&&pixel.y<=Math.max(first.y,last.y))return[candidate];
+      }else if(series instanceof SpectrogramSeries){
+        const scale={x:series.axisX,y:series.axisY},first=this.translatePoint({x:candidate.xStart,y:candidate.yStart},scale,this.coordsPixel),last=this.translatePoint({x:candidate.xEnd,y:candidate.yEnd},scale,this.coordsPixel);
         if(pixel.x>=Math.min(first.x,last.x)&&pixel.x<=Math.max(first.x,last.x)&&pixel.y>=Math.min(first.y,last.y)&&pixel.y<=Math.max(first.y,last.y))return[candidate];
       }else if(candidate.distanceSquared<=Math.max(3,(series.pointSize||series.stroke?.getThickness?.()||0)/2+2)**2)return[candidate];
     }
@@ -2035,6 +2387,10 @@ export class ChartXY {
       heatmapStats: this.heatmapRenderer
         ? { ...this.heatmapRenderer.stats }
         : undefined,
+      spectrogramBackend: this.spectrogramRenderer ? "webgl2" : undefined,
+      spectrogramStats: this.spectrogramRenderer
+        ? { ...this.spectrogramRenderer.stats }
+        : undefined,
       series: this.series.length,
       samples: this.series.reduce((n, s) => n + (s.getSampleCount?.() ?? 0), 0),
       width: this.width,
@@ -2119,8 +2475,10 @@ export class ChartXY {
     if(this.annotationDrag)finishAnnotationDrag(this.annotationDrag);this.annotationDrag=undefined;
     cleanup(()=>this.renderer?.dispose());
     cleanup(()=>this.heatmapRenderer?.dispose());
+    cleanup(()=>this.spectrogramRenderer?.dispose());
     this.heatmapPalettes.clear();
     this.heatCache.clear();
+    this.spectrogramCache.clear();
     cleanup(()=>this.root?.remove());
     cleanup(()=>this.events.emit("dispose", { chart: this }));this.events.clear();
     cleanup(()=>this.publicEvents.dispose());

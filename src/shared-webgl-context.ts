@@ -118,7 +118,13 @@ export class SharedContextCore {
   private attempted = false;
   private disposed = false;
   private maxVertexAttribs = 0;
-  private pendingPresent?: { width: number; height: number };
+  private maxBackingDimension = 0;
+  private pendingPresent?: {
+    width: number;
+    height: number;
+    requestedWidth: number;
+    requestedHeight: number;
+  };
   private baselineClean = false;
   private chartDraws = 0;
   private blits = 0;
@@ -189,6 +195,15 @@ export class SharedContextCore {
       this.gl = gl;
       const maxAttribs = gl.getParameter(gl.MAX_VERTEX_ATTRIBS);
       this.maxVertexAttribs = typeof maxAttribs === "number" && maxAttribs > 0 ? maxAttribs : 0;
+      const maxRb = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
+      const maxVp = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
+      const rbLimit = typeof maxRb === "number" && maxRb > 0 ? maxRb : 0;
+      const vpLimit =
+        maxVp && typeof maxVp[0] === "number" && typeof maxVp[1] === "number" && maxVp[0] > 0 && maxVp[1] > 0
+          ? Math.min(maxVp[0], maxVp[1])
+          : 0;
+      this.maxBackingDimension =
+        rbLimit > 0 && vpLimit > 0 ? Math.min(rbLimit, vpLimit) : Math.max(rbLimit, vpLimit);
       this.canvas.addEventListener("webglcontextlost", this.onLost);
       this.canvas.addEventListener("webglcontextrestored", this.onRestore);
     }
@@ -263,23 +278,39 @@ export class SharedContextCore {
     const gl = this.acquire();
     if (!gl || this.disposed || gl.isContextLost()) return false;
     const canvas = this.canvas!;
-    const width = Math.max(1, Math.round(pixelWidth));
-    const height = Math.max(1, Math.round(pixelHeight));
+    const rawWidth = Math.max(1, Math.round(pixelWidth));
+    const rawHeight = Math.max(1, Math.round(pixelHeight));
+    const cap = this.maxBackingDimension;
+    const width = cap > 0 ? Math.min(rawWidth, cap) : rawWidth;
+    const height = cap > 0 ? Math.min(rawHeight, cap) : rawHeight;
+    const currentWidth = Math.max(0, canvas.width || 0);
+    const currentHeight = Math.max(0, canvas.height || 0);
+    const targetWidth =
+      cap > 0 ? Math.min(Math.max(currentWidth, width), cap) : Math.max(currentWidth, width);
+    const targetHeight =
+      cap > 0 ? Math.min(Math.max(currentHeight, height), cap) : Math.max(currentHeight, height);
     let resized = false;
-    if (canvas.width !== width) {
-      canvas.width = width;
+    if (canvas.width !== targetWidth) {
+      canvas.width = targetWidth;
       resized = true;
     }
-    if (canvas.height !== height) {
-      canvas.height = height;
+    if (canvas.height !== targetHeight) {
+      canvas.height = targetHeight;
       resized = true;
     }
     if (resized) this.backingResizes++;
-    resetSharedBaseline(gl, width, height, this.maxVertexAttribs);
+    const backingWidth = gl.drawingBufferWidth > 0 ? gl.drawingBufferWidth : canvas.width;
+    const backingHeight = gl.drawingBufferHeight > 0 ? gl.drawingBufferHeight : canvas.height;
+    resetSharedBaseline(gl, backingWidth, backingHeight, this.maxVertexAttribs);
     gl.disable(gl.SCISSOR_TEST);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    this.pendingPresent = { width, height };
+    this.pendingPresent = {
+      width: Math.min(width, backingWidth),
+      height: Math.min(height, backingHeight),
+      requestedWidth: rawWidth,
+      requestedHeight: rawHeight,
+    };
     this.baselineClean = true;
     this.chartDraws++;
     return true;
@@ -296,9 +327,15 @@ export class SharedContextCore {
     const pending = this.pendingPresent;
     this.pendingPresent = undefined;
     this.baselineClean = false;
-    const width = Math.max(1, Math.round(pixelWidth));
-    const height = Math.max(1, Math.round(pixelHeight));
-    if (!pending || !target || !this.canvas || pending.width !== width || pending.height !== height) {
+    const rawWidth = Math.max(1, Math.round(pixelWidth));
+    const rawHeight = Math.max(1, Math.round(pixelHeight));
+    if (
+      !pending ||
+      !target ||
+      !this.canvas ||
+      pending.requestedWidth !== rawWidth ||
+      pending.requestedHeight !== rawHeight
+    ) {
       return;
     }
     target.save();
@@ -306,7 +343,26 @@ export class SharedContextCore {
     target.globalAlpha = 1;
     target.globalCompositeOperation = "copy";
     target.imageSmoothingEnabled = false;
-    target.drawImage(this.canvas, 0, 0);
+    if (
+      this.canvas.width === pending.width &&
+      this.canvas.height === pending.height &&
+      pending.width === rawWidth &&
+      pending.height === rawHeight
+    ) {
+      target.drawImage(this.canvas, 0, 0);
+    } else {
+      target.drawImage(
+        this.canvas,
+        0,
+        0,
+        pending.width,
+        pending.height,
+        0,
+        0,
+        pending.width,
+        pending.height,
+      );
+    }
     target.restore();
     this.blits++;
   }

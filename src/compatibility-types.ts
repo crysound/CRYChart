@@ -7,6 +7,7 @@ import type {DataSetSchema} from './core/data.js';
 import type {GeometryOptions, GeometrySeries} from './geometry.js';
 import type {cryChart} from './index.js';
 import type {HeatmapSeries, PointLineAreaSeries, SeriesOptions} from './series.js';
+import type {SpectrogramSeries} from './spectrogram-series.js';
 import type {Cursor, UIElement} from './ui.js';
 
 export type AxisInterval = Interval;
@@ -21,7 +22,7 @@ export type ChartXYOptions = ChartOptions;
 export type Chart3DOptions = ChartOptions;
 export type PointLineAreaSeriesOptions = SeriesOptions;
 export type RectangleSeriesOptions = GeometryOptions;
-export type SeriesXY = PointLineAreaSeries | GeometrySeries | HeatmapSeries;
+export type SeriesXY = PointLineAreaSeries | GeometrySeries | HeatmapSeries | SpectrogramSeries;
 export type LineSeries3D = PointLineAreaSeries;
 export type PointSeries3D = PointLineAreaSeries;
 export type Point3D = Point & {z: number};

@@ -462,8 +462,9 @@ export class DataRenderer {
       gl.clear(gl.COLOR_BUFFER_BIT);
     }
     gl.enable(gl.SCISSOR_TEST);
+    const targetHeight = gl.drawingBufferHeight > 0 ? gl.drawingBufferHeight : this.canvas.height;
     const x = target?.viewport.x ?? Math.round(rect.left * dpr),
-      y = target?.viewport.y ?? Math.round(this.canvas.height - (rect.top + rect.height) * dpr),
+      y = target?.viewport.y ?? Math.round(targetHeight - (rect.top + rect.height) * dpr),
       w = target?.viewport.width ?? Math.max(1, Math.round(rect.width * dpr)),
       h = target?.viewport.height ?? Math.max(1, Math.round(rect.height * dpr));
     gl.viewport(x, y, w, h);
@@ -489,7 +490,7 @@ export class DataRenderer {
       )
         continue;
       const clip=p.clipRect??rect,contained=containedClips?.[packetIndex];
-      const cx=target?(contained?.x??0):Math.round(clip.left*dpr),cy=target?(contained?.y??0):Math.round(this.canvas.height-(clip.top+clip.height)*dpr),cw=target?(contained?.width??0):Math.max(0,Math.round((clip.left+clip.width)*dpr)-cx),ch=target?(contained?.height??0):Math.max(0,Math.round(this.canvas.height-clip.top*dpr)-cy);
+      const cx=target?(contained?.x??0):Math.round(clip.left*dpr),cy=target?(contained?.y??0):Math.round(targetHeight-(clip.top+clip.height)*dpr),cw=target?(contained?.width??0):Math.max(0,Math.round((clip.left+clip.width)*dpr)-cx),ch=target?(contained?.height??0):Math.max(0,Math.round(targetHeight-clip.top*dpr)-cy);
       if(!target&&(cw===0||ch===0))continue;
       if(cw>0&&ch>0&&(cx!==clipX||cy!==clipY||cw!==clipW||ch!==clipH)){gl.scissor(cx,cy,cw,ch);clipX=cx;clipY=cy;clipW=cw;clipH=ch;}
       const range=visibleSampleRange(p,rect.width),first=range.first,drawCount=range.count;

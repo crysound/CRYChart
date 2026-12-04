@@ -50,9 +50,10 @@ test("shared ChartXY renderNow follows resize -> baseline -> clear -> draw -> 2D
   sharedContext.dispose();
 });
 
-test("two differently sized shared charts track backingResizes accurately across A, B, A and A, A", (t) => {
-  const dom = sharedChartDocument(t, { dpr: 1 });
-  const sharedFake = createFakeWebGLCanvas({ width: 300, height: 150 });
+test("two differently sized shared charts use high-water-mark backing without thrashing across A, B, A and A, A", (t) => {
+  const sharedLog: SharedGLCall[] = [];
+  const dom = sharedChartDocument(t, { dpr: 1, sharedLog });
+  const sharedFake = createFakeWebGLCanvas({ width: 300, height: 150, sharedLog });
   const sharedContext = new SharedWebGLContext({ canvas: sharedFake.canvas });
 
   const chartA = new ChartXY({ container: dom.makeContainer(640, 400), sharedContext });
@@ -65,23 +66,63 @@ test("two differently sized shared charts track backingResizes accurately across
   assert.equal(sharedFake.canvas.height, 400);
   assert.equal(sharedContext.getStats().backingResizes, 1);
 
+  // Smaller chart B reuses the 640x400 backing canvas without resizing and blits its 300x200 sub-rect.
+  sharedLog.length = 0;
   chartB.renderNow();
-  assert.equal(sharedFake.canvas.width, 300);
-  assert.equal(sharedFake.canvas.height, 200);
-  assert.equal(sharedContext.getStats().backingResizes, 2);
+  assert.equal(sharedFake.canvas.width, 640);
+  assert.equal(sharedFake.canvas.height, 400);
+  assert.equal(sharedContext.getStats().backingResizes, 1);
+  const blitB = sharedLog.find((c) => c.name === "ctx2d.drawImage");
+  assert.ok(blitB);
+  assert.deepEqual(blitB!.args, [sharedFake.canvas, 0, 0, 300, 200, 0, 0, 300, 200]);
 
+  // Returning to chart A also triggers zero resizes.
   chartA.renderNow();
   assert.equal(sharedFake.canvas.width, 640);
   assert.equal(sharedFake.canvas.height, 400);
-  assert.equal(sharedContext.getStats().backingResizes, 3);
+  assert.equal(sharedContext.getStats().backingResizes, 1);
 
   // Consecutive renders of A do not resize again.
   chartA.renderNow();
   chartA.renderNow();
-  assert.equal(sharedContext.getStats().backingResizes, 3);
+  assert.equal(sharedContext.getStats().backingResizes, 1);
 
   chartA.dispose();
   chartB.dispose();
+  sharedContext.dispose();
+});
+
+test("smaller shared chart aligns heatmap, spectrogram, and line viewports to backing drawingBufferHeight", (t) => {
+  const sharedLog: SharedGLCall[] = [];
+  const dom = sharedChartDocument(t, { dpr: 1, sharedLog });
+  const sharedFake = createFakeWebGLCanvas({ width: 300, height: 150, sharedLog });
+  const sharedContext = new SharedWebGLContext({ canvas: sharedFake.canvas });
+
+  const large = new ChartXY({ container: dom.makeContainer(800, 600), sharedContext });
+  large.addLineSeries().appendSamples({ x: [0, 1], y: [0, 1] });
+  large.renderNow();
+  assert.equal(sharedFake.canvas.width, 800);
+  assert.equal(sharedFake.canvas.height, 600);
+
+  const small = new ChartXY({ container: dom.makeContainer(320, 200), sharedContext });
+  const hm = small.addHeatmapGridSeries({ columns: 2, rows: 2 });
+  hm.invalidateIntensityValues([[0.2, 0.8], [0.4, 0.9]]);
+  small.addLineSeries().appendSamples({ x: [0, 1], y: [0, 1] });
+
+  sharedLog.length = 0;
+  small.renderNow();
+  const plot = (small as any).plot;
+  const expectedY = Math.round(600 - (plot.top + plot.height));
+  const viewports = sharedLog.filter((c) => c.name === "viewport");
+  assert.ok(
+    viewports.some((v) => v.args[1] === expectedY),
+    `expected renderer viewport y=${expectedY} relative to backingHeight=600, saw ${JSON.stringify(viewports.map((v) => v.args))}`,
+  );
+  const blit = sharedLog.find((c) => c.name === "ctx2d.drawImage");
+  assert.deepEqual(blit?.args, [sharedFake.canvas, 0, 0, 320, 200, 0, 0, 320, 200]);
+
+  small.dispose();
+  large.dispose();
   sharedContext.dispose();
 });
 
@@ -193,7 +234,9 @@ test("shared ChartXY preserves previous 2D frame while lost (unchanged size) and
   chart.renderNow();
   assert.equal(sharedContext.getStats().blits, 2);
   assert.equal(sharedFake.canvas.width, 500);
-  assert.equal(sharedFake.canvas.height, 260);
+  assert.equal(sharedFake.canvas.height, 300);
+  const restoreBlit = dataCanvas.drawing.calls.filter((c: any) => c.name === "drawImage").at(-1);
+  assert.deepEqual(restoreBlit?.args, [sharedFake.canvas, 0, 0, 500, 260, 0, 0, 500, 260]);
 
   chart.dispose();
   sharedContext.dispose();

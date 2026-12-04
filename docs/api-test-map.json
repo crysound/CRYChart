@@ -2409,11 +2409,14 @@
         "tests/interval-max.test.ts::reversed manual interval preserves direction and center",
         "tests/interval-max.test.ts::wheel policy caps scale before anchor arithmetic and repeated cap stays exact",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
+        "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
+        "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
         "tests/line-display-integration.test.ts::automatic dense view excludes transparent strokes, areas and unbounded retention",
         "tests/line-display-integration.test.ts::dense bounded stream view keeps raw precision, spikes and gaps through wrap and zoom",
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
+        "tests/line-display-integration.test.ts::repeated non-summary resource-limit fallback memoizes key and avoids rebuilding display cache every frame",
         "tests/line-inactive-retention.test.ts::default real Chart VBO reuse keeps geometry exact and bounds inactive ownership lifetime",
         "tests/mesh-public-api.test.ts::3D surface cursor resolves retained finite nodes and respects visibility cursor and disposal",
         "tests/model-transform-3d.test.ts::model location stays in axis coordinates while bounding volume and scale change world extents",
@@ -2487,6 +2490,11 @@
         "tests/series-line-blocks.test.ts::experimental series blocks fall back for unsupported styles and cannot trust hidden invalid X",
         "tests/series-line-blocks.test.ts::explicit block preparation releases whole-history projection, preserves every source row and advances only the tail",
         "tests/series-public-api.test.ts::cursor hit helper preserves computed axes distances and metadata while fill resolution respects transparency",
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
+        "tests/spectrogram-series.test.ts::SpectrogramTileStore enforces tileColumns <= 4096 and Canvas2D fallback renders cleanly",
         "tests/streaming-line-default-admission.test.ts::fractional positive solid widths retain exact style and unchanged view reuses projected pages",
         "tests/streaming-line-default-admission.test.ts::ordinary default 1.5px line admits a dense not-yet-full F64 stream at DPR1.75",
         "tests/streaming-line-default-admission.test.ts::transparent, dashed, area, nonmonotone and zoomed-in paths retain the original fallback",
@@ -4202,6 +4210,7 @@
         "tests/series-public-api.test.ts::series array aliases retain samples and binding revisions track mappings rather than appended data",
         "tests/series-public-values.test.ts::public point series fields expose applied materials rotations source ownership visibility and cursor state",
         "tests/shared-webgl-chart.test.ts::Chart3D rejects sharedContext with UnsupportedFeatureError and keeps default behavior unchanged",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/spline-default-points.test.ts::unmeasured inherited factories preserve old point defaults",
         "tests/style-public-values.test.ts::all exported point shape constants and public 3D point style fields survive packet preparation without data replacement"
       ]
@@ -4293,6 +4302,7 @@
         "tests/series-public-api.test.ts::series array aliases retain samples and binding revisions track mappings rather than appended data",
         "tests/series-public-values.test.ts::public point series fields expose applied materials rotations source ownership visibility and cursor state",
         "tests/shared-webgl-chart.test.ts::Chart3D rejects sharedContext with UnsupportedFeatureError and keeps default behavior unchanged",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/spline-default-points.test.ts::unmeasured inherited factories preserve old point defaults",
         "tests/style-public-values.test.ts::all exported point shape constants and public 3D point style fields survive packet preparation without data replacement"
       ]
@@ -4450,7 +4460,7 @@
       "paths": [
         "Chart3D.getRenderStats"
       ],
-      "signature": "bdec18ee073c0961a8c33c3452398858c4d50169c67ce0ab4a066d52ac02e093",
+      "signature": "79d7f9b7ce4a570d0c35b8c0051aa9d5d832f6ae45914ecd4f56bfed82fad74b",
       "status": "mapped",
       "scenarios": [
         "tests/chart-public-api-map.test.ts::3D camera diagnostics zoom policy and axis publication preserve requested source ranges",
@@ -4879,7 +4889,8 @@
         "tests/render-heatmap.test.ts::acknowledged heatmap patches upload their union once while hidden and whole-grid changes stay safe",
         "tests/series-public-api.test.ts::heatmap interpolation palette range cursor formatting and scrolling offsets preserve scalar data",
         "tests/series-public-values.test.ts::public heatmap fields distinguish fixed and scrolling domains and retain wireframe and axis ownership",
-        "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas"
+        "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
+        "tests/shared-webgl-chart.test.ts::smaller shared chart aligns heatmap, spectrogram, and line viewports to backing drawingBufferHeight"
       ]
     },
     {
@@ -5095,12 +5106,15 @@
         "tests/legend-disposed-hover.test.ts::disposing a legend with a living hovered series still restores its exact previous highlight",
         "tests/legend-disposed-hover.test.ts::disposing only the hovered real series removes its entry and subscriptions without destroying its chart or sibling",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
+        "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
+        "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
         "tests/line-display-integration.test.ts::automatic dense view excludes transparent strokes, areas and unbounded retention",
         "tests/line-display-integration.test.ts::dense bounded stream view keeps raw precision, spikes and gaps through wrap and zoom",
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::display options reject invalid pixel limits and sparse source falls back without fabricated reduction",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
+        "tests/line-display-integration.test.ts::repeated non-summary resource-limit fallback memoizes key and avoids rebuilding display cache every frame",
         "tests/line-inactive-retention.test.ts::default real Chart VBO reuse keeps geometry exact and bounds inactive ownership lifetime",
         "tests/line-palette-3d.test.ts::public XY extrema and last point reflect retained raw samples including a final extreme",
         "tests/map-icon-legend-public-api.test.ts::legend event tokens focus behavior toggles and hit testing follow the laid out entry bounds",
@@ -5150,7 +5164,8 @@
         "tests/shared-webgl-chart.test.ts::shared ChartXY preserves previous 2D frame while lost (unchanged size) and redraws at new size if resized then restored",
         "tests/shared-webgl-chart.test.ts::shared ChartXY renderNow follows resize -> baseline -> clear -> draw -> 2D drawImage order",
         "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
-        "tests/shared-webgl-chart.test.ts::two differently sized shared charts track backingResizes accurately across A, B, A and A, A",
+        "tests/shared-webgl-chart.test.ts::smaller shared chart aligns heatmap, spectrogram, and line viewports to backing drawingBufferHeight",
+        "tests/shared-webgl-chart.test.ts::two differently sized shared charts use high-water-mark backing without thrashing across A, B, A and A, A",
         "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
         "tests/spline-default-points.test.ts::non-Spline defaults retain unmeasured policies except public-probed Point size7",
         "tests/ui-public-values.test.ts::public cursor grid and marker fields agree with drawing policies and legend row height controls total layout",
@@ -5366,6 +5381,25 @@
         "tests/geometry-handle-styles.test.ts::segment handles update numeric bounds, drawing visibility and disposal subscriptions",
         "tests/geometry-public-api.test.ts::geometry styles handles and copied figure dimensions preserve source ownership and real bounds",
         "tests/series-highlight.test.ts::Unimplemented geometry highlight rendering cannot start an invisible animation loop"
+      ]
+    },
+    {
+      "id": "ChartXY.addSpectrogramSeries",
+      "kind": "method",
+      "source": "src/chart.ts",
+      "paths": [
+        "Chart3D.addSpectrogramSeries",
+        "ChartXY.addSpectrogramSeries",
+        "Polar.addSpectrogramSeries"
+      ],
+      "signature": "52a95716e1877ab40f54d84a544803b7d867075222b397420e3e8ca45538a644",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
+        "tests/spectrogram-series.test.ts::SpectrogramTileStore enforces tileColumns <= 4096 and Canvas2D fallback renders cleanly"
       ]
     },
     {
@@ -5596,6 +5630,9 @@
         "tests/series-highlight.test.ts::Block/display highlights derive only uniform color and high=0 returns cached packets",
         "tests/series-highlight.test.ts::Histogram rectangle Canvas highlight preserves geometry, per-item fill, transparent gaps and exact restore",
         "tests/series-public-api.test.ts::cursor hit helper preserves computed axes distances and metadata while fill resolution respects transparency",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramTileStore enforces tileColumns <= 4096 and Canvas2D fallback renders cleanly",
         "tests/streaming-line-default-admission.test.ts::fractional positive solid widths retain exact style and unchanged view reuses projected pages",
         "tests/streaming-line-default-admission.test.ts::ordinary default 1.5px line admits a dense not-yet-full F64 stream at DPR1.75",
         "tests/streaming-line-default-admission.test.ts::transparent, dashed, area, nonmonotone and zoomed-in paths retain the original fallback",
@@ -5763,6 +5800,9 @@
         "tests/series-highlight.test.ts::Histogram rectangle Canvas highlight preserves geometry, per-item fill, transparent gaps and exact restore",
         "tests/series-public-api.test.ts::cursor hit helper preserves computed axes distances and metadata while fill resolution respects transparency",
         "tests/series-public-values.test.ts::public heatmap fields distinguish fixed and scrolling domains and retain wireframe and axis ownership",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramTileStore enforces tileColumns <= 4096 and Canvas2D fallback renders cleanly",
         "tests/streaming-line-default-admission.test.ts::fractional positive solid widths retain exact style and unchanged view reuses projected pages",
         "tests/streaming-line-default-admission.test.ts::ordinary default 1.5px line admits a dense not-yet-full F64 stream at DPR1.75",
         "tests/streaming-line-default-admission.test.ts::transparent, dashed, area, nonmonotone and zoomed-in paths retain the original fallback",
@@ -6135,12 +6175,15 @@
         "tests/legend-disposed-hover.test.ts::disposing a legend with a living hovered series still restores its exact previous highlight",
         "tests/legend-disposed-hover.test.ts::disposing only the hovered real series removes its entry and subscriptions without destroying its chart or sibling",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
+        "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
+        "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
         "tests/line-display-integration.test.ts::automatic dense view excludes transparent strokes, areas and unbounded retention",
         "tests/line-display-integration.test.ts::dense bounded stream view keeps raw precision, spikes and gaps through wrap and zoom",
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::display options reject invalid pixel limits and sparse source falls back without fabricated reduction",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
+        "tests/line-display-integration.test.ts::repeated non-summary resource-limit fallback memoizes key and avoids rebuilding display cache every frame",
         "tests/line-inactive-retention.test.ts::default real Chart VBO reuse keeps geometry exact and bounds inactive ownership lifetime",
         "tests/line-palette-3d.test.ts::public XY extrema and last point reflect retained raw samples including a final extreme",
         "tests/map-icon-legend-public-api.test.ts::legend event tokens focus behavior toggles and hit testing follow the laid out entry bounds",
@@ -6239,7 +6282,8 @@
         "tests/shared-webgl-chart.test.ts::shared ChartXY renderNow follows resize -> baseline -> clear -> draw -> 2D drawImage order",
         "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
         "tests/shared-webgl-chart.test.ts::shared canvas webglcontextrestored triggers crychartcontextrestored and queues a rAF frame",
-        "tests/shared-webgl-chart.test.ts::two differently sized shared charts track backingResizes accurately across A, B, A and A, A",
+        "tests/shared-webgl-chart.test.ts::smaller shared chart aligns heatmap, spectrogram, and line viewports to backing drawingBufferHeight",
+        "tests/shared-webgl-chart.test.ts::two differently sized shared charts use high-water-mark backing without thrashing across A, B, A and A, A",
         "tests/shared-webgl-offscreen.test.ts::cullOffscreen: false does not construct an IntersectionObserver",
         "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
         "tests/shared-webgl-offscreen.test.ts::going offscreen cancels a pending rAF and reschedules one frame upon re-entering viewport",
@@ -6247,6 +6291,11 @@
         "tests/shared-webgl-offscreen.test.ts::offscreen shared chart skips scheduling rAF on invalidate",
         "tests/shared-webgl-offscreen.test.ts::offscreenCharts stats and observer unobserve/disconnect lifecycle are cleaned up properly",
         "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state",
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
+        "tests/spectrogram-series.test.ts::SpectrogramTileStore enforces tileColumns <= 4096 and Canvas2D fallback renders cleanly",
         "tests/spline-default-points.test.ts::custom Palette实际传入活跃索引且getter是返回的同一对象",
         "tests/spline-default-points.test.ts::non-Spline defaults retain unmeasured policies except public-probed Point size7",
         "tests/spline-default-points.test.ts::完整custom Theme直接对象优先且不被dataColors改写",
@@ -6568,12 +6617,15 @@
         "tests/legend-disposed-hover.test.ts::disposing a legend with a living hovered series still restores its exact previous highlight",
         "tests/legend-disposed-hover.test.ts::disposing only the hovered real series removes its entry and subscriptions without destroying its chart or sibling",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
+        "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
+        "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
         "tests/line-display-integration.test.ts::automatic dense view excludes transparent strokes, areas and unbounded retention",
         "tests/line-display-integration.test.ts::dense bounded stream view keeps raw precision, spikes and gaps through wrap and zoom",
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::display options reject invalid pixel limits and sparse source falls back without fabricated reduction",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
+        "tests/line-display-integration.test.ts::repeated non-summary resource-limit fallback memoizes key and avoids rebuilding display cache every frame",
         "tests/line-inactive-retention.test.ts::default real Chart VBO reuse keeps geometry exact and bounds inactive ownership lifetime",
         "tests/line-palette-3d.test.ts::public XY extrema and last point reflect retained raw samples including a final extreme",
         "tests/map-icon-legend-public-api.test.ts::legend event tokens focus behavior toggles and hit testing follow the laid out entry bounds",
@@ -6678,7 +6730,8 @@
         "tests/shared-webgl-chart.test.ts::shared ChartXY renderNow follows resize -> baseline -> clear -> draw -> 2D drawImage order",
         "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
         "tests/shared-webgl-chart.test.ts::shared canvas webglcontextrestored triggers crychartcontextrestored and queues a rAF frame",
-        "tests/shared-webgl-chart.test.ts::two differently sized shared charts track backingResizes accurately across A, B, A and A, A",
+        "tests/shared-webgl-chart.test.ts::smaller shared chart aligns heatmap, spectrogram, and line viewports to backing drawingBufferHeight",
+        "tests/shared-webgl-chart.test.ts::two differently sized shared charts use high-water-mark backing without thrashing across A, B, A and A, A",
         "tests/shared-webgl-offscreen.test.ts::cullOffscreen: false does not construct an IntersectionObserver",
         "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
         "tests/shared-webgl-offscreen.test.ts::going offscreen cancels a pending rAF and reschedules one frame upon re-entering viewport",
@@ -6686,6 +6739,11 @@
         "tests/shared-webgl-offscreen.test.ts::offscreen shared chart skips scheduling rAF on invalidate",
         "tests/shared-webgl-offscreen.test.ts::offscreenCharts stats and observer unobserve/disconnect lifecycle are cleaned up properly",
         "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state",
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
+        "tests/spectrogram-series.test.ts::SpectrogramTileStore enforces tileColumns <= 4096 and Canvas2D fallback renders cleanly",
         "tests/spline-default-points.test.ts::custom Palette实际传入活跃索引且getter是返回的同一对象",
         "tests/spline-default-points.test.ts::non-Spline defaults retain unmeasured policies except public-probed Point size7",
         "tests/spline-default-points.test.ts::完整custom Theme直接对象优先且不被dataColors改写",
@@ -6824,7 +6882,7 @@
         "ChartXY.engine.getRenderStats",
         "Polar.engine.getRenderStats"
       ],
-      "signature": "1f1b0d87167c053601eac6060150785b326cd82242519d9442f1009aa5b53a3f",
+      "signature": "36ed26f47d92cbadf152b699beeb9fce3e43548738d67d7bbb1232db5d781dac",
       "status": "mapped",
       "scenarios": [
         "tests/engine-public-api.test.ts::engine object methods delegate to the owning chart and dispose all engine owned icons"
@@ -7239,11 +7297,14 @@
         "tests/interval-max.test.ts::reversed manual interval preserves direction and center",
         "tests/interval-max.test.ts::wheel policy caps scale before anchor arithmetic and repeated cap stays exact",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
+        "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
+        "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
         "tests/line-display-integration.test.ts::automatic dense view excludes transparent strokes, areas and unbounded retention",
         "tests/line-display-integration.test.ts::dense bounded stream view keeps raw precision, spikes and gaps through wrap and zoom",
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
+        "tests/line-display-integration.test.ts::repeated non-summary resource-limit fallback memoizes key and avoids rebuilding display cache every frame",
         "tests/line-inactive-retention.test.ts::default real Chart VBO reuse keeps geometry exact and bounds inactive ownership lifetime",
         "tests/mesh-public-api.test.ts::3D series styles axes event removal and disposal affect packets and chart membership",
         "tests/opentest-monitor-heavy-contract.test.ts::Scope has two actual replace-frame lines on ordinary X, while six scalar contexts retain high-precision X",
@@ -7267,6 +7328,8 @@
         "tests/series-attributes.test.ts::point LUT values and style buffers are cached during viewport changes",
         "tests/series-line-blocks.test.ts::experimental series blocks fall back for unsupported styles and cannot trust hidden invalid X",
         "tests/series-line-blocks.test.ts::explicit block preparation releases whole-history projection, preserves every source row and advances only the tail",
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/stroke-geometry.test.ts::spline render geometry caches separately from original samples used by cursor and point markers",
         "tests/viewport-culling.test.ts::culling keeps thick markers at the boundary and lines crossing a viewport",
         "tests/viewport-culling.test.ts::offscreen precision blocks retain data but avoid projection until entering the viewport",
@@ -7333,11 +7396,14 @@
         "tests/heatmap-solve-boundary.test.ts::scrolling negative-step public endpoints retain their observed direction",
         "tests/heatmap-solve-boundary.test.ts::scrolling public queries clamp the first retained sample and transverse edge but never invent future samples",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
+        "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
+        "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
         "tests/line-display-integration.test.ts::automatic dense view excludes transparent strokes, areas and unbounded retention",
         "tests/line-display-integration.test.ts::dense bounded stream view keeps raw precision, spikes and gaps through wrap and zoom",
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
+        "tests/line-display-integration.test.ts::repeated non-summary resource-limit fallback memoizes key and avoids rebuilding display cache every frame",
         "tests/line-inactive-retention.test.ts::default real Chart VBO reuse keeps geometry exact and bounds inactive ownership lifetime",
         "tests/mesh-public-api.test.ts::3D series styles axes event removal and disposal affect packets and chart membership",
         "tests/opentest-monitor-heavy-contract.test.ts::Scope has two actual replace-frame lines on ordinary X, while six scalar contexts retain high-precision X",
@@ -7360,6 +7426,8 @@
         "tests/rolling-line-render.test.ts::small, not-full and non-WebGL lines keep the normal draw packet path",
         "tests/series-line-blocks.test.ts::experimental series blocks fall back for unsupported styles and cannot trust hidden invalid X",
         "tests/series-line-blocks.test.ts::explicit block preparation releases whole-history projection, preserves every source row and advances only the tail",
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/viewport-culling.test.ts::culling keeps thick markers at the boundary and lines crossing a viewport",
         "tests/viewport-culling.test.ts::offscreen precision blocks retain data but avoid projection until entering the viewport",
         "tests/xy-default-raw-fit.test.ts::Legacy compatibility: explicit XY fit margins retain padding instead of using the new default policy",
@@ -7433,7 +7501,7 @@
         "ChartXY.getRenderStats",
         "Polar.getRenderStats"
       ],
-      "signature": "1f1b0d87167c053601eac6060150785b326cd82242519d9442f1009aa5b53a3f",
+      "signature": "36ed26f47d92cbadf152b699beeb9fce3e43548738d67d7bbb1232db5d781dac",
       "status": "mapped",
       "scenarios": [
         "tests/opentest-monitor-heavy-contract.test.ts::Scope has two actual replace-frame lines on ordinary X, while six scalar contexts retain high-precision X",
@@ -7443,7 +7511,8 @@
         "tests/shared-webgl-chart.test.ts::shared ChartXY renderNow follows resize -> baseline -> clear -> draw -> 2D drawImage order",
         "tests/shared-webgl-entry.test.ts::charts created under shared cryChart can opt out via sharedContext: null or renderer: canvas2d",
         "tests/shared-webgl-entry.test.ts::createCRYChartAdapter forwards sharedContext to its underlying ChartXY",
-        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D"
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D",
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats"
       ]
     },
     {
@@ -7973,11 +8042,16 @@
         "tests/shared-webgl-chart.test.ts::shared ChartXY renderNow follows resize -> baseline -> clear -> draw -> 2D drawImage order",
         "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
         "tests/shared-webgl-chart.test.ts::shared canvas webglcontextrestored triggers crychartcontextrestored and queues a rAF frame",
-        "tests/shared-webgl-chart.test.ts::two differently sized shared charts track backingResizes accurately across A, B, A and A, A",
+        "tests/shared-webgl-chart.test.ts::smaller shared chart aligns heatmap, spectrogram, and line viewports to backing drawingBufferHeight",
+        "tests/shared-webgl-chart.test.ts::two differently sized shared charts use high-water-mark backing without thrashing across A, B, A and A, A",
         "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
         "tests/shared-webgl-offscreen.test.ts::missing global IntersectionObserver works without error as if culling is disabled",
         "tests/shared-webgl-offscreen.test.ts::offscreen shared chart skips scheduling rAF on invalidate",
         "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state",
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
+        "tests/spectrogram-series.test.ts::SpectrogramTileStore enforces tileColumns <= 4096 and Canvas2D fallback renders cleanly",
         "tests/tdf-cursor-format.test.ts::consumer fourth-row override and hidden titles keep their structure, rich cell styles and exact raw input",
         "tests/tdf-cursor-format.test.ts::finite heat header uses the hit LUT color and one-decimal display without changing the hit or source intensity",
         "tests/tdf-cursor-format.test.ts::heatmap default value rows carry the active LUT units for finite, zero and missing values",
@@ -8649,7 +8723,9 @@
         "tests/native-cursor-chart.test.ts::TDF native hits expose NaN holes and zero dB with absolute streaming indexes and cell centers",
         "tests/native-cursor-chart.test.ts::native line solving keeps original values, ignores NaN gaps, and finds a closer screen point beyond the nearest X",
         "tests/native-cursor-chart.test.ts::observed progressive X and Y nearest modes preserve their designated plane and series-level NaN samples",
-        "tests/series-public-api.test.ts::cursor hit helper preserves computed axes distances and metadata while fill resolution respects transparency"
+        "tests/series-public-api.test.ts::cursor hit helper preserves computed axes distances and metadata while fill resolution respects transparency",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
       ]
     },
     {
@@ -9154,11 +9230,14 @@
         "tests/heatmap-wireframe.test.ts::Canvas emptyLine and documented highPrecision boundary leave no grid strokes",
         "tests/heatmap-wireframe.test.ts::XY packet carries actual normalized style and high precision keeps public unsupported boundary",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
+        "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
+        "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
         "tests/line-display-integration.test.ts::automatic dense view excludes transparent strokes, areas and unbounded retention",
         "tests/line-display-integration.test.ts::dense bounded stream view keeps raw precision, spikes and gaps through wrap and zoom",
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
+        "tests/line-display-integration.test.ts::repeated non-summary resource-limit fallback memoizes key and avoids rebuilding display cache every frame",
         "tests/line-inactive-retention.test.ts::default real Chart VBO reuse keeps geometry exact and bounds inactive ownership lifetime",
         "tests/line-palette-3d.test.ts::3D palette data gaps remain gaps and inconsistent lengths fail explicitly",
         "tests/line-palette-3d.test.ts::3D palette transitions interpolate all three coordinates without changing raw value boundaries",
@@ -9240,6 +9319,8 @@
         "tests/series-public-values.test.ts::public point series fields expose applied materials rotations source ownership visibility and cursor state",
         "tests/shared-webgl-chart.test.ts::captureFrame composites underlay, data canvas, and overlay in shared mode",
         "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/spline-default-points.test.ts::custom Palette实际传入活跃索引且getter是返回的同一对象",
         "tests/spline-default-points.test.ts::完整custom Theme直接对象优先且不被dataColors改写",
         "tests/streaming-line-default-admission.test.ts::fractional positive solid widths retain exact style and unchanged view reuses projected pages",
@@ -10989,11 +11070,14 @@
         "tests/line-display-cache.test.ts::small per-channel Y ranges omit unnecessary smooth-turn neighbors while retaining source extrema",
         "tests/line-display-cache.test.ts::sparse zoom returns every real sample and keeps only original join halos",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
+        "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
+        "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
         "tests/line-display-integration.test.ts::automatic dense view excludes transparent strokes, areas and unbounded retention",
         "tests/line-display-integration.test.ts::dense bounded stream view keeps raw precision, spikes and gaps through wrap and zoom",
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
+        "tests/line-display-integration.test.ts::repeated non-summary resource-limit fallback memoizes key and avoids rebuilding display cache every frame",
         "tests/line-inactive-retention.test.ts::default real Chart VBO reuse keeps geometry exact and bounds inactive ownership lifetime",
         "tests/monitor-192k-perf.test.ts::P3-WP1: malformed or short paged getPage() responses safely fall back to exact NaN reader semantics",
         "tests/monitor-192k-perf.test.ts::P3-WP1: paged display tree matches dense bit-for-bit across pageSizes, incremental builds, ties, specials, and sub-page ring wraps",
@@ -11211,11 +11295,14 @@
         "tests/line-display-cache.test.ts::small per-channel Y ranges omit unnecessary smooth-turn neighbors while retaining source extrema",
         "tests/line-display-cache.test.ts::sparse zoom returns every real sample and keeps only original join halos",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
+        "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
+        "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
         "tests/line-display-integration.test.ts::automatic dense view excludes transparent strokes, areas and unbounded retention",
         "tests/line-display-integration.test.ts::dense bounded stream view keeps raw precision, spikes and gaps through wrap and zoom",
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
+        "tests/line-display-integration.test.ts::repeated non-summary resource-limit fallback memoizes key and avoids rebuilding display cache every frame",
         "tests/line-inactive-retention.test.ts::default real Chart VBO reuse keeps geometry exact and bounds inactive ownership lifetime",
         "tests/monitor-192k-perf.test.ts::P3-WP1: malformed or short paged getPage() responses safely fall back to exact NaN reader semantics",
         "tests/monitor-192k-perf.test.ts::P3-WP1: paged display tree matches dense bit-for-bit across pageSizes, incremental builds, ties, specials, and sub-page ring wraps",
@@ -11290,11 +11377,14 @@
         "tests/line-display-cache.test.ts::${mode} projection recovery retains summaries, peaks and gaps and resumes incremental updates",
         "tests/line-display-cache.test.ts::irreducible Float32 spacing still falls back after one bounded projection recovery",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
+        "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
+        "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
         "tests/line-display-integration.test.ts::automatic dense view excludes transparent strokes, areas and unbounded retention",
         "tests/line-display-integration.test.ts::dense bounded stream view keeps raw precision, spikes and gaps through wrap and zoom",
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
+        "tests/line-display-integration.test.ts::repeated non-summary resource-limit fallback memoizes key and avoids rebuilding display cache every frame",
         "tests/monitor-192k-perf.test.ts::P3-WP1: malformed or short paged getPage() responses safely fall back to exact NaN reader semantics",
         "tests/monitor-192k-perf.test.ts::P3-WP1: paged display tree matches dense bit-for-bit across pageSizes, incremental builds, ties, specials, and sub-page ring wraps",
         "tests/monitor-192k-perf.test.ts::P3-WP2: direct readers & scratch buffers preserve boundary chunks (empty groups), halos, and multi-run affine seams",
@@ -11744,6 +11834,8 @@
         "tests/line-display-cache.test.ts::small per-channel Y ranges omit unnecessary smooth-turn neighbors while retaining source extrema",
         "tests/line-display-cache.test.ts::sparse zoom returns every real sample and keeps only original join halos",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
+        "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
+        "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
         "tests/line-display-integration.test.ts::dense bounded stream view keeps raw precision, spikes and gaps through wrap and zoom",
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
@@ -12208,11 +12300,14 @@
         "tests/core-data.test.ts::addColumns is atomic, idempotent for existing columns and keeps floating and integer fills distinct",
         "tests/core-data.test.ts::addColumns preserves a wrapped ring, logical indices and automatic X continuation",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
+        "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
+        "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
         "tests/line-display-integration.test.ts::automatic dense view excludes transparent strokes, areas and unbounded retention",
         "tests/line-display-integration.test.ts::dense bounded stream view keeps raw precision, spikes and gaps through wrap and zoom",
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
+        "tests/line-display-integration.test.ts::repeated non-summary resource-limit fallback memoizes key and avoids rebuilding display cache every frame",
         "tests/opentest-monitor-heavy-contract.test.ts::monitor fixture preserves actual auto-X F64 three-column mapping and 60s cap, not an assumed 30s full ring",
         "tests/series-attributes.test.ts::point attributes allocate only when supplied and remain aligned across retained ring wraps",
         "tests/series-readback-flat.test.ts::default PointLineAreaSeries consumes canonical native XY columns used by EQ and framework charts",
@@ -12335,11 +12430,14 @@
         "tests/line-display-cache.test.ts::small per-channel Y ranges omit unnecessary smooth-turn neighbors while retaining source extrema",
         "tests/line-display-cache.test.ts::sparse zoom returns every real sample and keeps only original join halos",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
+        "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
+        "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
         "tests/line-display-integration.test.ts::automatic dense view excludes transparent strokes, areas and unbounded retention",
         "tests/line-display-integration.test.ts::dense bounded stream view keeps raw precision, spikes and gaps through wrap and zoom",
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
+        "tests/line-display-integration.test.ts::repeated non-summary resource-limit fallback memoizes key and avoids rebuilding display cache every frame",
         "tests/monitor-192k-perf.test.ts::P3-WP1: malformed or short paged getPage() responses safely fall back to exact NaN reader semantics",
         "tests/monitor-192k-perf.test.ts::P3-WP1: paged display tree matches dense bit-for-bit across pageSizes, incremental builds, ties, specials, and sub-page ring wraps",
         "tests/monitor-192k-perf.test.ts::P3-WP2: direct readers & scratch buffers preserve boundary chunks (empty groups), halos, and multi-run affine seams",
@@ -15269,6 +15367,7 @@
         "tests/series-public-api.test.ts::heatmap interpolation palette range cursor formatting and scrolling offsets preserve scalar data",
         "tests/series-public-values.test.ts::public heatmap fields distinguish fixed and scrolling domains and retain wireframe and axis ownership",
         "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
+        "tests/shared-webgl-chart.test.ts::smaller shared chart aligns heatmap, spectrogram, and line viewports to backing drawingBufferHeight",
         "tests/tdf-cursor-format.test.ts::consumer fourth-row override and hidden titles keep their structure, rich cell styles and exact raw input",
         "tests/tdf-cursor-format.test.ts::finite heat header uses the hit LUT color and one-decimal display without changing the hit or source intensity",
         "tests/tdf-cursor-format.test.ts::heatmap default value rows carry the active LUT units for finite, zero and missing values",
@@ -16316,6 +16415,8 @@
         "tests/series-attributes.test.ts::point LUT values and style buffers are cached during viewport changes",
         "tests/series-public-api.test.ts::polar heatmap exposes palette and cursor policies independently from source intensities",
         "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/style-public-values.test.ts::palette individual and gradient fill discriminators and references select actual point colors and Canvas gradients",
         "tests/tdf-cursor-format.test.ts::consumer fourth-row override and hidden titles keep their structure, rich cell styles and exact raw input",
         "tests/tdf-cursor-format.test.ts::finite heat header uses the hit LUT color and one-decimal display without changing the hit or source intensity",
@@ -19192,6 +19293,8 @@
         "tests/series-attributes.test.ts::point LUT values and style buffers are cached during viewport changes",
         "tests/series-public-api.test.ts::polar heatmap exposes palette and cursor policies independently from source intensities",
         "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/style-public-values.test.ts::palette individual and gradient fill discriminators and references select actual point colors and Canvas gradients",
         "tests/tdf-cursor-format.test.ts::consumer fourth-row override and hidden titles keep their structure, rich cell styles and exact raw input",
         "tests/tdf-cursor-format.test.ts::finite heat header uses the hit LUT color and one-decimal display without changing the hit or source intensity",
@@ -20658,7 +20761,8 @@
         "tests/shared-webgl-chart.test.ts::shared ChartXY preserves previous 2D frame while lost (unchanged size) and redraws at new size if resized then restored",
         "tests/shared-webgl-chart.test.ts::shared ChartXY renderNow follows resize -> baseline -> clear -> draw -> 2D drawImage order",
         "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
-        "tests/shared-webgl-chart.test.ts::two differently sized shared charts track backingResizes accurately across A, B, A and A, A",
+        "tests/shared-webgl-chart.test.ts::smaller shared chart aligns heatmap, spectrogram, and line viewports to backing drawingBufferHeight",
+        "tests/shared-webgl-chart.test.ts::two differently sized shared charts use high-water-mark backing without thrashing across A, B, A and A, A",
         "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
         "tests/xy-default-raw-fit.test.ts::Legacy compatibility: explicit XY fit margins retain padding instead of using the new default policy",
         "tests/xy-default-raw-fit.test.ts::default XY Y-fit matches observed Native TimeWave ${observed.channel} raw extrema and stays stable",
@@ -20828,10 +20932,13 @@
       "status": "mapped",
       "scenarios": [
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
+        "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
+        "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::display options reject invalid pixel limits and sparse source falls back without fabricated reduction",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
+        "tests/line-display-integration.test.ts::repeated non-summary resource-limit fallback memoizes key and avoids rebuilding display cache every frame",
         "tests/series-highlight.test.ts::Block/display highlights derive only uniform color and high=0 returns cached packets"
       ]
     },
@@ -21410,6 +21517,8 @@
       "status": "mapped",
       "scenarios": [
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
+        "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
+        "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
         "tests/rolling-line-render.test.ts::default 1px bounded growing window reaches the real arena before capacity and preserves uploads, source gaps and first full wrap",
@@ -21438,12 +21547,15 @@
       "status": "mapped",
       "scenarios": [
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
+        "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
+        "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
         "tests/line-display-integration.test.ts::automatic dense view excludes transparent strokes, areas and unbounded retention",
         "tests/line-display-integration.test.ts::dense bounded stream view keeps raw precision, spikes and gaps through wrap and zoom",
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::display options reject invalid pixel limits and sparse source falls back without fabricated reduction",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
+        "tests/line-display-integration.test.ts::repeated non-summary resource-limit fallback memoizes key and avoids rebuilding display cache every frame",
         "tests/rolling-line-render.test.ts::default 1px bounded growing window reaches the real arena before capacity and preserves uploads, source gaps and first full wrap",
         "tests/rolling-line-render.test.ts::default dense full ring reaches the actual arena uploader, preserves GL state through moving/wrapped views and returns to exact blocks on zoom",
         "tests/rolling-line-render.test.ts::external retention shrink or expansion exits default blocks and releases stale projection caches on the normal line path",
@@ -22377,11 +22489,14 @@
         "tests/cursor-multi-hit.test.ts::nearest uses the observed X heading plus one component row and invokes its formatter once",
         "tests/cursor-multi-hit.test.ts::show-all retains both original samples and formats each value with its own axis and units",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
+        "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
+        "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
         "tests/line-display-integration.test.ts::automatic dense view excludes transparent strokes, areas and unbounded retention",
         "tests/line-display-integration.test.ts::dense bounded stream view keeps raw precision, spikes and gaps through wrap and zoom",
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
+        "tests/line-display-integration.test.ts::repeated non-summary resource-limit fallback memoizes key and avoids rebuilding display cache every frame",
         "tests/line-inactive-retention.test.ts::default real Chart VBO reuse keeps geometry exact and bounds inactive ownership lifetime",
         "tests/monitor-20ch-perf.test.ts::WP4: SeriesOptions.columnStorage enables PagedColumns with copy-on-write page sharing for identical yValues/renderYValues",
         "tests/native-cursor-chart.test.ts::observed progressive X and Y nearest modes preserve their designated plane and series-level NaN samples",
@@ -22437,11 +22552,14 @@
         "tests/chart3d-public-projection.test.ts::Z extrema remain exact under finite filtering, ring eviction, replacement and clear",
         "tests/incremental-render.test.ts::clear/replay, wrapped retention and equal-revision dataset rebinding force complete projection",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
+        "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
+        "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
         "tests/line-display-integration.test.ts::automatic dense view excludes transparent strokes, areas and unbounded retention",
         "tests/line-display-integration.test.ts::dense bounded stream view keeps raw precision, spikes and gaps through wrap and zoom",
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
+        "tests/line-display-integration.test.ts::repeated non-summary resource-limit fallback memoizes key and avoids rebuilding display cache every frame",
         "tests/line-inactive-retention.test.ts::default real Chart VBO reuse keeps geometry exact and bounds inactive ownership lifetime",
         "tests/rolling-line-render.test.ts::default full-ring unsupported style, nonmonotonic X, points with area and logarithmic axes fall back without losing samples",
         "tests/rolling-line-render.test.ts::external clear/refill, remap, source replacement and disposal invalidate default block/GPU caches without owning caller data",
@@ -22927,11 +23045,14 @@
         "tests/cursor-multi-hit.test.ts::nearest uses the observed X heading plus one component row and invokes its formatter once",
         "tests/cursor-multi-hit.test.ts::show-all retains both original samples and formats each value with its own axis and units",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
+        "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
+        "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
         "tests/line-display-integration.test.ts::automatic dense view excludes transparent strokes, areas and unbounded retention",
         "tests/line-display-integration.test.ts::dense bounded stream view keeps raw precision, spikes and gaps through wrap and zoom",
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
+        "tests/line-display-integration.test.ts::repeated non-summary resource-limit fallback memoizes key and avoids rebuilding display cache every frame",
         "tests/line-inactive-retention.test.ts::default real Chart VBO reuse keeps geometry exact and bounds inactive ownership lifetime",
         "tests/opentest-monitor-heavy-contract.test.ts::Scope has two actual replace-frame lines on ordinary X, while six scalar contexts retain high-precision X",
         "tests/opentest-monitor-heavy-contract.test.ts::actual monitored acquired/filtered class uses two F32 active channels and two empty hidden interpolation companions",
@@ -23172,6 +23293,7 @@
         "tests/series-public-api.test.ts::polar series factory variants retain raw polar data and formatter highlight lifecycle",
         "tests/series-public-values.test.ts::public polar fields preserve chart ownership dimensions data orientation and angular intensity addressing",
         "tests/shared-webgl-chart.test.ts::Polar chart shares the same WebGL2 context and presents to its 2D data canvas",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/spline-default-points.test.ts::unmeasured inherited factories preserve old point defaults"
       ]
     },
@@ -23234,6 +23356,7 @@
         "tests/series-public-api.test.ts::polar series factory variants retain raw polar data and formatter highlight lifecycle",
         "tests/series-public-values.test.ts::public polar fields preserve chart ownership dimensions data orientation and angular intensity addressing",
         "tests/shared-webgl-chart.test.ts::Polar chart shares the same WebGL2 context and presents to its 2D data canvas",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/spline-default-points.test.ts::unmeasured inherited factories preserve old point defaults"
       ]
     },
@@ -26121,15 +26244,16 @@
         "tests/shared-webgl-chart.test.ts::shared ChartXY renderNow follows resize -> baseline -> clear -> draw -> 2D drawImage order",
         "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
         "tests/shared-webgl-chart.test.ts::shared canvas webglcontextrestored triggers crychartcontextrestored and queues a rAF frame",
-        "tests/shared-webgl-chart.test.ts::two differently sized shared charts track backingResizes accurately across A, B, A and A, A",
+        "tests/shared-webgl-chart.test.ts::smaller shared chart aligns heatmap, spectrogram, and line viewports to backing drawingBufferHeight",
+        "tests/shared-webgl-chart.test.ts::two differently sized shared charts use high-water-mark backing without thrashing across A, B, A and A, A",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext acquires WebGL2 lazily once with exact context attributes",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose preserves externally owned canvas and enforces exclusive active binding",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose releases internal canvas, rejects further registration, and is idempotent",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext grows backing canvas on high-water-mark without shrinking and blits exact sub-rect",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext handles unavailable WebGL2, throwing getContext, and missing document",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext present guards skip drawImage on invalid state, dimension mismatch, or null ctx",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext presents synchronously after drawArrays with copy composite mode",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext resets complete WebGL2 baseline before each chart draw and ends on TEXTURE0",
-        "tests/shared-webgl-context.test.ts::SharedWebGLContext resizes shared canvas only when pixel dimensions change and clamps to 1x1",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext tracks webglcontextlost and webglcontextrestored events",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext validates constructor options and internal core lookup",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext.getStats returns the exact documented key set",
@@ -26171,15 +26295,16 @@
         "tests/shared-webgl-chart.test.ts::shared ChartXY renderNow follows resize -> baseline -> clear -> draw -> 2D drawImage order",
         "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
         "tests/shared-webgl-chart.test.ts::shared canvas webglcontextrestored triggers crychartcontextrestored and queues a rAF frame",
-        "tests/shared-webgl-chart.test.ts::two differently sized shared charts track backingResizes accurately across A, B, A and A, A",
+        "tests/shared-webgl-chart.test.ts::smaller shared chart aligns heatmap, spectrogram, and line viewports to backing drawingBufferHeight",
+        "tests/shared-webgl-chart.test.ts::two differently sized shared charts use high-water-mark backing without thrashing across A, B, A and A, A",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext acquires WebGL2 lazily once with exact context attributes",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose preserves externally owned canvas and enforces exclusive active binding",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose releases internal canvas, rejects further registration, and is idempotent",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext grows backing canvas on high-water-mark without shrinking and blits exact sub-rect",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext handles unavailable WebGL2, throwing getContext, and missing document",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext present guards skip drawImage on invalid state, dimension mismatch, or null ctx",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext presents synchronously after drawArrays with copy composite mode",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext resets complete WebGL2 baseline before each chart draw and ends on TEXTURE0",
-        "tests/shared-webgl-context.test.ts::SharedWebGLContext resizes shared canvas only when pixel dimensions change and clamps to 1x1",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext tracks webglcontextlost and webglcontextrestored events",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext.getStats returns the exact documented key set",
         "tests/shared-webgl-entry.test.ts::createCRYChartAdapter forwards sharedContext to its underlying ChartXY",
@@ -26236,12 +26361,12 @@
         "tests/shared-webgl-chart.test.ts::Polar chart shares the same WebGL2 context and presents to its 2D data canvas",
         "tests/shared-webgl-chart.test.ts::disposing a shared chart unregisters it and removes its shared canvas listeners without affecting siblings",
         "tests/shared-webgl-chart.test.ts::shared ChartXY preserves previous 2D frame while lost (unchanged size) and redraws at new size if resized then restored",
-        "tests/shared-webgl-chart.test.ts::two differently sized shared charts track backingResizes accurately across A, B, A and A, A",
+        "tests/shared-webgl-chart.test.ts::two differently sized shared charts use high-water-mark backing without thrashing across A, B, A and A, A",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext acquires WebGL2 lazily once with exact context attributes",
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext grows backing canvas on high-water-mark without shrinking and blits exact sub-rect",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext handles unavailable WebGL2, throwing getContext, and missing document",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext present guards skip drawImage on invalid state, dimension mismatch, or null ctx",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext presents synchronously after drawArrays with copy composite mode",
-        "tests/shared-webgl-context.test.ts::SharedWebGLContext resizes shared canvas only when pixel dimensions change and clamps to 1x1",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext tracks webglcontextlost and webglcontextrestored events",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext.getStats returns the exact documented key set",
         "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
@@ -27013,11 +27138,14 @@
         "tests/hierarchy.test.ts::focused sunburst retains the parent annulus, radial labels and an operable header return",
         "tests/hierarchy.test.ts::funnel slice mutation, visibility and style affect actual drawing and stale handles expire",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
+        "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
+        "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
         "tests/line-display-integration.test.ts::automatic dense view excludes transparent strokes, areas and unbounded retention",
         "tests/line-display-integration.test.ts::dense bounded stream view keeps raw precision, spikes and gaps through wrap and zoom",
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
+        "tests/line-display-integration.test.ts::repeated non-summary resource-limit fallback memoizes key and avoids rebuilding display cache every frame",
         "tests/line-inactive-retention.test.ts::default real Chart VBO reuse keeps geometry exact and bounds inactive ownership lifetime",
         "tests/map-icon-legend-public-api.test.ts::map overlay aliases retain owned geographic data and clear or remove only the intended series",
         "tests/map-public-values.test.ts::public map overlay fields expose owned geographic series revisions materials visibility and disposal used by the renderer",
@@ -27286,11 +27414,14 @@
         "tests/heatmap-wireframe.test.ts::Canvas emptyLine and documented highPrecision boundary leave no grid strokes",
         "tests/heatmap-wireframe.test.ts::XY packet carries actual normalized style and high precision keeps public unsupported boundary",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
+        "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
+        "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
         "tests/line-display-integration.test.ts::automatic dense view excludes transparent strokes, areas and unbounded retention",
         "tests/line-display-integration.test.ts::dense bounded stream view keeps raw precision, spikes and gaps through wrap and zoom",
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
         "tests/line-display-integration.test.ts::display integration keeps complete raw readback and bounds while publishing reduced diagnostic packets",
         "tests/line-display-integration.test.ts::explicit display view preserves ordinary translucent raster and complete source geometry",
+        "tests/line-display-integration.test.ts::repeated non-summary resource-limit fallback memoizes key and avoids rebuilding display cache every frame",
         "tests/line-inactive-retention.test.ts::default real Chart VBO reuse keeps geometry exact and bounds inactive ownership lifetime",
         "tests/map-icon-legend-public-api.test.ts::map overlay aliases retain owned geographic data and clear or remove only the intended series",
         "tests/map-icon-legend-public-api.test.ts::map region keys selection styles and explicit view preserve source features and projection round trips",
@@ -28271,6 +28402,771 @@
       "scenarios": [
         "tests/bar-pointer-visual.test.ts::hidden chart emits no bar paint and visible restore keeps the original data",
         "tests/specialty-public-values.test.ts::public specialty panel and gauge fields reflect applied theme title layout interval units visibility and disposal"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.appendColumns",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.appendColumns"
+      ],
+      "signature": "6b8e68d96c778c1745d0a93e5d3ff7993d237f8ab2559ead7b494c4df5384a8a",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
+        "tests/spectrogram-series.test.ts::SpectrogramTileStore enforces tileColumns <= 4096 and Canvas2D fallback renders cleanly"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.bounds",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.bounds"
+      ],
+      "signature": "e0bb6f0673a4fdedb61492440d399ad6cdcd72441d5c3c6c8031cbbfb6b84d3a",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.clear",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.clear"
+      ],
+      "signature": "fdd865e0a13ccc3a3b6975930d19f95069507109fad4670d5fb0a397e338090a",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.clearDetailWindow",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.clearDetailWindow"
+      ],
+      "signature": "fdd865e0a13ccc3a3b6975930d19f95069507109fad4670d5fb0a397e338090a",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.clearOverview",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.clearOverview"
+      ],
+      "signature": "fdd865e0a13ccc3a3b6975930d19f95069507109fad4670d5fb0a397e338090a",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.constructor",
+      "kind": "constructor",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "crychart:SpectrogramSeries"
+      ],
+      "signature": "62b877a683ee023269c62bcc35f67685d6d0928792267258175f62e20b03524f",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.dispose",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.dispose"
+      ],
+      "signature": "fdd865e0a13ccc3a3b6975930d19f95069507109fad4670d5fb0a397e338090a",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.formatCursorRows",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.formatCursorRows"
+      ],
+      "signature": "9594329dc214c4ad6b1f13195093d36947f217e2b752f84a5b19918700d20fe1",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.getColumnAt",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.getColumnAt"
+      ],
+      "signature": "f950a9d28ec5a6b670b56107b7ab78b62a6316076fcff430283de041e33fb546",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.getCursorEnabled",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.getCursorEnabled"
+      ],
+      "signature": "55b00798214f7ca00db3cedeaa2e5b18478b4fa47291e459cfb4e415bc8061dc",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.getCursorFormattingOverride",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.getCursorFormattingOverride"
+      ],
+      "signature": "890ce78101096699dd4b20c8197a467c21a67183eaa1762f04daf71b0555bf61",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.getDownsampling",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.getDownsampling"
+      ],
+      "signature": "760f8ad34c10c4b55ab0ad090e7329e54f717eab480592a0b5b15caf2aaf9a38",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.getFillStyle",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.getFillStyle"
+      ],
+      "signature": "a30a53355c97b9e757b3105f401f6e169d3cb7d9183d5e8619b2ee20c4af4b96",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.getGpuBudgetBytes",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.getGpuBudgetBytes"
+      ],
+      "signature": "1481ec8cfb9fb3611938163aaa224055085f9de290f22bb28fd497c8225b1167",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.getIntensityInterpolation",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.getIntensityInterpolation"
+      ],
+      "signature": "6ee6a52882432f970e4ff809420e0cff1c4207188839ce3b6c052f771808afb7",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.getIntensityRange",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.getIntensityRange"
+      ],
+      "signature": "3fc91201963497e9f78c14b503f4f643eb0d1626fab6bd09734769eddfac55da",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.getMemoryStats",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.getMemoryStats"
+      ],
+      "signature": "ddf982d5aab2d2814a8e43289cfaabd9bbca5594510b6256cf24ec7a3c85a856",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.getName",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.getName"
+      ],
+      "signature": "cd8a51f4d43c131b4f0231e8f478e1d8983b3d11f0fd097e2f6baa269fed0495",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.getOverviewColumnCount",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.getOverviewColumnCount"
+      ],
+      "signature": "1481ec8cfb9fb3611938163aaa224055085f9de290f22bb28fd497c8225b1167",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.getRetainedColumnCount",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.getRetainedColumnCount"
+      ],
+      "signature": "1481ec8cfb9fb3611938163aaa224055085f9de290f22bb28fd497c8225b1167",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramTileStore enforces tileColumns <= 4096 and Canvas2D fallback renders cleanly"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.getRetention",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.getRetention"
+      ],
+      "signature": "89ed313861b6ceaf8c1147fa5739eeab37ccd76a38a5c0008c37c294d21cbd5b",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.getSampleCount",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.getSampleCount"
+      ],
+      "signature": "1481ec8cfb9fb3611938163aaa224055085f9de290f22bb28fd497c8225b1167",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.getStorageFormat",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.getStorageFormat"
+      ],
+      "signature": "03fcb36570eab6569fcbb58011d485656255736b0eda28df638c75b5753b51ff",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.getValueTransform",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.getValueTransform"
+      ],
+      "signature": "30bb01a01ed08f3fe7136242e3ed6a03a83d25e36c59b9abe1566e639eea8059",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.getVisible",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.getVisible"
+      ],
+      "signature": "55b00798214f7ca00db3cedeaa2e5b18478b4fa47291e459cfb4e415bc8061dc",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.getXAnchor",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.getXAnchor"
+      ],
+      "signature": "d1cd9aded46044cf51c7629638a2083569a77a7b6bb6e7794726da929af2174f",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.getXMax",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.getXMax"
+      ],
+      "signature": "1481ec8cfb9fb3611938163aaa224055085f9de290f22bb28fd497c8225b1167",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.getXMin",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.getXMin"
+      ],
+      "signature": "1481ec8cfb9fb3611938163aaa224055085f9de290f22bb28fd497c8225b1167",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.getYAxis",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.getYAxis"
+      ],
+      "signature": "1eb657772b4dc564ba1511d94b9bdacd6d9e38b448b03aaf05a098f3886ff5c8",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.getYMax",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.getYMax"
+      ],
+      "signature": "1481ec8cfb9fb3611938163aaa224055085f9de290f22bb28fd497c8225b1167",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.getYMin",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.getYMin"
+      ],
+      "signature": "1481ec8cfb9fb3611938163aaa224055085f9de290f22bb28fd497c8225b1167",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.hasDetailWindow",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.hasDetailWindow"
+      ],
+      "signature": "55b00798214f7ca00db3cedeaa2e5b18478b4fa47291e459cfb4e415bc8061dc",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.hasOverview",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.hasOverview"
+      ],
+      "signature": "55b00798214f7ca00db3cedeaa2e5b18478b4fa47291e459cfb4e415bc8061dc",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.isDisposed",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.isDisposed"
+      ],
+      "signature": "55b00798214f7ca00db3cedeaa2e5b18478b4fa47291e459cfb4e415bc8061dc",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.onDetailNeeded",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.onDetailNeeded"
+      ],
+      "signature": "3b32a8caa8bdbfbf6bda2da43f6427455bddfbaa7f2c27f3c7d4b62857acba5c",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.releaseGpuResources",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.releaseGpuResources"
+      ],
+      "signature": "fdd865e0a13ccc3a3b6975930d19f95069507109fad4670d5fb0a397e338090a",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.rows",
+      "kind": "accessor",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.rows"
+      ],
+      "signature": "12886f9d00055adf24c40579e22d31b2b45f2023f892954ffd5567beb60825f8",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.setCursorEnabled",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.setCursorEnabled"
+      ],
+      "signature": "4095de461af7cbda07876bac2166030729c4db66df5a8320cb59b89e71b8b490",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.setCursorFormattingOverride",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.setCursorFormattingOverride"
+      ],
+      "signature": "db8e3a4a0d096bdb41d4796bc18b2cfa190cb2a379966c5ad33bbab502cfb7e4",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.setDetailWindow",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.setDetailWindow"
+      ],
+      "signature": "6b8e68d96c778c1745d0a93e5d3ff7993d237f8ab2559ead7b494c4df5384a8a",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.setDownsampling",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.setDownsampling"
+      ],
+      "signature": "82b684a1285770ea7c6b566fafcc70910977b2e2f409a18a28fb5a3b885f04b9",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.setEffect",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.setEffect"
+      ],
+      "signature": "df007a93011c7720e014e33fcd92f9f088be60f14b83f8848205e32c25b26cae",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.setFillStyle",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.setFillStyle"
+      ],
+      "signature": "df007a93011c7720e014e33fcd92f9f088be60f14b83f8848205e32c25b26cae",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.setGpuBudgetBytes",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.setGpuBudgetBytes"
+      ],
+      "signature": "76ee39b0066912aedb95004c2f4ef44dc8714f4166e165ed346d037dfa650947",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.setIntensityInterpolation",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.setIntensityInterpolation"
+      ],
+      "signature": "745be22528f6c7f85e8883f46aaefe706a39da068bf25cbe44ed6faf0b964d0a",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.setIntensityRange",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.setIntensityRange"
+      ],
+      "signature": "5b19df29f60c6261522a076f428a60b868ece222910d4f58886c1e084b08e32a",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.setName",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.setName"
+      ],
+      "signature": "0587de09558ad9dc62c6666a5c29d22ddeb45035b51029d49205445a7dc74eaa",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.setOverview",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.setOverview"
+      ],
+      "signature": "6b8e68d96c778c1745d0a93e5d3ff7993d237f8ab2559ead7b494c4df5384a8a",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.setRetention",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.setRetention"
+      ],
+      "signature": "2bb8aae015690e710e3122abf49ef863847603664447a847a33dffb8dcb04ab8",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.setStorageFormat",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.setStorageFormat"
+      ],
+      "signature": "b0698fb67c31982516b69b89fdf2647421d7e6f76d74adb56766e579424f628e",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.setValueTransform",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.setValueTransform"
+      ],
+      "signature": "961b033471cc2115be041fae4d279dafcd695d2bc53e85b92c50f94b5dfca144",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.setVisible",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.setVisible"
+      ],
+      "signature": "4095de461af7cbda07876bac2166030729c4db66df5a8320cb59b89e71b8b490",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.setXAnchor",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.setXAnchor"
+      ],
+      "signature": "69c97b8071826bc27d39d1791f163a1c15e3d007a77cbf173335a66cd7fb2ef7",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.setYAxis",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.setYAxis"
+      ],
+      "signature": "d4f170ba4a442e461ce7552b5bf099922a3b88a8a374df90bab5bd1a5a1e9a0c",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
+      ]
+    },
+    {
+      "id": "SpectrogramSeries.solveNearest",
+      "kind": "method",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.solveNearest"
+      ],
+      "signature": "ae6792c76c7a4600c67d730f20f5272d7b0bfe19843bd4acd439a2e988e1594b",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
       ]
     },
     {
@@ -32216,7 +33112,7 @@
       "paths": [
         "crychart:SeriesXY"
       ],
-      "signature": "fdfdd1deab1f81d7551da31a7ea35dc3d44aea0c02c377c28cf3e8912faf11c7",
+      "signature": "9e063c7a38797a410aa6db501f9f5df92b4ffd1e8991c1acba94ba6ea72251bb",
       "status": "type-only",
       "scenarios": []
     },
@@ -32265,6 +33161,17 @@
       "scenarios": []
     },
     {
+      "id": "type:SolveResultSpectrogram",
+      "kind": "type",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "crychart:SolveResultSpectrogram"
+      ],
+      "signature": "afa9365da4c12d00199f111bc84f8d4bed135a23faa1479fc78a8194b880f91d",
+      "status": "type-only",
+      "scenarios": []
+    },
+    {
       "id": "type:SolveResultXY",
       "kind": "type",
       "source": "src/cursor-api.ts",
@@ -32283,6 +33190,160 @@
         "crychart:SpecialtyOptions"
       ],
       "signature": "e0534e6b9f12a9f39f6ae0eb469f54cfe360d04025b450cbc1e36f439d79c454",
+      "status": "type-only",
+      "scenarios": []
+    },
+    {
+      "id": "type:SpectrogramColumnBatch",
+      "kind": "type",
+      "source": "src/spectrogram-store.ts",
+      "paths": [
+        "crychart:SpectrogramColumnBatch"
+      ],
+      "signature": "9d436bdbf650afe524f64cb37a5d5b4ab1da603eed5c388feda970dc1166338f",
+      "status": "type-only",
+      "scenarios": []
+    },
+    {
+      "id": "type:SpectrogramColumnView",
+      "kind": "type",
+      "source": "src/spectrogram-store.ts",
+      "paths": [
+        "crychart:SpectrogramColumnView"
+      ],
+      "signature": "5eb1f30b1f34b04963f3e632e53fd84740fc35d58af4f5fcda97b1615711b13e",
+      "status": "type-only",
+      "scenarios": []
+    },
+    {
+      "id": "type:SpectrogramDownsamplingMode",
+      "kind": "type",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "crychart:SpectrogramDownsamplingMode"
+      ],
+      "signature": "d52121c0e37726ad0a0b55bd635bd22a8c898b46615248973e59ce70ff2fcc8a",
+      "status": "type-only",
+      "scenarios": []
+    },
+    {
+      "id": "type:SpectrogramMemoryStats",
+      "kind": "type",
+      "source": "src/spectrogram-store.ts",
+      "paths": [
+        "crychart:SpectrogramMemoryStats"
+      ],
+      "signature": "b78b7ad8eb75ba907a87928755aad36c07deeb93ff0fd23d194d877ddefb7ed4",
+      "status": "type-only",
+      "scenarios": []
+    },
+    {
+      "id": "type:SpectrogramResolutionLayer",
+      "kind": "type",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "crychart:SpectrogramResolutionLayer"
+      ],
+      "signature": "ebf2acd852bae719e4d2c74a56876808b294f3d86fb535b7cd060d6637616c65",
+      "status": "type-only",
+      "scenarios": []
+    },
+    {
+      "id": "type:SpectrogramRetentionPolicy",
+      "kind": "type",
+      "source": "src/spectrogram-store.ts",
+      "paths": [
+        "crychart:SpectrogramRetentionPolicy"
+      ],
+      "signature": "9d14c63a97f3efd4f0934008bd59c54660dff712d1118f1f259445f42fa0c1f6",
+      "status": "type-only",
+      "scenarios": []
+    },
+    {
+      "id": "type:SpectrogramSeriesOptions",
+      "kind": "type",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "crychart:SpectrogramSeriesOptions"
+      ],
+      "signature": "80718247762cdd2689ae160275d7bd9260a1a6b924a2399c105ec03394e53598",
+      "status": "type-only",
+      "scenarios": []
+    },
+    {
+      "id": "type:SpectrogramStorageFormat",
+      "kind": "type",
+      "source": "src/spectrogram-store.ts",
+      "paths": [
+        "crychart:SpectrogramStorageFormat"
+      ],
+      "signature": "3c28fe7b2f0e02464b43056534ebbc9eae3c44598378ce1be43098866d89887a",
+      "status": "type-only",
+      "scenarios": []
+    },
+    {
+      "id": "type:SpectrogramValueRange",
+      "kind": "type",
+      "source": "src/spectrogram-store.ts",
+      "paths": [
+        "crychart:SpectrogramValueRange"
+      ],
+      "signature": "fd35eeb54e2e73b221eab6b28ee3cfa9da4cd482b7139d870290fa1c3b535fcb",
+      "status": "type-only",
+      "scenarios": []
+    },
+    {
+      "id": "type:SpectrogramValueTransform",
+      "kind": "type",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "crychart:SpectrogramValueTransform"
+      ],
+      "signature": "7138a4647d2dfc7b7f69acfc6fe26162fd33cb5cb77f95de5f27291d31128c76",
+      "status": "type-only",
+      "scenarios": []
+    },
+    {
+      "id": "type:SpectrogramXAnchor",
+      "kind": "type",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "crychart:SpectrogramXAnchor"
+      ],
+      "signature": "b5d7cb946ffa80873f783b24ec46411baea0473c288f8c943bc8f603915412e0",
+      "status": "type-only",
+      "scenarios": []
+    },
+    {
+      "id": "type:SpectrogramYAxisSpec",
+      "kind": "type",
+      "source": "src/spectrogram-store.ts",
+      "paths": [
+        "crychart:SpectrogramYAxisSpec"
+      ],
+      "signature": "de66c6a73d9cea16a2a77b0a3b7e12f060ac842bca34c0d8e17b0dbe590ed7c2",
+      "status": "type-only",
+      "scenarios": []
+    },
+    {
+      "id": "type:SpectrogramYBoundary",
+      "kind": "type",
+      "source": "src/spectrogram-store.ts",
+      "paths": [
+        "crychart:SpectrogramYBoundary"
+      ],
+      "signature": "e9d8c6f59fa78e38f1e6a7d9352ee660a56c0618f63543880fb878c25c24c8d6",
+      "status": "type-only",
+      "scenarios": []
+    },
+    {
+      "id": "type:SpectrogramYGeometry",
+      "kind": "type",
+      "source": "src/spectrogram-store.ts",
+      "paths": [
+        "crychart:SpectrogramYGeometry"
+      ],
+      "signature": "af26bf9e63c4c16965603791e615ac43514aed55d055dda002049caa43eaa051",
       "status": "type-only",
       "scenarios": []
     },
@@ -34544,6 +35605,8 @@
         "tests/rectangle-metadata.test.ts::histogram rectangle getter and public hit retain submitted values while geometry updates and clear remain authoritative",
         "tests/reference-specialty-contract.test.ts::Surface chart cursor solves retained XYZ in the actual camera projection and respects enable/clear",
         "tests/series-explicit-solve.test.ts::original curve preview can explicitly solve nodes while excluded from the automatic chart cursor",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
         "tests/tdf-cursor-format.test.ts::consumer fourth-row override and hidden titles keep their structure, rich cell styles and exact raw input",
         "tests/tdf-cursor-format.test.ts::finite heat header uses the hit LUT color and one-decimal display without changing the hit or source intensity",
         "tests/tdf-cursor-format.test.ts::heatmap default value rows carry the active LUT units for finite, zero and missing values",
@@ -34597,6 +35660,8 @@
         "tests/reference-specialty-contract.test.ts::Surface chart cursor solves retained XYZ in the actual camera projection and respects enable/clear",
         "tests/series-explicit-solve.test.ts::original curve preview can explicitly solve nodes while excluded from the automatic chart cursor",
         "tests/series-public-api.test.ts::cursor hit helper preserves computed axes distances and metadata while fill resolution respects transparency",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
         "tests/tdf-cursor-format.test.ts::consumer fourth-row override and hidden titles keep their structure, rich cell styles and exact raw input",
         "tests/tdf-cursor-format.test.ts::finite heat header uses the hit LUT color and one-decimal display without changing the hit or source intensity",
         "tests/tdf-cursor-format.test.ts::heatmap default value rows carry the active LUT units for finite, zero and missing values",
@@ -34972,7 +36037,8 @@
       "status": "mapped",
       "scenarios": [
         "tests/series-highlight.test.ts::${Factory.name}: explicit global state seeds existing/new series and permits later individual override",
-        "tests/series-highlight.test.ts::3D animation hooks advance highlight and existing wheel pending together without dropping either"
+        "tests/series-highlight.test.ts::3D animation hooks advance highlight and existing wheel pending together without dropping either",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -39273,6 +40339,175 @@
       ]
     },
     {
+      "id": "value:SpectrogramSeries.axisX",
+      "kind": "property",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.axisX"
+      ],
+      "signature": "32b73caefac13ae83b468dced862b29fdfd9652c99cdaf6038d19d4661bf8728",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+      ]
+    },
+    {
+      "id": "value:SpectrogramSeries.axisY",
+      "kind": "property",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.axisY"
+      ],
+      "signature": "32b73caefac13ae83b468dced862b29fdfd9652c99cdaf6038d19d4661bf8728",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+      ]
+    },
+    {
+      "id": "value:SpectrogramSeries.chart",
+      "kind": "property",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.chart"
+      ],
+      "signature": "8fc1099a7d0a4497ae0ff3397356fd988cace2a9e7ac1b1f85fd343f4b026002",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+      ]
+    },
+    {
+      "id": "value:SpectrogramSeries.cursorEnabled",
+      "kind": "property",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.cursorEnabled"
+      ],
+      "signature": "bf84d3d60e93cc959793d5c9d8308fbcf868f673cb032f461c9676f0480cc29e",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+      ]
+    },
+    {
+      "id": "value:SpectrogramSeries.disposed",
+      "kind": "property",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.disposed"
+      ],
+      "signature": "bf84d3d60e93cc959793d5c9d8308fbcf868f673cb032f461c9676f0480cc29e",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+      ]
+    },
+    {
+      "id": "value:SpectrogramSeries.id",
+      "kind": "property",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.id"
+      ],
+      "signature": "12886f9d00055adf24c40579e22d31b2b45f2023f892954ffd5567beb60825f8",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+      ]
+    },
+    {
+      "id": "value:SpectrogramSeries.intensityRange",
+      "kind": "property",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.intensityRange"
+      ],
+      "signature": "7f8467a460e9281be7956023bda427ab2f118794142ec5ed4bb3411898d6643f",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+      ]
+    },
+    {
+      "id": "value:SpectrogramSeries.kind",
+      "kind": "property",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.kind"
+      ],
+      "signature": "4e7378fb57ed7e69f242055fa78fb7bd30e2203ed00ecddafef2a1bd3eec0be8",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+      ]
+    },
+    {
+      "id": "value:SpectrogramSeries.name",
+      "kind": "property",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.name"
+      ],
+      "signature": "473287f8298dba7163a897908958f7c0eae733e25d2e027992ea2edc9bed2fa8",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+      ]
+    },
+    {
+      "id": "value:SpectrogramSeries.palette",
+      "kind": "property",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.palette"
+      ],
+      "signature": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+      ]
+    },
+    {
+      "id": "value:SpectrogramSeries.paletteRevision",
+      "kind": "property",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.paletteRevision"
+      ],
+      "signature": "12886f9d00055adf24c40579e22d31b2b45f2023f892954ffd5567beb60825f8",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+      ]
+    },
+    {
+      "id": "value:SpectrogramSeries.revision",
+      "kind": "property",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.revision"
+      ],
+      "signature": "12886f9d00055adf24c40579e22d31b2b45f2023f892954ffd5567beb60825f8",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+      ]
+    },
+    {
+      "id": "value:SpectrogramSeries.visible",
+      "kind": "property",
+      "source": "src/spectrogram-series.ts",
+      "paths": [
+        "SpectrogramSeries.visible"
+      ],
+      "signature": "bf84d3d60e93cc959793d5c9d8308fbcf868f673cb032f461c9676f0480cc29e",
+      "status": "mapped",
+      "scenarios": [
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+      ]
+    },
+    {
       "id": "value:Spider.series",
       "kind": "property",
       "source": "src/specialty.ts",
@@ -41034,7 +42269,7 @@
       "paths": [
         "crychart:version"
       ],
-      "signature": "e56bcbab698076d79ab2145296134a58f39e6df72d000acae31975ed0e17df83",
+      "signature": "ee152e55e1e412d59e07d930688a17553365dabd9be4edac03cdbfcedaec73ce",
       "status": "mapped",
       "scenarios": [
         "tests/gallery-catalog.test.ts::gallery identity follows the native package and points to its local entry"
@@ -60471,6 +61706,126 @@
         }
       ]
     },
+    "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache": {
+      "file": "tests/line-display-integration.test.ts",
+      "name": "192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.ok(stats, '3-min 192kHz waveform must stay in LineDisplayCache via per-page local origins')"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.equal(series.getLineBlockStats(), undefined, 'must NOT fall back to raw LineBlockCache at >131s')"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.equal(stats.displayReduction, true)"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.ok(stats.submittedDisplaySamples < 100000, `submitted=${stats.submittedDisplaySamples}`)"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.ok(stats.summaryPages <= 200, `expected <= 200 Tier 2 pages at 34.56M, got ${stats.summaryPages}`)"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.ok(packets.length > 10 && packets.length <= 400, `expected bounded packets <= 400, got ${packets.length}`)"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.equal(p.strictlyMonotonicX, true)"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.ok(p.positions[i * 2]! > p.positions[(i - 1) * 2]!)"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.ok(stats2.sourceSamplesScannedThisUpdate <= 4096 + 1024, `expected incremental scan, got ${stats2.sourceSamplesScannedThisUpdate}`)"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.equal(stats2.projectionRebasesThisUpdate, 0)"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.ok(packets2.some((p) => { for (let i = 0; i < p.count; i++) if (Math.abs((p.positions[i * 2 + 1]! + p.origin.y) - 8.25) < 1e-3) return true; return false; }), 'tail spike must appear in local-origin display packets')"
+        }
+      ]
+    },
+    "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom": {
+      "file": "tests/line-display-integration.test.ts",
+      "name": "192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.ok(statsT0, 'Tier 0 should use display cache before 13.42M')"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.equal(series.getLineBlockStats(), undefined)"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.ok(statsT0.summaryBytes <= 8 * 1024 * 1024)"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.ok(statsT1, 'Tier 1 must keep display simplification past 13.42M samples')"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.equal(series.getLineBlockStats(), undefined, 'must NOT fall back to raw LineBlockCache')"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.equal(statsT1.displayReduction, true)"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.ok(statsT1.summaryBytes <= 8 * 1024 * 1024, `summaryBytes=${statsT1.summaryBytes} must stay <= 8 MiB`)"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.ok(statsT1.submittedDisplaySamples < 100000, `submitted=${statsT1.submittedDisplaySamples}`)"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.ok(allY.some((v) => Math.abs(v - 9.5) < 1e-3), '9.5 spike must survive Tier 1')"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.ok(allY.some((v) => Math.abs(v - (-8.5)) < 1e-3), '-8.5 spike must survive Tier 1')"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.ok(allY.some((v) => Math.abs(v - 7.25) < 1e-3), '7.25 tail spike must survive Tier 1')"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.ok(statsInc.sourceSamplesScannedThisUpdate <= 4096 + 256, `expected incremental scan, got ${statsInc.sourceSamplesScannedThisUpdate}`)"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.ok(statsZoom.summaryPages < 300)"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.ok(zoomY.some((v) => Math.abs(v - 9.5) < 1e-3), '9.5 spike must survive zoom downgrade')"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.ok(series.getLineDisplayStats(), 'zoom back out must stay on Tier 1')"
+        }
+      ]
+    },
     "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift": {
       "file": "tests/line-display-integration.test.ts",
       "name": "192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
@@ -60700,6 +62055,26 @@
         {
           "file": "tests/line-display-integration.test.ts",
           "expression": "assert.deepEqual(data.readBack(),before)"
+        }
+      ]
+    },
+    "tests/line-display-integration.test.ts::repeated non-summary resource-limit fallback memoizes key and avoids rebuilding display cache every frame": {
+      "file": "tests/line-display-integration.test.ts",
+      "name": "repeated non-summary resource-limit fallback memoizes key and avoids rebuilding display cache every frame",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.equal(series.getLineDisplayStats(), undefined)"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.equal(updateCalls, 1)"
+        },
+        {
+          "file": "tests/line-display-integration.test.ts",
+          "expression": "assert.equal(updateCalls, 1, 'memoized fallback key must prevent per-frame summary rebuild')"
         }
       ]
     },
@@ -72091,7 +73466,11 @@
         },
         {
           "file": "tests/shared-webgl-chart.test.ts",
-          "expression": "assert.equal(sharedFake.canvas.height, 260)"
+          "expression": "assert.equal(sharedFake.canvas.height, 300)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.deepEqual(restoreBlit?.args, [sharedFake.canvas, 0, 0, 500, 260, 0, 0, 500, 260])"
         }
       ]
     },
@@ -72175,9 +73554,41 @@
         }
       ]
     },
-    "tests/shared-webgl-chart.test.ts::two differently sized shared charts track backingResizes accurately across A, B, A and A, A": {
+    "tests/shared-webgl-chart.test.ts::smaller shared chart aligns heatmap, spectrogram, and line viewports to backing drawingBufferHeight": {
       "file": "tests/shared-webgl-chart.test.ts",
-      "name": "two differently sized shared charts track backingResizes accurately across A, B, A and A, A",
+      "name": "smaller shared chart aligns heatmap, spectrogram, and line viewports to backing drawingBufferHeight",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedFake.canvas.width, 800)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.equal(sharedFake.canvas.height, 600)"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.ok( viewports.some((v) => v.args[1] === expectedY), `expected renderer viewport y=${expectedY} relative to backingHeight=600, saw ${JSON.stringify(viewports.map((v) => v.args))}`, )"
+        },
+        {
+          "file": "tests/shared-webgl-chart.test.ts",
+          "expression": "assert.deepEqual(blit?.args, [sharedFake.canvas, 0, 0, 320, 200, 0, 0, 320, 200])"
+        }
+      ]
+    },
+    "tests/shared-webgl-chart.test.ts::two differently sized shared charts use high-water-mark backing without thrashing across A, B, A and A, A": {
+      "file": "tests/shared-webgl-chart.test.ts",
+      "name": "two differently sized shared charts use high-water-mark backing without thrashing across A, B, A and A, A",
       "dynamic": false,
       "explicit": false,
       "assertions": [
@@ -72203,19 +73614,11 @@
         },
         {
           "file": "tests/shared-webgl-chart.test.ts",
-          "expression": "assert.equal(sharedFake.canvas.width, 300)"
+          "expression": "assert.ok(blitB)"
         },
         {
           "file": "tests/shared-webgl-chart.test.ts",
-          "expression": "assert.equal(sharedFake.canvas.height, 200)"
-        },
-        {
-          "file": "tests/shared-webgl-chart.test.ts",
-          "expression": "assert.equal(sharedContext.getStats().backingResizes, 2)"
-        },
-        {
-          "file": "tests/shared-webgl-chart.test.ts",
-          "expression": "assert.equal(sharedContext.getStats().backingResizes, 3)"
+          "expression": "assert.deepEqual(blitB!.args, [sharedFake.canvas, 0, 0, 300, 200, 0, 0, 300, 200])"
         }
       ]
     },
@@ -72384,6 +73787,62 @@
         {
           "file": "tests/shared-webgl-context.test.ts",
           "expression": "assert.equal(unusedFake.canvas.height, 1)"
+        }
+      ]
+    },
+    "tests/shared-webgl-context.test.ts::SharedWebGLContext grows backing canvas on high-water-mark without shrinking and blits exact sub-rect": {
+      "file": "tests/shared-webgl-context.test.ts",
+      "name": "SharedWebGLContext grows backing canvas on high-water-mark without shrinking and blits exact sub-rect",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(core.beginChartDraw(300, 200), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(core.beginChartDraw(400, 100), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().backingResizes, 2)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(fake.canvas.width, 400)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(fake.canvas.height, 200)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().backingWidth, 400)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(ctx.getStats().backingHeight, 200)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(core.beginChartDraw(0, 0), true)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.equal(blits.length, 3)"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.deepEqual(blits[0]!.args, [fake.canvas, 0, 0])"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.deepEqual(blits[1]!.args, [fake.canvas, 0, 0, 400, 100, 0, 0, 400, 100])"
+        },
+        {
+          "file": "tests/shared-webgl-context.test.ts",
+          "expression": "assert.deepEqual(blits[2]!.args, [fake.canvas, 0, 0, 1, 1, 0, 0, 1, 1])"
         }
       ]
     },
@@ -72672,58 +74131,6 @@
         {
           "file": "tests/shared-webgl-context.test.ts",
           "expression": "assert.equal(sharedContextCore(zeroAttribCtx).beginChartDraw(100, 100), true)"
-        }
-      ]
-    },
-    "tests/shared-webgl-context.test.ts::SharedWebGLContext resizes shared canvas only when pixel dimensions change and clamps to 1x1": {
-      "file": "tests/shared-webgl-context.test.ts",
-      "name": "SharedWebGLContext resizes shared canvas only when pixel dimensions change and clamps to 1x1",
-      "dynamic": false,
-      "explicit": false,
-      "assertions": [
-        {
-          "file": "tests/shared-webgl-context.test.ts",
-          "expression": "assert.equal(core.beginChartDraw(300, 200), true)"
-        },
-        {
-          "file": "tests/shared-webgl-context.test.ts",
-          "expression": "assert.equal(core.beginChartDraw(400, 100), true)"
-        },
-        {
-          "file": "tests/shared-webgl-context.test.ts",
-          "expression": "assert.equal(ctx.getStats().backingResizes, 2)"
-        },
-        {
-          "file": "tests/shared-webgl-context.test.ts",
-          "expression": "assert.equal(fake.canvas.width, 400)"
-        },
-        {
-          "file": "tests/shared-webgl-context.test.ts",
-          "expression": "assert.equal(fake.canvas.height, 100)"
-        },
-        {
-          "file": "tests/shared-webgl-context.test.ts",
-          "expression": "assert.equal(ctx.getStats().backingWidth, 400)"
-        },
-        {
-          "file": "tests/shared-webgl-context.test.ts",
-          "expression": "assert.equal(ctx.getStats().backingHeight, 100)"
-        },
-        {
-          "file": "tests/shared-webgl-context.test.ts",
-          "expression": "assert.equal(core.beginChartDraw(0, 0), true)"
-        },
-        {
-          "file": "tests/shared-webgl-context.test.ts",
-          "expression": "assert.equal(fake.canvas.width, 1)"
-        },
-        {
-          "file": "tests/shared-webgl-context.test.ts",
-          "expression": "assert.equal(fake.canvas.height, 1)"
-        },
-        {
-          "file": "tests/shared-webgl-context.test.ts",
-          "expression": "assert.equal(ctx.getStats().backingResizes, 3)"
         }
       ]
     },
@@ -74480,6 +75887,574 @@
         {
           "file": "tests/specialty.test.ts",
           "expression": "assert.ok(calls.text.some(text => text.includes('Back')))"
+        }
+      ]
+    },
+    "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats": {
+      "file": "tests/spectrogram-series.test.ts",
+      "name": "ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(stats.spectrogramBackend, \"webgl2\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.ok((stats.spectrogramStats?.drawCalls ?? 0) >= 2)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.ok(series.getMemoryStats().gpuTiles >= 2)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getMemoryStats().gpuTiles, 0)"
+        }
+      ]
+    },
+    "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded": {
+      "file": "tests/spectrogram-series.test.ts",
+      "name": "SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getStorageFormat(), \"uint16-normalized\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getGpuBudgetBytes(), 8 * 1024 * 1024)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.hasOverview(), false)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.hasDetailWindow(), false)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getOverviewColumnCount(), 0)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.hasOverview(), true)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getOverviewColumnCount(), 2)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getSampleCount(), 2)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.deepEqual(series.bounds(\"x\"), { start: 0, end: 1000 })"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(overviewHit.resolution, \"overview\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.ok(Math.abs(overviewHit.intensity - 10) < 0.05)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.hasDetailWindow(), true)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws( () => series.setDetailWindow({ xStarts: [200], xEnds: [200], // invalid zero-width interval values: new Float32Array([1, 2]), }), RangeError, )"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getRetainedColumnCount(), 2)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(detailHit.resolution, \"detail\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.ok(Math.abs(detailHit.intensity - 75) < 0.05)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(fallbackHit.resolution, \"overview\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.ok(Math.abs(fallbackHit.intensity - 30) < 0.05)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(detailNeededCount, 0)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.solveNearest(at(220, 100))?.resolution, \"overview\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(detailNeededCount, 1)"
+        }
+      ]
+    },
+    "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats": {
+      "file": "tests/spectrogram-series.test.ts",
+      "name": "SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.ok(series instanceof SpectrogramSeries)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.ok(series.id > 0)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.kind, \"spectrogram\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.axisX, chart.axisX)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.axisY, chart.axisY)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.chart, chart)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.name, \"SpecA\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.visible, true)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.disposed, false)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.cursorEnabled, true)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.ok(series.revision > 0)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.ok(series.paletteRevision > 0)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.palette instanceof PalettedFill, true)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.deepEqual(series.intensityRange, { start: 0, end: 100 })"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.rows, 4)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getName(), \"SpecA\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getVisible(), true)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getCursorEnabled(), true)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.setIntensityInterpolation(\"disabled\").setIntensityInterpolation(\"bilinear\").getIntensityInterpolation(), \"bilinear\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.setDownsampling(\"nearest\").setDownsampling(\"max\").getDownsampling(), \"max\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getValueTransform(), \"none\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getXAnchor(), \"start\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.deepEqual(series.getIntensityRange(), { start: 0, end: 100 })"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getFillStyle() instanceof PalettedFill, true)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.deepEqual(series.getRetention(), { maxBytes: 65536, preserveVisible: true })"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.setYAxis({ kind: \"explicit\", centers: [0, 10, 100, 1000] }).getYAxis()?.rows, 4)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.deepEqual(series.bounds(\"y\"), { start: 5, end: 1000 })"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.bounds(\"z\"), undefined)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(standalone.rows, 0)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getRetainedColumnCount(), 3)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getSampleCount(), 3)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getColumnAt(1)?.xStart, 10)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getXMin(), 0)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getXMax(), 60)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.ok(series.getYMin() > 0)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getYMax(), 1000)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(hit.x, 10)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(hit.y, 100)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(hit.intensity, 50)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(hit.xStart, 10)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(hit.xEnd, 20)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.solveNearest(at(35, 100)), undefined)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.solveNearest(at(14, 2)), undefined)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(logHit.x, 15)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.ok(Math.abs(logHit.intensity - 20 * Math.log10(50)) < 1e-6)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getCursorFormattingOverride(), fmt)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.formatCursorRows(logHit, [[\"Row\"]])?.length, 2)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(stats.columnCount, 3)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.ok(stats.cpuBytes > 0)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getRetainedColumnCount(), 0)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.isDisposed(), false)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.isDisposed(), true)"
+        }
+      ]
+    },
+    "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches": {
+      "file": "tests/spectrogram-series.test.ts",
+      "name": "SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => polar.addSpectrogramSeries(), UnsupportedFeatureError)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => chart3d.addSpectrogramSeries(), UnsupportedFeatureError)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(polar.series.length, 0)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(chart3d.series.length, 0)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.rows, 0)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getStorageFormat(), \"uint16-normalized\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getGpuBudgetBytes(), 1024 * 1024)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getIntensityInterpolation(), \"bilinear\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getDownsampling(), \"nearest\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getValueTransform(), \"none\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getXAnchor(), \"center\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.bounds(\"z\"), undefined)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.bounds(\"y\"), undefined)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.clearOverview(), series)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.clearDetailWindow(), series)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws( () => series.appendColumns({ xStarts: [0], xEnds: [10], values: new Float32Array([1]), }), /setYAxis/, )"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws( () => series.setOverview({ xStarts: [0], xEnds: [10], values: new Float32Array([1]), }), /setYAxis/, )"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws( () => series.setDetailWindow({ xStarts: [0], xEnds: [10], values: new Float32Array([1]), }), /setYAxis/, )"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.setGpuBudgetBytes(0), RangeError)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.setGpuBudgetBytes(NaN), RangeError)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.ok(series.getGpuBudgetBytes() > 0)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.setIntensityInterpolation(\"bad\" as any), TypeError)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.setDownsampling(\"bad\" as any), TypeError)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.setValueTransform(\"bad\" as any), TypeError)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.setXAnchor(\"bad\" as any), TypeError)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.onDetailNeeded(\"bad\" as any), TypeError)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.setCursorFormattingOverride(\"bad\" as any), TypeError)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getName(), \"SpecA\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getCursorEnabled(), false)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getCursorFormattingOverride(), formatter)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.deepEqual(series.getRetention(), { maxColumns: 100 })"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getRetention(), undefined)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.deepEqual(series.getIntensityRange(), { start: -100, end: 0 })"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.ok(series.getFillStyle())"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.ok(internals.getVisibleTiles(0, 80).length >= 2)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.ok(internals.getLiveTileIds().size >= 2)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(yLut1?.revision, yLut2?.revision)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.deepEqual(series.formatCursorRows({}, [[\"row\"]]), [])"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.setEffect(false), series)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.setEffect(true), /not implemented/)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getXMin(), 0)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getXMax(), 80)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(secondCalled, 1)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getVisible(), false)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.setVisible(false), /disposed/)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.setFillStyle({}), /disposed/)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.setIntensityRange({ start: 0, end: 1 }), /disposed/)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.setName(\"X\"), /disposed/)"
+        }
+      ]
+    },
+    "tests/spectrogram-series.test.ts::SpectrogramTileStore enforces tileColumns <= 4096 and Canvas2D fallback renders cleanly": {
+      "file": "tests/spectrogram-series.test.ts",
+      "name": "SpectrogramTileStore enforces tileColumns <= 4096 and Canvas2D fallback renders cleanly",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => new SpectrogramTileStore(4, { tileColumns: 4097 }), RangeError)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.doesNotThrow(() => new SpectrogramTileStore(4, { tileColumns: 4096 }))"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getRetainedColumnCount(), 3)"
         }
       ]
     },

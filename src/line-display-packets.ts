@@ -10,6 +10,8 @@ export interface DisplayPageChunk {
   count: number;
   /** Must describe the submitted slice, not merely its source schema. */
   strictlyMonotonicX: boolean;
+  /** Optional chunk-local projection origin when a single global Float32 origin cannot separate samples. */
+  origin?: DrawPacket['origin'];
 }
 
 export type PagePacketTemplate = Pick<DrawPacket,
@@ -67,8 +69,14 @@ export class DisplayPagePacketCache {
         throw new RangeError('Display page slice exceeds its projected array');
       if (!chunk.strictlyMonotonicX) throw new TypeError('Display page packets require strict projected X');
       const previous = chunks[i - 1];
-      if (previous && !(chunk.positions[chunk.first * 2]! > previous.positions[(previous.first + previous.count - 1) * 2]!))
-        throw new TypeError('Display pages overlap or reverse X');
+      if (previous) {
+        const prevOriginX = previous.origin?.x ?? template.origin.x;
+        const currOriginX = chunk.origin?.x ?? template.origin.x;
+        const prevLastX = prevOriginX + previous.positions[(previous.first + previous.count - 1) * 2]!;
+        const currFirstX = currOriginX + chunk.positions[chunk.first * 2]!;
+        if (!(currFirstX > prevLastX))
+          throw new TypeError('Display pages overlap or reverse X');
+      }
     }
     const stats: PagePacketStats = {
       sourceDisplaySamples: 0, submittedSegments: 0, geometryPackets: 0,
@@ -77,8 +85,16 @@ export class DisplayPagePacketCache {
       borrowedProjectionBytes: 0,
     };
     const live = new Set<string>(), packets: DrawPacket[] = [];
-    const publish = (key: string, positions: Float32Array, first: number, count: number, bridge: boolean): DrawPacket => {
+    const publish = (
+      key: string,
+      positions: Float32Array,
+      first: number,
+      count: number,
+      bridge: boolean,
+      originOverride?: DrawPacket['origin'],
+    ): DrawPacket => {
       live.add(key);
+      const packetOrigin = originOverride ?? template.origin;
       let entry = this.entries.get(key), changed = false;
       if (!entry) {
         const id = nextPacketId--;
@@ -86,7 +102,7 @@ export class DisplayPagePacketCache {
         entry = { first, count, bridge, packet: {
           id, revision: 0, positions: bridge ? new Float32Array(4) : positions.subarray(first * 2, (first + count) * 2),
           count, dimensions: 2, mode: 'line', pointSize: 0,
-          monotonicX: true, strictlyMonotonicX: true, ...template,
+          monotonicX: true, strictlyMonotonicX: true, ...template, origin: packetOrigin,
         } };
         this.entries.set(key, entry); stats.newPackets++; changed = true;
       }
@@ -100,7 +116,7 @@ export class DisplayPagePacketCache {
       if (changed) {
         entry.packet.revision++; stats.changedPackets++; stats.dirtyPositionBytes += count * 8;
       } else stats.reusedPackets++;
-      Object.assign(entry.packet, template, { count });
+      Object.assign(entry.packet, template, { origin: packetOrigin, count });
       packets.push(entry.packet);
       stats.submittedSegments += count - 1;
       if (bridge) stats.bridgePackets++; else stats.geometryPackets++;
@@ -110,14 +126,21 @@ export class DisplayPagePacketCache {
     const bridgeValues = new Float32Array(4);
     for (let i = 0; i < chunks.length; i++) {
       const chunk = chunks[i]!;
+      const chunkOrigin = chunk.origin ?? template.origin;
       stats.sourceDisplaySamples += chunk.count;
-      if (chunk.count >= 2) publish(`p:${chunk.key}`, chunk.positions, chunk.first, chunk.count, false);
+      if (chunk.count >= 2) publish(`p:${chunk.key}`, chunk.positions, chunk.first, chunk.count, false, chunkOrigin);
       const next = chunks[i + 1];
       if (next) {
+        const nextOrigin = next.origin ?? template.origin;
         const lastOffset = (chunk.first + chunk.count - 1) * 2, nextOffset = next.first * 2;
         bridgeValues[0] = chunk.positions[lastOffset]!; bridgeValues[1] = chunk.positions[lastOffset + 1]!;
-        bridgeValues[2] = next.positions[nextOffset]!; bridgeValues[3] = next.positions[nextOffset + 1]!;
-        publish(`b:${chunk.key.length}:${chunk.key}${next.key}`, bridgeValues, 0, 2, true);
+        if (chunkOrigin.x === nextOrigin.x && chunkOrigin.y === nextOrigin.y) {
+          bridgeValues[2] = next.positions[nextOffset]!; bridgeValues[3] = next.positions[nextOffset + 1]!;
+        } else {
+          bridgeValues[2] = Math.fround((nextOrigin.x + next.positions[nextOffset]!) - chunkOrigin.x);
+          bridgeValues[3] = Math.fround((nextOrigin.y + next.positions[nextOffset + 1]!) - chunkOrigin.y);
+        }
+        publish(`b:${chunk.key.length}:${chunk.key}${next.key}`, bridgeValues, 0, 2, true, chunkOrigin);
       }
     }
     for (const [key] of this.entries) if (!live.has(key)) { this.entries.delete(key); stats.evictedPackets++; }

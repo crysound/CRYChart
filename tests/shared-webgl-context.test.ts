@@ -103,24 +103,39 @@ apiTest(
   },
 );
 
-test("SharedWebGLContext resizes shared canvas only when pixel dimensions change and clamps to 1x1", () => {
+test("SharedWebGLContext grows backing canvas on high-water-mark without shrinking and blits exact sub-rect", () => {
   const fake = createFakeWebGLCanvas({ width: 300, height: 150 });
+  const target = createRecording2DContext();
   const ctx = new SharedWebGLContext({ canvas: fake.canvas });
   const core = sharedContextCore(ctx);
 
+  // 300x200 grows height once (300x150 -> 300x200).
   assert.equal(core.beginChartDraw(300, 200), true);
+  core.present(target.ctx, 300, 200);
+  // Same size: no resize.
   assert.equal(core.beginChartDraw(300, 200), true);
+  // 400x100 grows width to 400 while keeping high-water height 200 (300x200 -> 400x200).
   assert.equal(core.beginChartDraw(400, 100), true);
+  core.present(target.ctx, 400, 100);
   assert.equal(ctx.getStats().backingResizes, 2);
   assert.equal(fake.canvas.width, 400);
-  assert.equal(fake.canvas.height, 100);
+  assert.equal(fake.canvas.height, 200);
   assert.equal(ctx.getStats().backingWidth, 400);
-  assert.equal(ctx.getStats().backingHeight, 100);
+  assert.equal(ctx.getStats().backingHeight, 200);
 
+  // Smaller draws (including clamped 0x0 -> 1x1) do not shrink or reallocate the backing canvas.
   assert.equal(core.beginChartDraw(0, 0), true);
-  assert.equal(fake.canvas.width, 1);
-  assert.equal(fake.canvas.height, 1);
-  assert.equal(ctx.getStats().backingResizes, 3);
+  core.present(target.ctx, 0, 0);
+  assert.equal(fake.canvas.width, 400);
+  assert.equal(fake.canvas.height, 200);
+  assert.equal(ctx.getStats().backingResizes, 2);
+
+  const blits = target.records.filter((r) => r.name === "drawImage");
+  assert.equal(blits.length, 3);
+  // Exact match uses 3-arg drawImage; sub-rect uses 9-arg top-left copy.
+  assert.deepEqual(blits[0]!.args, [fake.canvas, 0, 0]);
+  assert.deepEqual(blits[1]!.args, [fake.canvas, 0, 0, 400, 100, 0, 0, 400, 100]);
+  assert.deepEqual(blits[2]!.args, [fake.canvas, 0, 0, 1, 1, 0, 0, 1, 1]);
   ctx.dispose();
 });
 

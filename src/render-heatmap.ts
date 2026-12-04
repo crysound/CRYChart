@@ -275,7 +275,8 @@ export class DataRendererHeatmap {
     const clips = target ? packets.map(packet => containedRasterClip(rect, packet.clipRect, target)) : undefined;
     const gl = this.gl;
     if (target && gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING) !== target.framebuffer) throw new Error('Raster target does not match the destination framebuffer');
-    const x = target?.viewport.x ?? Math.round(rect.left * dpr), y = target?.viewport.y ?? Math.round(this.canvas.height - (rect.top + rect.height) * dpr);
+    const targetHeight = gl.drawingBufferHeight > 0 ? gl.drawingBufferHeight : this.canvas.height;
+    const x = target?.viewport.x ?? Math.round(rect.left * dpr), y = target?.viewport.y ?? Math.round(targetHeight - (rect.top + rect.height) * dpr);
     const width = target?.viewport.width ?? Math.max(1, Math.round(rect.width * dpr)), height = target?.viewport.height ?? Math.max(1, Math.round(rect.height * dpr));
     gl.bindVertexArray(this.vao!); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.STENCIL_TEST);
     gl.colorMask(true, true, true, true); gl.depthMask(false);
