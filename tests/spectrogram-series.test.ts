@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ChartXY } from "../src/chart.js";
+import { Chart3D, ChartXY, Polar } from "../src/chart.js";
+import { UnsupportedFeatureError } from "../src/contracts.js";
 import { LUT, PalettedFill, ColorRGBA } from "../src/core/styles.js";
 import {
   SpectrogramTileStore,
@@ -497,4 +498,240 @@ test("SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFo
   } finally {
     chart.dispose();
   }
+});
+
+test("SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches", () => {
+  const polar = new Polar();
+  const chart3d = new Chart3D();
+  try {
+    assert.throws(() => polar.addSpectrogramSeries(), UnsupportedFeatureError);
+    assert.throws(() => chart3d.addSpectrogramSeries(), UnsupportedFeatureError);
+    assert.equal(polar.series.length, 0);
+    assert.equal(chart3d.series.length, 0);
+  } finally {
+    polar.dispose();
+    chart3d.dispose();
+  }
+
+  const chart = new ChartXY({ renderer: "canvas2d" });
+  try {
+    // Series created without Y axis rejects data mutations until setYAxis is called.
+    const series = chart.addSpectrogramSeries({
+      storageFormat: "uint16-normalized",
+      valueRange: { min: -120, max: 0 },
+      gpuMaxBytes: 1024 * 1024,
+      intensityInterpolation: "bilinear",
+      downsampling: "nearest",
+      valueTransform: "none",
+      xAnchor: "center",
+    });
+    assert.equal(series.rows, 0);
+    assert.equal(series.getStorageFormat(), "uint16-normalized");
+    assert.equal(series.getGpuBudgetBytes(), 1024 * 1024);
+    assert.equal(series.getIntensityInterpolation(), "bilinear");
+    assert.equal(series.getDownsampling(), "nearest");
+    assert.equal(series.getValueTransform(), "none");
+    assert.equal(series.getXAnchor(), "center");
+    assert.equal(series.bounds("z"), undefined);
+    assert.equal(series.bounds("y"), undefined);
+    assert.equal(series.clearOverview(), series);
+    assert.equal(series.clearDetailWindow(), series);
+
+    assert.throws(
+      () =>
+        series.appendColumns({
+          xStarts: [0],
+          xEnds: [10],
+          values: new Float32Array([1]),
+        }),
+      /setYAxis/,
+    );
+    assert.throws(
+      () =>
+        series.setOverview({
+          xStarts: [0],
+          xEnds: [10],
+          values: new Float32Array([1]),
+        }),
+      /setYAxis/,
+    );
+    assert.throws(
+      () =>
+        series.setDetailWindow({
+          xStarts: [0],
+          xEnds: [10],
+          values: new Float32Array([1]),
+        }),
+      /setYAxis/,
+    );
+    assert.throws(() => series.setGpuBudgetBytes(0), RangeError);
+    assert.throws(() => series.setGpuBudgetBytes(NaN), RangeError);
+    series.setGpuBudgetBytes(undefined);
+    assert.ok(series.getGpuBudgetBytes() > 0);
+    assert.throws(() => series.setIntensityInterpolation("bad" as any), TypeError);
+    assert.throws(() => series.setDownsampling("bad" as any), TypeError);
+    assert.throws(() => series.setValueTransform("bad" as any), TypeError);
+    assert.throws(() => series.setXAnchor("bad" as any), TypeError);
+    assert.throws(() => series.onDetailNeeded("bad" as any), TypeError);
+    assert.throws(() => series.setCursorFormattingOverride("bad" as any), TypeError);
+
+    series.setName("SpecA");
+    assert.equal(series.getName(), "SpecA");
+    series.setCursorEnabled(false);
+    assert.equal(series.getCursorEnabled(), false);
+    const formatter = () => [];
+    series.setCursorFormattingOverride(formatter);
+    assert.equal(series.getCursorFormattingOverride(), formatter);
+    series.setRetention({ maxColumns: 100 });
+    assert.deepEqual(series.getRetention(), { maxColumns: 100 });
+    series.setRetention(undefined);
+    assert.equal(series.getRetention(), undefined);
+    series.setIntensityRange({ start: -100, end: 0 });
+    assert.deepEqual(series.getIntensityRange(), { start: -100, end: 0 });
+    series.setFillStyle(
+      new PalettedFill({
+        lut: new LUT({
+          steps: [
+            { value: -100, color: ColorRGBA(0, 0, 128) },
+            { value: 0, color: ColorRGBA(255, 255, 0) },
+          ],
+          interpolate: true,
+        }),
+      }),
+    );
+    assert.ok(series.getFillStyle());
+
+    // Configure Y axis + append nested number[][] data and test Canvas2D bilinear + nearest + max + 20log10 paths.
+    series.setYAxis({ kind: "uniform", start: 0, step: 100, count: 4 });
+    series.setStorageFormat("float32");
+    series.appendColumns({
+      xStarts: [0, 10, 20, 30],
+      xEnds: [10, 20, 30, 40],
+      values: [
+        [0.01, 0.1, 0.5, 1.0],
+        [0.02, 0.2, 0.4, 0.8],
+        [0.03, 0.3, 0.6, 0.9],
+        [0.04, 0.4, 0.7, 0.95],
+      ],
+    });
+    // Exercise Canvas2D bilinear + nearest downsampling + 20log10 transform.
+    chart.getDefaultAxisX().setInterval({ start: 0, end: 40 });
+    chart.getDefaultAxisY().setInterval({ start: 0, end: 300 });
+    series.setValueTransform("20log10");
+    chart.renderNow();
+
+    // Exercise Canvas2D downsampling="max" across multiple columns/rows + overview/detail + fallback palette.
+    series.setDownsampling("max");
+    series.setIntensityInterpolation("disabled");
+    series.setOverview({
+      xStarts: [0, 40],
+      xEnds: [40, 80],
+      values: new Float32Array([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]),
+    });
+    chart.getDefaultAxisX().setInterval({ start: 0, end: 80 });
+    chart.renderNow();
+
+    // Exercise throwing listener isolation during context restoration.
+    const internals = spectrogramInternals(series);
+    assert.ok(internals.getVisibleTiles(0, 80).length >= 2);
+    assert.ok(internals.getLiveTileIds().size >= 2);
+    const yLut1 = internals.getYLut(64);
+    const yLut2 = internals.getYLut(64);
+    assert.equal(yLut1?.revision, yLut2?.revision);
+    assert.deepEqual(series.formatCursorRows({}, [["row"]]), []);
+    assert.equal(series.setEffect(false), series);
+    assert.throws(() => series.setEffect(true), /not implemented/);
+    assert.equal(series.getXMin(), 0);
+    assert.equal(series.getXMax(), 80);
+
+    series.clearDetailWindow();
+    let secondCalled = 0;
+    series.onDetailNeeded(() => {
+      throw new Error("boom");
+    });
+    series.onDetailNeeded(() => {
+      secondCalled += 1;
+    });
+    internals.handleContextRestored();
+    assert.equal(secondCalled, 1);
+
+    // Toggle visibility and verify disposed guards throw.
+    series.setVisible(false);
+    assert.equal(series.getVisible(), false);
+    series.setVisible(true);
+    series.dispose();
+    assert.throws(() => series.setVisible(false), /disposed/);
+    assert.throws(() => series.setFillStyle({}), /disposed/);
+    assert.throws(() => series.setIntensityRange({ start: 0, end: 1 }), /disposed/);
+    assert.throws(() => series.setName("X"), /disposed/);
+  } finally {
+    chart.dispose();
+  }
+});
+
+test("SpectrogramTileStore validation, nested arrays, overlap/duplicate xStart, and uint16/setRows coverage", () => {
+  assert.throws(() => new SpectrogramTileStore(0), RangeError);
+  assert.throws(() => new SpectrogramTileStore(4, { tileColumns: 0 }), RangeError);
+  assert.throws(() => new SpectrogramTileStore(4, { retention: { maxBytes: 0 } }), RangeError);
+  assert.throws(() => new SpectrogramTileStore(4, { retention: { maxColumns: -1 } }), RangeError);
+
+  const store = new SpectrogramTileStore(2, {
+    tileColumns: 4,
+    storageFormat: "uint16-normalized",
+    valueRange: { min: -100, max: 0 },
+    retention: { maxColumns: 8 },
+  });
+  assert.equal(store.getStorageFormat(), "uint16-normalized");
+  assert.deepEqual(store.getValueRange(), { min: -100, max: 0 });
+  assert.deepEqual(store.getRetention(), { maxColumns: 8 });
+  assert.equal(store.setStorageFormat("uint16-normalized", { min: -100, max: 0 }), false);
+
+  // Batch validation errors.
+  assert.throws(
+    () => store.appendColumns({ xStarts: [0, 10], xEnds: [10], values: new Float32Array([1, 2]) }),
+    RangeError,
+  );
+  assert.throws(
+    () => store.appendColumns({ xStarts: [0], xEnds: [10], values: new Float32Array([1]) }),
+    RangeError,
+  );
+  assert.throws(
+    () => store.appendColumns({ xStarts: [0], xEnds: [10], values: [[1, 2], [3, 4]] }),
+    RangeError,
+  );
+  assert.throws(
+    () => store.appendColumns({ xStarts: [0], xEnds: [10], values: [[1]] }),
+    RangeError,
+  );
+  assert.throws(
+    () => store.appendColumns({ xStarts: [10], xEnds: [10], values: new Float32Array([-50, -20]) }),
+    RangeError,
+  );
+
+  // Append nested array + identical-xStart overwrite + overlapping xEnd clamp.
+  assert.equal(store.appendColumns({ xStarts: [0, 10], xEnds: [15, 20], values: [[-80, -40], [-60, -20]] }), true);
+  // Previous column [0, 15] was clamped to [0, 10] when [10, 20] arrived.
+  assert.equal(store.getTiles()[0]!.xEnds[0], 10);
+  // Identical xStart overwrites previous column in place.
+  assert.equal(store.appendColumns({ xStarts: [10], xEnds: [25], values: [[-10, -5]] }), true);
+  assert.equal(store.getRetainedColumnCount(), 2);
+  assert.equal(store.getTiles()[0]!.xEnds[1], 25);
+  assert.ok(Math.abs(readTileValue(store.getTiles()[0]!, 1, 0) - -10) < 0.05);
+
+  // Non-monotonic xStart rejected.
+  assert.throws(
+    () => store.appendColumns({ xStarts: [5], xEnds: [15], values: new Float32Array([-50, -50]) }),
+    RangeError,
+  );
+
+  // Empty replaceColumns clears store; setRows validates and clears on change.
+  assert.equal(store.replaceColumns({ xStarts: [], xEnds: [], values: new Float32Array(0) }), true);
+  assert.equal(store.getRetainedColumnCount(), 0);
+  assert.throws(() => store.setRows(0), RangeError);
+  store.setRows(2);
+  store.setRows(3);
+  assert.equal(store.getRows(), 3);
+  assert.equal(store.setStorageFormat("float32"), true);
+  assert.equal(store.appendColumns({ xStarts: [0], xEnds: [10], values: [[1, 2, 3]] }), true);
+  assert.equal(readTileValue(store.getTiles()[0]!, 0, 2), 3);
 });

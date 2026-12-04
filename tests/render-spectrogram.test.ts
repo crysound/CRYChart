@@ -284,5 +284,81 @@ test("DataRendererSpectrogram supports R16UI float16/uint16, time LOD selection,
   canvas.dispatchEvent(new Event("webglcontextrestored"));
   assert.equal(restoredHooks, 1);
 
+  // 7) LOD 4 selection (colsPerPixel = 32 * 50 / 320 = 5, in (4, 16]), empty-tile eviction,
+  // uint16 valueRange upload, degenerate quad skip, releaseSeries, and stale series cleanup.
+  renderer.render([makePacketForTiles([tiles[0]!], 50, 1024 * 1024)], { left: 0, top: 0, width: 100, height: 100 }, 1);
+  assert.equal(renderer.stats.lodDraws, 1);
+
+  const uint16Store = new SpectrogramTileStore(4, {
+    tileColumns: 8,
+    storageFormat: "uint16-normalized",
+    valueRange: { min: -120, max: 0 },
+  });
+  uint16Store.appendColumns({
+    xStarts: [0, 10],
+    xEnds: [10, 20],
+    values: new Float32Array([-100, -80, -60, -40, -90, -70, -50, -30]),
+  });
+  const uint16Tile = uint16Store.getTiles()[0]!;
+  const uint16Packet: DrawPacketSpectrogram = {
+    id: 88,
+    rows: 4,
+    yLut: new Float32Array([0, 0, 0, 1, 3, 3, 3, 1]),
+    yLutHeight: 2,
+    yLutRevision: 1,
+    tiles: [
+      { tile: uint16Tile, quadExtent: [0, 0, 0, 1], relXStart: 0, relXSpan: 20, relXPixelWidth: 1 }, // degenerate skip
+      { tile: uint16Tile, quadExtent: [0, 1, 0, 1], relXStart: 0, relXSpan: 20, relXPixelWidth: 1 },
+    ],
+    liveTileIds: uint16Store.getLiveTileIds(),
+    gpuMaxBytes: 1024 * 1024,
+    intensityRange: { start: -120, end: 0 },
+    palette: new Uint8Array([0, 0, 0, 255, 255, 255, 255, 255]),
+    paletteRevision: 1,
+    paletteStops: new Float32Array([-120, 0]),
+  };
+  renderer.render([uint16Packet], { left: 0, top: 0, width: 100, height: 100 }, 1);
+  assert.equal(renderer.getSeriesGpuStats(88).gpuTiles, 1);
+  // Series 77 disappeared from packets and was cleaned up.
+  assert.equal(renderer.getSeriesGpuStats(77).gpuTiles, 0);
+
+  // Append a column to uint16 tile + update yLutRevision + drop paletteStops to exercise
+  // incremental R16UI texSubImage2D, yLut texSubImage2D, and stops texture cleanup.
+  uint16Store.appendColumns({
+    xStarts: [20],
+    xEnds: [30],
+    values: new Float32Array([-80, -60, -40, -20]),
+  });
+  renderer.render(
+    [
+      {
+        ...uint16Packet,
+        yLutRevision: 2,
+        paletteStops: undefined,
+        tiles: [{ tile: uint16Tile, quadExtent: [0, 1, 0, 1], relXStart: 0, relXSpan: 30, relXPixelWidth: 1 }],
+      },
+    ],
+    { left: 0, top: 0, width: 100, height: 100 },
+    1,
+  );
+  assert.equal(renderer.getSeriesGpuStats(88).gpuTiles, 1);
+
+  // Empty tiles packet triggers LRU eviction path without drawing.
+  renderer.render([{ ...uint16Packet, tiles: [] }], { left: 0, top: 0, width: 100, height: 100 }, 1);
+  assert.equal(renderer.stats.drawCalls, 0);
+
+  // releaseSeries and releaseAllTextures clean entries safely.
+  renderer.releaseSeries(88);
+  renderer.releaseSeries(99999);
+  assert.equal(renderer.getSeriesGpuStats(88).gpuTiles, 0);
+  renderer.render([uint16Packet], { left: 0, top: 0, width: 100, height: 100 }, 1);
+  renderer.releaseAllTextures();
+  assert.equal(renderer.stats.cachedTextures, 0);
+
+  // Invalid viewport/DPR throws RangeError, and rendering after dispose throws Error.
+  assert.throws(() => renderer.render([], { left: 0, top: 0, width: 0, height: 100 }, 1), RangeError);
+  assert.throws(() => renderer.render([], { left: 0, top: 0, width: 100, height: 100 }, 0), RangeError);
+
   renderer.dispose();
+  assert.throws(() => renderer.render([], { left: 0, top: 0, width: 100, height: 100 }, 1), /disposed/);
 });

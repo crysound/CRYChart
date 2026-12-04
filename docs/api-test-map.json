@@ -2492,6 +2492,7 @@
         "tests/series-public-api.test.ts::cursor hit helper preserves computed axes distances and metadata while fill resolution respects transparency",
         "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
         "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/spectrogram-series.test.ts::SpectrogramTileStore enforces tileColumns <= 4096 and Canvas2D fallback renders cleanly",
         "tests/streaming-line-default-admission.test.ts::fractional positive solid widths retain exact style and unchanged view reuses projected pages",
         "tests/streaming-line-default-admission.test.ts::ordinary default 1.5px line admits a dense not-yet-full F64 stream at DPR1.75",
@@ -4208,6 +4209,7 @@
         "tests/series-public-api.test.ts::series array aliases retain samples and binding revisions track mappings rather than appended data",
         "tests/series-public-values.test.ts::public point series fields expose applied materials rotations source ownership visibility and cursor state",
         "tests/shared-webgl-chart.test.ts::Chart3D rejects sharedContext with UnsupportedFeatureError and keeps default behavior unchanged",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/spline-default-points.test.ts::unmeasured inherited factories preserve old point defaults",
         "tests/style-public-values.test.ts::all exported point shape constants and public 3D point style fields survive packet preparation without data replacement"
       ]
@@ -4299,6 +4301,7 @@
         "tests/series-public-api.test.ts::series array aliases retain samples and binding revisions track mappings rather than appended data",
         "tests/series-public-values.test.ts::public point series fields expose applied materials rotations source ownership visibility and cursor state",
         "tests/shared-webgl-chart.test.ts::Chart3D rejects sharedContext with UnsupportedFeatureError and keeps default behavior unchanged",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/spline-default-points.test.ts::unmeasured inherited factories preserve old point defaults",
         "tests/style-public-values.test.ts::all exported point shape constants and public 3D point style fields survive packet preparation without data replacement"
       ]
@@ -5393,6 +5396,7 @@
       "scenarios": [
         "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
         "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/spectrogram-series.test.ts::SpectrogramTileStore enforces tileColumns <= 4096 and Canvas2D fallback renders cleanly"
       ]
     },
@@ -6287,6 +6291,7 @@
         "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state",
         "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
         "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/spectrogram-series.test.ts::SpectrogramTileStore enforces tileColumns <= 4096 and Canvas2D fallback renders cleanly",
         "tests/spline-default-points.test.ts::custom Palette实际传入活跃索引且getter是返回的同一对象",
         "tests/spline-default-points.test.ts::non-Spline defaults retain unmeasured policies except public-probed Point size7",
@@ -6733,6 +6738,7 @@
         "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state",
         "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
         "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/spectrogram-series.test.ts::SpectrogramTileStore enforces tileColumns <= 4096 and Canvas2D fallback renders cleanly",
         "tests/spline-default-points.test.ts::custom Palette实际传入活跃索引且getter是返回的同一对象",
         "tests/spline-default-points.test.ts::non-Spline defaults retain unmeasured policies except public-probed Point size7",
@@ -7318,6 +7324,7 @@
         "tests/series-attributes.test.ts::point LUT values and style buffers are cached during viewport changes",
         "tests/series-line-blocks.test.ts::experimental series blocks fall back for unsupported styles and cannot trust hidden invalid X",
         "tests/series-line-blocks.test.ts::explicit block preparation releases whole-history projection, preserves every source row and advances only the tail",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/stroke-geometry.test.ts::spline render geometry caches separately from original samples used by cursor and point markers",
         "tests/viewport-culling.test.ts::culling keeps thick markers at the boundary and lines crossing a viewport",
         "tests/viewport-culling.test.ts::offscreen precision blocks retain data but avoid projection until entering the viewport",
@@ -7414,6 +7421,7 @@
         "tests/rolling-line-render.test.ts::small, not-full and non-WebGL lines keep the normal draw packet path",
         "tests/series-line-blocks.test.ts::experimental series blocks fall back for unsupported styles and cannot trust hidden invalid X",
         "tests/series-line-blocks.test.ts::explicit block preparation releases whole-history projection, preserves every source row and advances only the tail",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/viewport-culling.test.ts::culling keeps thick markers at the boundary and lines crossing a viewport",
         "tests/viewport-culling.test.ts::offscreen precision blocks retain data but avoid projection until entering the viewport",
         "tests/xy-default-raw-fit.test.ts::Legacy compatibility: explicit XY fit margins retain padding instead of using the new default policy",
@@ -8034,6 +8042,7 @@
         "tests/shared-webgl-offscreen.test.ts::offscreen shared chart skips scheduling rAF on invalidate",
         "tests/shared-webgl-offscreen.test.ts::returning to viewport after multiple offscreen invalidates schedules exactly one frame and clears deferred state",
         "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/spectrogram-series.test.ts::SpectrogramTileStore enforces tileColumns <= 4096 and Canvas2D fallback renders cleanly",
         "tests/tdf-cursor-format.test.ts::consumer fourth-row override and hidden titles keep their structure, rich cell styles and exact raw input",
         "tests/tdf-cursor-format.test.ts::finite heat header uses the hit LUT color and one-decimal display without changing the hit or source intensity",
@@ -9303,6 +9312,7 @@
         "tests/shared-webgl-chart.test.ts::captureFrame composites underlay, data canvas, and overlay in shared mode",
         "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
         "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/spline-default-points.test.ts::custom Palette实际传入活跃索引且getter是返回的同一对象",
         "tests/spline-default-points.test.ts::完整custom Theme直接对象优先且不被dataColors改写",
         "tests/streaming-line-default-admission.test.ts::fractional positive solid widths retain exact style and unchanged view reuses projected pages",
@@ -16398,6 +16408,7 @@
         "tests/series-public-api.test.ts::polar heatmap exposes palette and cursor policies independently from source intensities",
         "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
         "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/style-public-values.test.ts::palette individual and gradient fill discriminators and references select actual point colors and Canvas gradients",
         "tests/tdf-cursor-format.test.ts::consumer fourth-row override and hidden titles keep their structure, rich cell styles and exact raw input",
         "tests/tdf-cursor-format.test.ts::finite heat header uses the hit LUT color and one-decimal display without changing the hit or source intensity",
@@ -19275,6 +19286,7 @@
         "tests/series-public-api.test.ts::polar heatmap exposes palette and cursor policies independently from source intensities",
         "tests/shared-webgl-chart.test.ts::shared ChartXY with heatmap and line series presents once after both draws and binds heatmap events to shared canvas",
         "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/style-public-values.test.ts::palette individual and gradient fill discriminators and references select actual point colors and Canvas gradients",
         "tests/tdf-cursor-format.test.ts::consumer fourth-row override and hidden titles keep their structure, rich cell styles and exact raw input",
         "tests/tdf-cursor-format.test.ts::finite heat header uses the hit LUT color and one-decimal display without changing the hit or source intensity",
@@ -23273,6 +23285,7 @@
         "tests/series-public-api.test.ts::polar series factory variants retain raw polar data and formatter highlight lifecycle",
         "tests/series-public-values.test.ts::public polar fields preserve chart ownership dimensions data orientation and angular intensity addressing",
         "tests/shared-webgl-chart.test.ts::Polar chart shares the same WebGL2 context and presents to its 2D data canvas",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/spline-default-points.test.ts::unmeasured inherited factories preserve old point defaults"
       ]
     },
@@ -23335,6 +23348,7 @@
         "tests/series-public-api.test.ts::polar series factory variants retain raw polar data and formatter highlight lifecycle",
         "tests/series-public-values.test.ts::public polar fields preserve chart ownership dimensions data orientation and angular intensity addressing",
         "tests/shared-webgl-chart.test.ts::Polar chart shares the same WebGL2 context and presents to its 2D data canvas",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/spline-default-points.test.ts::unmeasured inherited factories preserve old point defaults"
       ]
     },
@@ -28393,6 +28407,7 @@
       "status": "mapped",
       "scenarios": [
         "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/spectrogram-series.test.ts::SpectrogramTileStore enforces tileColumns <= 4096 and Canvas2D fallback renders cleanly"
       ]
     },
@@ -28407,7 +28422,8 @@
       "status": "mapped",
       "scenarios": [
         "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28433,7 +28449,8 @@
       "signature": "fdd865e0a13ccc3a3b6975930d19f95069507109fad4670d5fb0a397e338090a",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28446,7 +28463,8 @@
       "signature": "fdd865e0a13ccc3a3b6975930d19f95069507109fad4670d5fb0a397e338090a",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28472,7 +28490,8 @@
       "signature": "fdd865e0a13ccc3a3b6975930d19f95069507109fad4670d5fb0a397e338090a",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28485,7 +28504,8 @@
       "signature": "9594329dc214c4ad6b1f13195093d36947f217e2b752f84a5b19918700d20fe1",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28511,7 +28531,8 @@
       "signature": "55b00798214f7ca00db3cedeaa2e5b18478b4fa47291e459cfb4e415bc8061dc",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28524,7 +28545,8 @@
       "signature": "890ce78101096699dd4b20c8197a467c21a67183eaa1762f04daf71b0555bf61",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28537,7 +28559,8 @@
       "signature": "760f8ad34c10c4b55ab0ad090e7329e54f717eab480592a0b5b15caf2aaf9a38",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28550,7 +28573,8 @@
       "signature": "a30a53355c97b9e757b3105f401f6e169d3cb7d9183d5e8619b2ee20c4af4b96",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28563,7 +28587,8 @@
       "signature": "1481ec8cfb9fb3611938163aaa224055085f9de290f22bb28fd497c8225b1167",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28576,7 +28601,8 @@
       "signature": "6ee6a52882432f970e4ff809420e0cff1c4207188839ce3b6c052f771808afb7",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28589,7 +28615,8 @@
       "signature": "3fc91201963497e9f78c14b503f4f643eb0d1626fab6bd09734769eddfac55da",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28615,7 +28642,8 @@
       "signature": "cd8a51f4d43c131b4f0231e8f478e1d8983b3d11f0fd097e2f6baa269fed0495",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28656,7 +28684,8 @@
       "signature": "89ed313861b6ceaf8c1147fa5739eeab37ccd76a38a5c0008c37c294d21cbd5b",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28683,7 +28712,8 @@
       "signature": "03fcb36570eab6569fcbb58011d485656255736b0eda28df638c75b5753b51ff",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28696,7 +28726,8 @@
       "signature": "30bb01a01ed08f3fe7136242e3ed6a03a83d25e36c59b9abe1566e639eea8059",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28709,7 +28740,8 @@
       "signature": "55b00798214f7ca00db3cedeaa2e5b18478b4fa47291e459cfb4e415bc8061dc",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28722,7 +28754,8 @@
       "signature": "d1cd9aded46044cf51c7629638a2083569a77a7b6bb6e7794726da929af2174f",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28735,7 +28768,8 @@
       "signature": "1481ec8cfb9fb3611938163aaa224055085f9de290f22bb28fd497c8225b1167",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28748,7 +28782,8 @@
       "signature": "1481ec8cfb9fb3611938163aaa224055085f9de290f22bb28fd497c8225b1167",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28839,7 +28874,8 @@
       "signature": "3b32a8caa8bdbfbf6bda2da43f6427455bddfbaa7f2c27f3c7d4b62857acba5c",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28865,7 +28901,8 @@
       "signature": "12886f9d00055adf24c40579e22d31b2b45f2023f892954ffd5567beb60825f8",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28878,7 +28915,8 @@
       "signature": "4095de461af7cbda07876bac2166030729c4db66df5a8320cb59b89e71b8b490",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28891,7 +28929,8 @@
       "signature": "db8e3a4a0d096bdb41d4796bc18b2cfa190cb2a379966c5ad33bbab502cfb7e4",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28904,7 +28943,8 @@
       "signature": "6b8e68d96c778c1745d0a93e5d3ff7993d237f8ab2559ead7b494c4df5384a8a",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28917,7 +28957,8 @@
       "signature": "82b684a1285770ea7c6b566fafcc70910977b2e2f409a18a28fb5a3b885f04b9",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28930,7 +28971,8 @@
       "signature": "df007a93011c7720e014e33fcd92f9f088be60f14b83f8848205e32c25b26cae",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28943,7 +28985,8 @@
       "signature": "df007a93011c7720e014e33fcd92f9f088be60f14b83f8848205e32c25b26cae",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28956,7 +28999,8 @@
       "signature": "76ee39b0066912aedb95004c2f4ef44dc8714f4166e165ed346d037dfa650947",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28969,7 +29013,8 @@
       "signature": "745be22528f6c7f85e8883f46aaefe706a39da068bf25cbe44ed6faf0b964d0a",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28982,7 +29027,8 @@
       "signature": "5b19df29f60c6261522a076f428a60b868ece222910d4f58886c1e084b08e32a",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -28995,7 +29041,8 @@
       "signature": "0587de09558ad9dc62c6666a5c29d22ddeb45035b51029d49205445a7dc74eaa",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -29008,7 +29055,8 @@
       "signature": "6b8e68d96c778c1745d0a93e5d3ff7993d237f8ab2559ead7b494c4df5384a8a",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -29021,7 +29069,8 @@
       "signature": "2bb8aae015690e710e3122abf49ef863847603664447a847a33dffb8dcb04ab8",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -29034,7 +29083,8 @@
       "signature": "b0698fb67c31982516b69b89fdf2647421d7e6f76d74adb56766e579424f628e",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -29047,7 +29097,8 @@
       "signature": "961b033471cc2115be041fae4d279dafcd695d2bc53e85b92c50f94b5dfca144",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -29060,7 +29111,8 @@
       "signature": "4095de461af7cbda07876bac2166030729c4db66df5a8320cb59b89e71b8b490",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -29073,7 +29125,8 @@
       "signature": "69c97b8071826bc27d39d1791f163a1c15e3d007a77cbf173335a66cd7fb2ef7",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -29086,7 +29139,8 @@
       "signature": "d4f170ba4a442e461ce7552b5bf099922a3b88a8a374df90bab5bd1a5a1e9a0c",
       "status": "mapped",
       "scenarios": [
-        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats"
+        "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -35971,7 +36025,8 @@
       "status": "mapped",
       "scenarios": [
         "tests/series-highlight.test.ts::${Factory.name}: explicit global state seeds existing/new series and permits later individual override",
-        "tests/series-highlight.test.ts::3D animation hooks advance highlight and existing wheel pending together without dropping either"
+        "tests/series-highlight.test.ts::3D animation hooks advance highlight and existing wheel pending together without dropping either",
+        "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
     },
     {
@@ -76128,6 +76183,206 @@
         {
           "file": "tests/spectrogram-series.test.ts",
           "expression": "assert.equal(series.isDisposed(), true)"
+        }
+      ]
+    },
+    "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches": {
+      "file": "tests/spectrogram-series.test.ts",
+      "name": "SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => polar.addSpectrogramSeries(), UnsupportedFeatureError)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => chart3d.addSpectrogramSeries(), UnsupportedFeatureError)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(polar.series.length, 0)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(chart3d.series.length, 0)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.rows, 0)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getStorageFormat(), \"uint16-normalized\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getGpuBudgetBytes(), 1024 * 1024)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getIntensityInterpolation(), \"bilinear\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getDownsampling(), \"nearest\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getValueTransform(), \"none\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getXAnchor(), \"center\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.bounds(\"z\"), undefined)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.bounds(\"y\"), undefined)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.clearOverview(), series)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.clearDetailWindow(), series)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws( () => series.appendColumns({ xStarts: [0], xEnds: [10], values: new Float32Array([1]), }), /setYAxis/, )"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws( () => series.setOverview({ xStarts: [0], xEnds: [10], values: new Float32Array([1]), }), /setYAxis/, )"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws( () => series.setDetailWindow({ xStarts: [0], xEnds: [10], values: new Float32Array([1]), }), /setYAxis/, )"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.setGpuBudgetBytes(0), RangeError)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.setGpuBudgetBytes(NaN), RangeError)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.ok(series.getGpuBudgetBytes() > 0)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.setIntensityInterpolation(\"bad\" as any), TypeError)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.setDownsampling(\"bad\" as any), TypeError)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.setValueTransform(\"bad\" as any), TypeError)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.setXAnchor(\"bad\" as any), TypeError)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.onDetailNeeded(\"bad\" as any), TypeError)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.setCursorFormattingOverride(\"bad\" as any), TypeError)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getName(), \"SpecA\")"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getCursorEnabled(), false)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getCursorFormattingOverride(), formatter)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.deepEqual(series.getRetention(), { maxColumns: 100 })"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getRetention(), undefined)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.deepEqual(series.getIntensityRange(), { start: -100, end: 0 })"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.ok(series.getFillStyle())"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.ok(internals.getVisibleTiles(0, 80).length >= 2)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.ok(internals.getLiveTileIds().size >= 2)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(yLut1?.revision, yLut2?.revision)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.deepEqual(series.formatCursorRows({}, [[\"row\"]]), [])"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.setEffect(false), series)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.setEffect(true), /not implemented/)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getXMin(), 0)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getXMax(), 80)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(secondCalled, 1)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.equal(series.getVisible(), false)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.setVisible(false), /disposed/)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.setFillStyle({}), /disposed/)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.setIntensityRange({ start: 0, end: 1 }), /disposed/)"
+        },
+        {
+          "file": "tests/spectrogram-series.test.ts",
+          "expression": "assert.throws(() => series.setName(\"X\"), /disposed/)"
         }
       ]
     },
