@@ -5,6 +5,7 @@ import {
   connectVisibleChrome,
   showStep,
   ensureTestServer,
+  flushCoverage,
 } from "./visible-browser.mjs";
 const port = Number(process.env.CRYCHART_PORT ?? 4178);
 assert.ok(Number.isInteger(port) && port > 0 && port < 65536, 'CRYCHART_PORT must be a valid TCP port');
@@ -496,6 +497,7 @@ try {
     }
   };
   page.on("console", onSharedConsole);
+  await flushCoverage(page, "browser-phase1");
   await page.goto(`${baseURL}/tests/browser.html`);
   await page.setViewportSize({ width: 1280, height: 800 });
 
@@ -895,6 +897,7 @@ try {
     evidence.checks.join(" ? "),
     0,
   );
+  await flushCoverage(page, "browser-phase2");
   evidence.status = evidence.errors.length ? "failed" : "passed";
   if (evidence.errors.length) failures.push(...evidence.errors);
 } catch (error) {

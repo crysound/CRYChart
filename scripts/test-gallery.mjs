@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import ts from 'typescript';
-import { connectVisibleChrome, ensureTestServer, showStep } from './visible-browser.mjs';
+import { connectVisibleChrome, ensureTestServer, showStep, flushCoverage } from './visible-browser.mjs';
 
 const root = resolve(process.cwd());
 const millionOnly = process.argv.includes('--million-only');
@@ -349,6 +349,7 @@ try {
     const stage = await page.locator('#chart-stage').boundingBox(); assert.ok(stage.width < 680 && stage.width > 300);
     await page.screenshot({ path: resolve(artifacts, 'mobile-light.png'), fullPage: true }); return { stageWidth: stage.width };
   });
+  await flushCoverage(page, 'gallery');
   report.passed = report.errors.length === 0;
   await page.setViewportSize(report.viewport); await mount('heatmap'); await showProgress(report.passed ? '可见 Chrome 测试完成' : '可见 Chrome 测试发现问题', millionOnly ? `百万采样定向检查：${report.interactions.filter(item => item.status === 'passed').length} / 1；完整样本、GPU 几何和实际像素分别核对。` : `${report.recipes.filter(item => item.status === 'local-render-passed').length} / ${manifest.length} 个原创演示出图；${report.interactions.filter(item => item.status === 'passed').length} 项交互通过；生产负载等价性仍待验收。`);
 } catch (error) { report.errors.push({ fatal: error.message }); report.passed = false; }

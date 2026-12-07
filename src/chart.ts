@@ -21,6 +21,7 @@ import {
   type ValueOrMutator,
 } from "./core/styles.js";
 import { EventHub } from "./core/events.js";
+import { registerDataInvalidator } from "./core/data-invalidation.js";
 import { DataRenderer } from "./render.js";
 import {rasterTargetForRect, type GpuClipPolicy} from './raster-clip.js';
 import { DataRenderer3D, cameraVolumeScale, projectNormalized3D, worldStylePixels3D, type DrawPacket3D } from "./render3d.js";
@@ -170,6 +171,12 @@ export class ChartXY {
   private observer?: ResizeObserver;
   private overlayContext?: CanvasRenderingContext2D | null;
   private underlayContext?: CanvasRenderingContext2D | null;
+  private overlayHasInk = false;
+  private lastOverlayContext: CanvasRenderingContext2D | null | undefined = undefined;
+  private lastRootBackground: string | undefined = undefined;
+  private underlayRevision = 0;
+  private lastUnderlayKey = "";
+  private lastUnderlayContext: CanvasRenderingContext2D | null | undefined = undefined;
   private sharedCore?: SharedContextCore;
   private sharedPresent: CanvasRenderingContext2D | null = null;
   private sharedClient?: SharedChartClient;
@@ -302,6 +309,15 @@ export class ChartXY {
         this.overlayContext = overlay.getContext("2d");
         this.underlayContext = underlay.getContext("2d");
       } catch {}
+      const onLayerRestored = () => {
+        this.lastUnderlayKey = "";
+        this.overlayHasInk = true;
+        this.invalidate();
+      };
+      for (const layer of [underlay, overlay]) {
+        layer.addEventListener?.("contextrestored", onLayerRestored);
+        this.cleanups.push(() => layer.removeEventListener?.("contextrestored", onLayerRestored));
+      }
       this.resize();
       this.attachInteractions();
       if (typeof ResizeObserver !== "undefined") {
@@ -336,6 +352,7 @@ export class ChartXY {
       setBackgroundFillStyle: (value:any) => {this.setBackgroundFillStyle(value);return this.engine;},
       getRenderStats: () => this.getRenderStats(),
     };
+    registerDataInvalidator(this, () => this.invalidateDataOnly());
     this.invalidate();
   }
   getDefaultAxisX() {
@@ -881,8 +898,13 @@ export class ChartXY {
       if (c) {
         const w = Math.round(this.width * this.dpr),
           h = Math.round(this.height * this.dpr);
-        if (c.width !== w) c.width = w;
-        if (c.height !== h) c.height = h;
+        let resized = false;
+        if (c.width !== w) { c.width = w; resized = true; }
+        if (c.height !== h) { c.height = h; resized = true; }
+        if (resized) {
+          if (c === this.overlay) this.overlayHasInk = false;
+          if (c === this.underlay) this.lastUnderlayKey = "";
+        }
       }
     this.layout();
     this.publishLayoutChange(true);
@@ -1045,7 +1067,18 @@ export class ChartXY {
     }
   }
   invalidate() {
-    if (this.disposed || this.frame || this.rendering || !this.root) return;
+    if (this.disposed) return;
+    // Bump visual revision before frame/rendering/offscreen early returns so
+    // visual edits arriving while a data frame is queued still refresh underlay.
+    this.underlayRevision++;
+    this.scheduleFrame();
+  }
+  private invalidateDataOnly() {
+    if (this.disposed) return;
+    this.scheduleFrame();
+  }
+  private scheduleFrame() {
+    if (this.frame || this.rendering || !this.root) return;
     if (this.sharedOffscreen) {
       this.sharedDeferred = true;
       return;
@@ -1056,6 +1089,61 @@ export class ChartXY {
         try{this.beforeScheduledAnimationFrame(timestamp);this.renderNow();}
         catch(error){this.cancelScheduledAnimation();throw error;}
       });
+  }
+  private hasUnderlayDataSeries(): boolean {
+    for (const s of this.series) {
+      if (s.disposed || !s.visible) continue;
+      if (s instanceof PointLineAreaSeries) {
+        if (
+          s.areaFill instanceof LinearGradientFill
+            ? s.areaFill.hasVisibleStops()
+            : fillColor(s.areaFill).a > 0
+        )
+          return true;
+      } else if (s instanceof HeatmapSeries && !this.gpuHeatmap(s)) return true;
+      else if (s instanceof SpectrogramSeries && !this.gpuSpectrogram(s)) return true;
+      else if (s instanceof GeometrySeries && !(s instanceof SegmentSeries)) return true;
+    }
+    return false;
+  }
+  // Assumes axis tick/extreme formatters are pure functions of (value, range);
+  // external time-dependent formatters can call chart.invalidate() to force redraw.
+  private computeUnderlayKey(): string {
+    let key = `${this.underlayRevision}|${this.width}|${this.height}|${this.dpr}|${this.plot.left},${this.plot.top},${this.plot.width},${this.plot.height}`;
+    for (const axes of [this.axesX, this.axesY]) {
+      key += "|";
+      for (const a of axes) {
+        if (a.disposed) continue;
+        const iv = a.getInterval();
+        const sr = a.getScreenRange();
+        key += `${a.opposite ? 1 : 0}:${a.visible ? 1 : 0}:${iv.start},${iv.end}:${sr.start},${sr.end};`;
+      }
+    }
+    return key;
+  }
+  private willPaintOverlay(
+    ctx: CanvasRenderingContext2D,
+    backdrop: CanvasRenderingContext2D | null | undefined,
+  ): boolean {
+    if (this.kind !== "xy" || !backdrop) return true;
+    if (this.drag?.mode === "zoom" && this.pointer) return true;
+    if (this.ui.some((u) => !u.disposed)) return true;
+    if (!this.legend.getLayout(ctx, this.legendArea()).hidden) return true;
+    if (this.series.some((s) => !s.disposed && s.visible && s instanceof SegmentSeries)) return true;
+    for (const a of [...this.axesX, ...this.axesY]) {
+      if (a.disposed) continue;
+      if (a.annotations.some((n) => n.visible && !n.disposed && n.onTop)) return true;
+    }
+    if (this.pointer && this.autoCursorMode !== AutoCursorModes.disabled) {
+      if (
+        this.cursor.visible ||
+        this.structuredCursor ||
+        this.series.some((s) => s.getCursorFormattingOverride?.())
+      ) {
+        return true;
+      }
+    }
+    return false;
   }
   renderNow() {
     if (this.disposed || !this.visible) return;
@@ -1070,7 +1158,21 @@ export class ChartXY {
         if (!a.disposed && (!a.stopped || a.hasPendingFit())) a.updateAuto();
       const ctx = this.overlayContext;
       const backdrop = this.underlayContext;
-      if (backdrop) {
+      if (this.root) {
+        // Deduplicates chart-owned background writes; direct external mutations to root.style.background are not tracked.
+        const bg = fillColor(this.background).toCSS();
+        if (bg !== this.lastRootBackground) {
+          this.root.style.background = bg;
+          this.lastRootBackground = bg;
+        }
+      }
+      const useUnderlayCache = this.kind === "xy" && !!backdrop && !this.hasUnderlayDataSeries();
+      const underlayKey = useUnderlayCache ? this.computeUnderlayKey() : "";
+      const underlayCacheHit =
+        useUnderlayCache &&
+        underlayKey === this.lastUnderlayKey &&
+        this.lastUnderlayContext === backdrop;
+      if (backdrop && !underlayCacheHit) {
         backdrop.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
         backdrop.clearRect(0, 0, this.width, this.height);
         backdrop.fillStyle = fillColor(
@@ -1084,15 +1186,32 @@ export class ChartXY {
           this.plot.height,
         );
       }
+      const paintOverlay = !!ctx && this.willPaintOverlay(ctx, backdrop);
       if (ctx) {
-        ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-        ctx.clearRect(0, 0, this.width, this.height);
-        if (this.root)
-          this.root.style.background = fillColor(this.background).toCSS();
-        if(this.kind==='polar')(this as unknown as Polar).drawPolarAxes(backdrop??ctx,'grid');
-        else this.drawAxes(backdrop ?? ctx);
+        if (paintOverlay) {
+          ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+          ctx.clearRect(0, 0, this.width, this.height);
+        } else if (this.overlayHasInk || this.lastOverlayContext !== ctx) {
+          ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+          ctx.clearRect(0, 0, this.width, this.height);
+          this.overlayHasInk = false;
+          this.lastOverlayContext = ctx;
+        }
+        if (!underlayCacheHit) {
+          if(this.kind==='polar')(this as unknown as Polar).drawPolarAxes(backdrop??ctx,'grid');
+          else this.drawAxes(backdrop ?? ctx);
+        }
       }
-      if(backdrop??ctx)this.drawAnnotations((backdrop??ctx)!,false);
+      if((backdrop??ctx)&&!underlayCacheHit)this.drawAnnotations((backdrop??ctx)!,false);
+      if (useUnderlayCache) {
+        if (!underlayCacheHit) {
+          this.lastUnderlayKey = underlayKey;
+          this.lastUnderlayContext = backdrop;
+        }
+      } else {
+        this.lastUnderlayKey = "";
+        this.lastUnderlayContext = undefined;
+      }
       const packets: DrawPacket[] = [];
       if (this.kind === "xy") {
         for (const s of this.orderedSeriesForDrawing()) {
@@ -1157,45 +1276,56 @@ export class ChartXY {
         this.drawSpecial(this.kind === "3d" ? (backdrop ?? ctx) : ctx);
       this.renderData(packets);
       if (ctx) {
-        if(this.kind==='polar')this.drawAxes(ctx);
-        this.drawAnnotations(ctx,true);
-        this.drawCursor(ctx);
-        if (this.drag?.mode === "zoom" && this.pointer) {
-          const x = Math.max(
-            this.plot.left,
-            Math.min(this.drag.x, this.pointer.x),
-          );
-          const y = Math.max(
-            this.plot.top,
-            Math.min(this.drag.y, this.pointer.y),
-          );
-          const right = Math.min(
-            this.plot.left + this.plot.width,
-            Math.max(this.drag.x, this.pointer.x),
-          );
-          const bottom = Math.min(
-            this.plot.top + this.plot.height,
-            Math.max(this.drag.y, this.pointer.y),
-          );
-          ctx.fillStyle = "rgba(65,180,220,.13)";
-          ctx.strokeStyle = "rgba(115,215,245,.9)";
-          ctx.lineWidth = 1;
-          ctx.fillRect(x, y, Math.max(0, right - x), Math.max(0, bottom - y));
-          ctx.strokeRect(x, y, Math.max(0, right - x), Math.max(0, bottom - y));
-        }
-        for (const u of this.ui)
-          if (!u.disposed)
-            u.draw(ctx, this.plot, (p: any, coords: any) =>
-              this.translatePoint(
-                p,
-                coords ??
-                  (u instanceof LegendBox
-                    ? this.kind==='polar'?this.coordsRelative:this.coordsPlotPercentage
-                    : this.coordsAxis),
-                this.coordsPixel,
-              ),
+        if (paintOverlay) {
+          if(this.kind==='polar')this.drawAxes(ctx);
+          this.drawAnnotations(ctx,true);
+          this.drawCursor(ctx);
+          if (this.drag?.mode === "zoom" && this.pointer) {
+            const x = Math.max(
+              this.plot.left,
+              Math.min(this.drag.x, this.pointer.x),
             );
-        this.legend.draw(ctx,this.legendArea());
+            const y = Math.max(
+              this.plot.top,
+              Math.min(this.drag.y, this.pointer.y),
+            );
+            const right = Math.min(
+              this.plot.left + this.plot.width,
+              Math.max(this.drag.x, this.pointer.x),
+            );
+            const bottom = Math.min(
+              this.plot.top + this.plot.height,
+              Math.max(this.drag.y, this.pointer.y),
+            );
+            ctx.fillStyle = "rgba(65,180,220,.13)";
+            ctx.strokeStyle = "rgba(115,215,245,.9)";
+            ctx.lineWidth = 1;
+            ctx.fillRect(x, y, Math.max(0, right - x), Math.max(0, bottom - y));
+            ctx.strokeRect(x, y, Math.max(0, right - x), Math.max(0, bottom - y));
+          }
+          for (const u of this.ui)
+            if (!u.disposed)
+              u.draw(ctx, this.plot, (p: any, coords: any) =>
+                this.translatePoint(
+                  p,
+                  coords ??
+                    (u instanceof LegendBox
+                      ? this.kind==='polar'?this.coordsRelative:this.coordsPlotPercentage
+                      : this.coordsAxis),
+                  this.coordsPixel,
+                ),
+              );
+          this.legend.draw(ctx,this.legendArea());
+          this.overlayHasInk = true;
+          this.lastOverlayContext = ctx;
+        } else if (this.kind === "xy") {
+          if (this.structuredCursor || this.series.some((series) => series.getCursorFormattingOverride?.())) {
+            this.drawStructuredCursor(ctx);
+          } else {
+            this.cursor.positioned = false;
+            this.cursor.resultTable.content = [];
+          }
+        }
       }
       this.events.emit("render", { chart: this, stats: this.getRenderStats() });
     } catch(error){this.cancelScheduledAnimation();throw error;} finally {
@@ -2263,7 +2393,7 @@ export class ChartXY {
         location: p,
         ...this.translatePoint(p, this.coordsPixel, this.coordsAxis),
       });
-      this.invalidate();
+      this.invalidateDataOnly();
     });
     on("pointerup", (e: PointerEvent) => {
       if(activePointerId!==undefined&&e.pointerId!==undefined&&e.pointerId!==activePointerId)return;
@@ -2300,7 +2430,7 @@ export class ChartXY {
       this.legend.handlePointer('pointerleave',point(e),e);
       if (!this.drag&&!this.annotationDrag) this.pointer = undefined;
       if(!this.drag&&!this.annotationDrag)this.dispatchCustomCursor([],{clientX:e.clientX,clientY:e.clientY});
-      this.invalidate();
+      this.invalidateDataOnly();
     });
     on("pointercancel", cancelGesture);
     on("lostpointercapture", cancelGesture);

@@ -1,4 +1,5 @@
 import { Axis, mutate } from "./axis.js";
+import { invalidateChartData } from "./core/data-invalidation.js";
 import type { Interval, RenderHost } from "./contracts.js";
 import {
   validateSolveMode,
@@ -209,9 +210,10 @@ export class SpectrogramSeries {
     if (this.disposed) throw new Error("SpectrogramSeries has been disposed");
   }
 
-  private changed(): this {
+  private changed(dataOnly = false): this {
     this.revision += 1;
-    this.chart.invalidate();
+    if (dataOnly) invalidateChartData(this.chart);
+    else this.chart.invalidate();
     return this;
   }
 
@@ -318,7 +320,7 @@ export class SpectrogramSeries {
       );
     }
     if (this.store.appendColumns(batch)) {
-      return this.changed();
+      return this.changed(true);
     }
     return this;
   }
@@ -335,7 +337,7 @@ export class SpectrogramSeries {
       this.overviewStore = this.createStore(this.yGeometry.rows, false);
     }
     this.overviewStore.replaceColumns(batch);
-    return this.changed();
+    return this.changed(true);
   }
 
   clearOverview(): this {
@@ -344,7 +346,7 @@ export class SpectrogramSeries {
       return this;
     }
     this.overviewStore.clear();
-    return this.changed();
+    return this.changed(true);
   }
 
   hasOverview(): boolean {

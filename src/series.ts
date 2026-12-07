@@ -9,6 +9,7 @@ import {
   type NumericArray,
 } from "./core/data.js";
 import { EventHub } from "./core/events.js";
+import { invalidateChartData } from "./core/data-invalidation.js";
 import {
   SolidLine,
   SolidFill,
@@ -255,7 +256,7 @@ export class PointLineAreaSeries {
       this.packed=undefined;this.projectionStorage=undefined;
       this.projectionState=undefined;this.packetRevision=-1;
     }
-    this.chart.invalidate();
+    invalidateChartData(this.chart);
     this.events.emit("datachange", { series: this });
   }
   getDataSet() {
@@ -1253,7 +1254,8 @@ export class HeatmapSeries {
         }else this.dataUpdate={...update,previousRevision};
       }
     }
-    this.chart.invalidate();
+    if (dataChanged) invalidateChartData(this.chart);
+    else this.chart.invalidate();
     return this;
   }
   /** Only the renderer that actually uploaded this revision may discard pending edits. */
