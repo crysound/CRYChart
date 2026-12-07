@@ -1,11 +1,12 @@
 import { chromium } from "playwright";
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { resolve, join } from "node:path";
 
 export const chromeEndpoint =
   process.env.CRYCHART_CDP ?? "http://127.0.0.1:9223";
 export async function connectVisibleChrome() {
+  const headless = process.env.CRYCHART_HEADLESS === "1" || process.env.CRYCHART_HEADLESS === "true";
   let available = false;
   try {
     available = (await fetch(`${chromeEndpoint}/json/version`)).ok;
@@ -16,23 +17,25 @@ export async function connectVisibleChrome() {
       "C:/Program Files/Google/Chrome/Application/chrome.exe";
     if (!existsSync(executable))
       throw new Error(
-        "Google Chrome is required for visible testing. Set CRYCHART_CHROME to its executable.",
+        "Google Chrome is required for browser testing. Set CRYCHART_CHROME to its executable.",
       );
-    const profile = resolve(".cache/visible-chrome");
+    const profile = resolve(headless ? ".cache/headless-chrome" : ".cache/visible-chrome");
     mkdirSync(profile, { recursive: true });
+    const chromeArgs = [
+      `--user-data-dir=${profile}`,
+      "--remote-debugging-address=127.0.0.1",
+      "--remote-debugging-port=9223",
+      "--no-first-run",
+      "--no-default-browser-check",
+      ...(headless
+        ? ["--headless=new", "--window-size=1440,1050", "--disable-background-timer-throttling"]
+        : ["--start-maximized", "--new-window"]),
+      "http://127.0.0.1:4178/",
+    ];
     const processChrome = spawn(
       executable,
-      [
-        `--user-data-dir=${profile}`,
-        "--remote-debugging-address=127.0.0.1",
-        "--remote-debugging-port=9223",
-        "--no-first-run",
-        "--no-default-browser-check",
-        "--start-maximized",
-        "--new-window",
-        "http://127.0.0.1:4178/",
-      ],
-      { detached: true, stdio: "ignore", windowsHide: false },
+      chromeArgs,
+      { detached: true, stdio: "ignore", windowsHide: headless },
     );
     processChrome.unref();
     for (let i = 0; i < 100; i++) {
@@ -47,10 +50,10 @@ export async function connectVisibleChrome() {
   }
   if (!available)
     throw new Error(
-      "Visible Chrome did not expose its loopback debugging endpoint",
+      "Chrome did not expose its loopback debugging endpoint",
     );
   const metadata = await (await fetch(`${chromeEndpoint}/json/version`)).json();
-  if (/HeadlessChrome/i.test(metadata["User-Agent"] ?? ""))
+  if (!headless && /HeadlessChrome/i.test(metadata["User-Agent"] ?? ""))
     throw new Error(
       "Headless Chrome cannot satisfy the visible-test requirement",
     );
@@ -60,7 +63,7 @@ export async function connectVisibleChrome() {
     context.pages().find((p) => /^http:\/\/127\.0\.0\.1:/.test(p.url())) ??
     context.pages()[0] ??
     (await context.newPage());
-  await page.bringToFront();
+  if (!headless) await page.bringToFront();
   return { browser, page, metadata };
 }
 export async function showStep(page, title, detail = "", duration = 0) {
@@ -84,6 +87,19 @@ export async function showStep(page, title, detail = "", duration = 0) {
     { title, detail },
   );
   await page.waitForTimeout(duration);
+}
+export async function flushCoverage(page, label) {
+  const dir = process.env.CRYCHART_COVERAGE_DIR;
+  if (!dir || !page || page.isClosed?.()) return;
+  try {
+    const cov = await page.evaluate(() => window.__coverage__ ?? null);
+    if (!cov) return;
+    mkdirSync(dir, { recursive: true });
+    const safe = String(label).replace(/[^a-zA-Z0-9._-]+/g, "_");
+    writeFileSync(join(dir, `${safe}.json`), JSON.stringify(cov));
+  } catch (err) {
+    console.warn(`[flushCoverage:${label}]`, err?.message ?? err);
+  }
 }
 export async function ensureTestServer(port = 4178) {
   try {

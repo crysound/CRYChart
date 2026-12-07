@@ -91,6 +91,8 @@ jobs:
         run: npm run build
       - name: 运行真实浏览器测试
         run: npm run test:browser
+      - name: 运行 OpenTest 多图并行与大流浏览器测试
+        run: npm run test:browser:opentest
       - name: 运行示例和交互测试
         run: npm run test:gallery
       - name: 保存浏览器测试结果
@@ -100,6 +102,7 @@ jobs:
           name: browser-test-results
           path: |
             codex_artifact/browser/
+            codex_artifact/opentest-multichart/
             codex_artifact/gallery/
           if-no-files-found: ignore
           retention-days: 7

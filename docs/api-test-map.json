@@ -49,6 +49,8 @@
         "tests/axis-format-annotation-api.test.ts::annotation interaction revisions disable stale drags and removed listeners cannot fire again",
         "tests/axis-format-annotation-api.test.ts::annotation position bounds and style aliases affect one annotation without changing the axis interval",
         "tests/axis-public-values.test.ts::annotation public fields expose the owning axis range styles visibility and change callback lifecycle",
+        "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames",
+        "tests/chart-layer-caching.test.ts::overlay paints when SegmentSeries, onTop annotation, zoom drag, or UI element is active, and invalidateChartData falls back for custom hosts",
         "tests/chart-public-events.test.ts::annotation public value changes and repeated dispose detach both subscription and axis-owned references",
         "tests/empty-chart-title-layout.test.ts::Empty opposite axes with live CustomTicks keep the needed lane until the actual ticks hide or dispose",
         "tests/empty-coordinate-axis-layout.test.ts::primary Empty Y removes only its blank 66px lane while titles, CustomTicks and strokes retain space",
@@ -557,7 +559,8 @@
       "scenarios": [
         "tests/annotation-native-contract.test.ts::manual and pointer highlights remain independent and unsupported animation is explicit",
         "tests/annotation-native-contract.test.ts::transparent bands paint their actual stroke, with manual/hover effects disabled exactly",
-        "tests/annotation-native-contract.test.ts::unprotected Preview and Judgment calls execute and undefined interactions disable the existing slider"
+        "tests/annotation-native-contract.test.ts::unprotected Preview and Judgment calls execute and undefined interactions disable the existing slider",
+        "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames"
       ]
     },
     {
@@ -636,7 +639,8 @@
       "signature": "5351284f12471dff10fbb4b52160912cb9881a41b3d61fd92d29c3eb1bd864d9",
       "status": "mapped",
       "scenarios": [
-        "tests/annotation-native-contract.test.ts::transparent bands paint their actual stroke, with manual/hover effects disabled exactly"
+        "tests/annotation-native-contract.test.ts::transparent bands paint their actual stroke, with manual/hover effects disabled exactly",
+        "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames"
       ]
     },
     {
@@ -818,6 +822,8 @@
         "tests/chart-annotation-custom-cursor.test.ts::normal data update without an annotation gesture still publishes custom cursor hits",
         "tests/chart-annotation-custom-cursor.test.ts::post-annotation data accepts real changed samples without dispatch until ordinary hover",
         "tests/chart-gestures.test.ts::actual pointer capture path drags an annotation without changing chart axes",
+        "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames",
+        "tests/chart-layer-caching.test.ts::overlay paints when SegmentSeries, onTop annotation, zoom drag, or UI element is active, and invalidateChartData falls back for custom hosts",
         "tests/chart-pointer-capture.test.ts::capture cancellation releases annotation drag subscriptions and permits a fresh gesture",
         "tests/chart-public-events.test.ts::annotation public value changes and repeated dispose detach both subscription and axis-owned references",
         "tests/compatibility-types.test.ts::CRYChart public types refer to real chart, cursor, series and schema implementations",
@@ -955,6 +961,8 @@
         "tests/chart-annotation-custom-cursor.test.ts::normal data update without an annotation gesture still publishes custom cursor hits",
         "tests/chart-annotation-custom-cursor.test.ts::post-annotation data accepts real changed samples without dispatch until ordinary hover",
         "tests/chart-gestures.test.ts::actual pointer capture path drags an annotation without changing chart axes",
+        "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames",
+        "tests/chart-layer-caching.test.ts::overlay paints when SegmentSeries, onTop annotation, zoom drag, or UI element is active, and invalidateChartData falls back for custom hosts",
         "tests/chart-pointer-capture.test.ts::capture cancellation releases annotation drag subscriptions and permits a fresh gesture",
         "tests/chart-public-events.test.ts::annotation public value changes and repeated dispose detach both subscription and axis-owned references",
         "tests/compatibility-types.test.ts::CRYChart public types refer to real chart, cursor, series and schema implementations",
@@ -2187,7 +2195,8 @@
         "tests/axis-hover-highlight.test.ts::axis hover defaults on, invalidates only transitions, and preserves explicit highlight state",
         "tests/axis-hover-highlight.test.ts::temporary export disable removes hover ink and restoring settings restores the same hovered axis",
         "tests/axis-hover-highlight.test.ts::turning hover off and leaving removes ink; hidden or disposed axes never highlight",
-        "tests/axis-public-values.test.ts::public axis fields reflect applied range policies layout units and hover state without altering source samples"
+        "tests/axis-public-values.test.ts::public axis fields reflect applied range policies layout units and hover state without altering source samples",
+        "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames"
       ]
     },
     {
@@ -2314,6 +2323,12 @@
         "tests/chart-gestures.test.ts::actual pointer capture path drags an annotation without changing chart axes",
         "tests/chart-gestures.test.ts::axis lane anchors respect inversion/logarithms and invalid active settings leave old config intact",
         "tests/chart-gestures.test.ts::plot wheel and axis-lane wheel have separate policies, axis opt-out and stopScroll semantics",
+        "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames",
+        "tests/chart-layer-caching.test.ts::overlay cursor enter and leave resets cursor state and clears overlay exactly once",
+        "tests/chart-layer-caching.test.ts::overlay paints when SegmentSeries, onTop annotation, zoom drag, or UI element is active, and invalidateChartData falls back for custom hosts",
+        "tests/chart-layer-caching.test.ts::structured cursor without pointer or when disabled still dispatches custom cursor without touching clean overlay",
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
+        "tests/chart-layer-caching.test.ts::visual invalidation arriving while a data frame is queued still refreshes underlay",
         "tests/chart-layout-event.test.ts::padding/render and resize events plus Promise getLayout remain current independent snapshots",
         "tests/chart-layout-event.test.ts::real layoutchange payload supports original calibration viewport bounds and actual axis positions",
         "tests/chart-layout-event.test.ts::stacked axes map uses real physical endpoints and excludes disposed axes",
@@ -4696,7 +4711,8 @@
       "scenarios": [
         "tests/canvas-area-fallback.test.ts::Canvas area fill closes each finite run to the baseline without bridging NaN gaps",
         "tests/canvas-area-fallback.test.ts::Canvas area gradients use finite data and baseline bounds while preserving source values",
-        "tests/canvas-area-fallback.test.ts::invalid area baselines and all-missing gradient data restore Canvas state without painting"
+        "tests/canvas-area-fallback.test.ts::invalid area baselines and all-missing gradient data restore Canvas state without painting",
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize"
       ]
     },
     {
@@ -4851,6 +4867,7 @@
       "status": "mapped",
       "scenarios": [
         "tests/chart-contract.test.ts::ordinary nested heatmap arrays are data, even though Array.prototype has values()",
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
         "tests/cursor-empty-axis-title.test.ts::热图保持空标题X/Y回退及第四行强度结构，消费者覆盖仍可修改第四行",
         "tests/cursor-multi-hit.test.ts::heatmap missing/zero intensity override keeps its coordinate rows; fixed clear resets values to zero and disposal removes hits",
         "tests/heatmap-default-fill.test.ts::${kind}：完整自定义 Theme 的明确 FillStyle 原样初始化",
@@ -5034,6 +5051,10 @@
         "tests/chart-default-geometry-margins.test.ts::empty and transparent styles do not reserve ghost margins but a visible outline still does",
         "tests/chart-default-geometry-margins.test.ts::internal XY default footprint includes the actual marker outline and visible line halfwidth",
         "tests/chart-gestures.test.ts::XY rectangle selection, restore cancellation and independent cursor do not invoke implicit pan",
+        "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames",
+        "tests/chart-layer-caching.test.ts::overlay cursor enter and leave resets cursor state and clears overlay exactly once",
+        "tests/chart-layer-caching.test.ts::structured cursor without pointer or when disabled still dispatches custom cursor without touching clean overlay",
+        "tests/chart-layer-caching.test.ts::visual invalidation arriving while a data frame is queued still refreshes underlay",
         "tests/chart-layout-event.test.ts::padding/render and resize events plus Promise getLayout remain current independent snapshots",
         "tests/chart-layout-event.test.ts::real layoutchange payload supports original calibration viewport bounds and actual axis positions",
         "tests/chart-layout-event.test.ts::stacked axes map uses real physical endpoints and excludes disposed axes",
@@ -5344,6 +5365,7 @@
       "status": "mapped",
       "scenarios": [
         "tests/axis-fit-visible-range.test.ts::explicit visible fitting rejects unsupported geometry and 3D routes without changing default fitting",
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
         "tests/chart-ownership.test.ts::a failing data-disposal callback cannot strand other chart data or rectangle allocations",
         "tests/chart-public-api-map.test.ts::chart aliases update title backgrounds cursor visibility events and series ordering",
         "tests/compatibility-types.test.ts::CRYChart public types refer to real chart, cursor, series and schema implementations",
@@ -5378,6 +5400,7 @@
       "signature": "715de67e2f71f1487744f6969c1802aa9edaf8fac7dde94448a8de3352e178a0",
       "status": "mapped",
       "scenarios": [
+        "tests/chart-layer-caching.test.ts::overlay paints when SegmentSeries, onTop annotation, zoom drag, or UI element is active, and invalidateChartData falls back for custom hosts",
         "tests/geometry-handle-styles.test.ts::segment handles update numeric bounds, drawing visibility and disposal subscriptions",
         "tests/geometry-public-api.test.ts::geometry styles handles and copied figure dimensions preserve source ownership and real bounds",
         "tests/series-highlight.test.ts::Unimplemented geometry highlight rendering cannot start an invisible animation loop"
@@ -5395,6 +5418,7 @@
       "signature": "52a95716e1877ab40f54d84a544803b7d867075222b397420e3e8ca45538a644",
       "status": "mapped",
       "scenarios": [
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
         "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
         "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
         "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
@@ -6019,6 +6043,12 @@
         "tests/chart-gestures.test.ts::actual pointer capture path drags an annotation without changing chart axes",
         "tests/chart-gestures.test.ts::axis lane anchors respect inversion/logarithms and invalid active settings leave old config intact",
         "tests/chart-gestures.test.ts::plot wheel and axis-lane wheel have separate policies, axis opt-out and stopScroll semantics",
+        "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames",
+        "tests/chart-layer-caching.test.ts::overlay cursor enter and leave resets cursor state and clears overlay exactly once",
+        "tests/chart-layer-caching.test.ts::overlay paints when SegmentSeries, onTop annotation, zoom drag, or UI element is active, and invalidateChartData falls back for custom hosts",
+        "tests/chart-layer-caching.test.ts::structured cursor without pointer or when disabled still dispatches custom cursor without touching clean overlay",
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
+        "tests/chart-layer-caching.test.ts::visual invalidation arriving while a data frame is queued still refreshes underlay",
         "tests/chart-layout-event.test.ts::padding/render and resize events plus Promise getLayout remain current independent snapshots",
         "tests/chart-layout-event.test.ts::real layoutchange payload supports original calibration viewport bounds and actual axis positions",
         "tests/chart-layout-event.test.ts::stacked axes map uses real physical endpoints and excludes disposed axes",
@@ -6471,6 +6501,12 @@
         "tests/chart-gestures.test.ts::actual pointer capture path drags an annotation without changing chart axes",
         "tests/chart-gestures.test.ts::axis lane anchors respect inversion/logarithms and invalid active settings leave old config intact",
         "tests/chart-gestures.test.ts::plot wheel and axis-lane wheel have separate policies, axis opt-out and stopScroll semantics",
+        "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames",
+        "tests/chart-layer-caching.test.ts::overlay cursor enter and leave resets cursor state and clears overlay exactly once",
+        "tests/chart-layer-caching.test.ts::overlay paints when SegmentSeries, onTop annotation, zoom drag, or UI element is active, and invalidateChartData falls back for custom hosts",
+        "tests/chart-layer-caching.test.ts::structured cursor without pointer or when disabled still dispatches custom cursor without touching clean overlay",
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
+        "tests/chart-layer-caching.test.ts::visual invalidation arriving while a data frame is queued still refreshes underlay",
         "tests/chart-layout-event.test.ts::padding/render and resize events plus Promise getLayout remain current independent snapshots",
         "tests/chart-layout-event.test.ts::real layoutchange payload supports original calibration viewport bounds and actual axis positions",
         "tests/chart-layout-event.test.ts::stacked axes map uses real physical endpoints and excludes disposed axes",
@@ -7155,6 +7191,7 @@
       "signature": "6a7dc435ca406deb01e576a7deb47da0db779d6b568a13089ac13d01f17f82f1",
       "status": "mapped",
       "scenarios": [
+        "tests/chart-layer-caching.test.ts::overlay cursor enter and leave resets cursor state and clears overlay exactly once",
         "tests/chart-native-default-cursor.test.ts::explicit legacy onHover retains its distance filter and native mode can subsequently restore all positions",
         "tests/chart-native-default-cursor.test.ts::native default show-all has actual per-series positions rather than only returning a mode name",
         "tests/chart-public-api-map.test.ts::chart aliases update title backgrounds cursor visibility events and series ordering",
@@ -7264,6 +7301,12 @@
         "tests/axis-units.test.ts::legacy cursor displays series-axis units even when the original default Y axis is disposed",
         "tests/chart-contract.test.ts::default interval callbacks receive data bounds and are restored by fit",
         "tests/chart-contract.test.ts::progressive scrolling preserves window width and expansion never shrinks",
+        "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames",
+        "tests/chart-layer-caching.test.ts::overlay cursor enter and leave resets cursor state and clears overlay exactly once",
+        "tests/chart-layer-caching.test.ts::overlay paints when SegmentSeries, onTop annotation, zoom drag, or UI element is active, and invalidateChartData falls back for custom hosts",
+        "tests/chart-layer-caching.test.ts::structured cursor without pointer or when disabled still dispatches custom cursor without touching clean overlay",
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
+        "tests/chart-layer-caching.test.ts::visual invalidation arriving while a data frame is queued still refreshes underlay",
         "tests/chart-layout-event.test.ts::padding/render and resize events plus Promise getLayout remain current independent snapshots",
         "tests/chart-layout-event.test.ts::real layoutchange payload supports original calibration viewport bounds and actual axis positions",
         "tests/chart-layout-event.test.ts::userChangedLayout really applies a host size change inside the layout callback without recursive notification",
@@ -7375,6 +7418,12 @@
         "tests/axis-units.test.ts::polar units follow observed 8.2 behavior: axis title only, independently of cursor units",
         "tests/chart-contract.test.ts::independent axes preserve explicit viewport while automatic axis follows data",
         "tests/chart-contract.test.ts::progressive scrolling preserves window width and expansion never shrinks",
+        "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames",
+        "tests/chart-layer-caching.test.ts::overlay cursor enter and leave resets cursor state and clears overlay exactly once",
+        "tests/chart-layer-caching.test.ts::overlay paints when SegmentSeries, onTop annotation, zoom drag, or UI element is active, and invalidateChartData falls back for custom hosts",
+        "tests/chart-layer-caching.test.ts::structured cursor without pointer or when disabled still dispatches custom cursor without touching clean overlay",
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
+        "tests/chart-layer-caching.test.ts::visual invalidation arriving while a data frame is queued still refreshes underlay",
         "tests/chart-layout-event.test.ts::padding/render and resize events plus Promise getLayout remain current independent snapshots",
         "tests/chart-layout-event.test.ts::real layoutchange payload supports original calibration viewport bounds and actual axis positions",
         "tests/chart-layout-event.test.ts::stacked axes map uses real physical endpoints and excludes disposed axes",
@@ -7947,6 +7996,12 @@
         "tests/chart-contract.test.ts::independent axes preserve explicit viewport while automatic axis follows data",
         "tests/chart-contract.test.ts::polar decibels map to radius and north-clockwise orientation preserves cardinal angles",
         "tests/chart-contract.test.ts::progressive scrolling preserves window width and expansion never shrinks",
+        "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames",
+        "tests/chart-layer-caching.test.ts::overlay cursor enter and leave resets cursor state and clears overlay exactly once",
+        "tests/chart-layer-caching.test.ts::overlay paints when SegmentSeries, onTop annotation, zoom drag, or UI element is active, and invalidateChartData falls back for custom hosts",
+        "tests/chart-layer-caching.test.ts::structured cursor without pointer or when disabled still dispatches custom cursor without touching clean overlay",
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
+        "tests/chart-layer-caching.test.ts::visual invalidation arriving while a data frame is queued still refreshes underlay",
         "tests/chart-layout-event.test.ts::padding/render and resize events plus Promise getLayout remain current independent snapshots",
         "tests/chart-native-default-cursor.test.ts::explicit legacy onHover retains its distance filter and native mode can subsequently restore all positions",
         "tests/chart-native-default-cursor.test.ts::native default show-all has actual per-series positions rather than only returning a mode name",
@@ -8129,6 +8184,7 @@
         "tests/chart-gestures.test.ts::actual pointer capture path drags an annotation without changing chart axes",
         "tests/chart-gestures.test.ts::axis lane anchors respect inversion/logarithms and invalid active settings leave old config intact",
         "tests/chart-gestures.test.ts::plot wheel and axis-lane wheel have separate policies, axis opt-out and stopScroll semantics",
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
         "tests/chart-layout-event.test.ts::padding/render and resize events plus Promise getLayout remain current independent snapshots",
         "tests/chart-layout-event.test.ts::real layoutchange payload supports original calibration viewport bounds and actual axis positions",
         "tests/chart-layout-event.test.ts::stacked axes map uses real physical endpoints and excludes disposed axes",
@@ -8261,6 +8317,7 @@
       "signature": "3abd132cc77b8e0c665323148f9f54677ffc6c074bf38d7c6f985bc82b32df2c",
       "status": "mapped",
       "scenarios": [
+        "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames",
         "tests/chart-public-api-map.test.ts::chart aliases update title backgrounds cursor visibility events and series ordering",
         "tests/chart-public-values.test.ts::public chart surfaces own their DOM layers backing dimensions engine aliases and visual lifecycle",
         "tests/shared-webgl-chart.test.ts::captureFrame composites underlay, data canvas, and overlay in shared mode"
@@ -8308,6 +8365,7 @@
       "signature": "924c59aa0970ca7d3d08be8332d0cde73c8977b8c48db6adaa040506b6182315",
       "status": "mapped",
       "scenarios": [
+        "tests/chart-layer-caching.test.ts::structured cursor without pointer or when disabled still dispatches custom cursor without touching clean overlay",
         "tests/chart-native-default-cursor.test.ts::explicit legacy onHover retains its distance filter and native mode can subsequently restore all positions",
         "tests/cursor-empty-axis-title.test.ts::共享单调X仍使用原生X标题行和保留空中列的组件行",
         "tests/cursor-empty-axis-title.test.ts::单系列覆盖收到正确单值行，显式图表formatter仍完全控制用户结构",
@@ -8355,6 +8413,7 @@
         "tests/chart-annotation-custom-cursor.test.ts::fresh unpressed hover after annotation release resumes real custom cursor coordinates",
         "tests/chart-annotation-custom-cursor.test.ts::normal data update without an annotation gesture still publishes custom cursor hits",
         "tests/chart-annotation-custom-cursor.test.ts::post-annotation data accepts real changed samples without dispatch until ordinary hover",
+        "tests/chart-layer-caching.test.ts::structured cursor without pointer or when disabled still dispatches custom cursor without touching clean overlay",
         "tests/cursor-multi-axis-format.test.ts::detaching and restoring a custom handler does not replace native per-position formatters",
         "tests/heatmap-solve-boundary.test.ts::public heatmap boundary clamping does not extend native pointed cursor coverage",
         "tests/native-cursor-chart.test.ts::Histogram custom cursor receives real figure hits, client location, and an empty event after leaving",
@@ -8469,6 +8528,8 @@
         "tests/axis-empty-title-metrics.test.ts::Numeric metrics restore exactly after a temporary Empty title-only strategy",
         "tests/axis-empty-title-metrics.test.ts::live CustomTicks retain the existing branch and hide/dispose restores only the title-only budget",
         "tests/axis-empty-title-metrics.test.ts::two Empty titled stacks retain visible stroke, axis identity and unchanged physical stack allocation",
+        "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames",
+        "tests/chart-layer-caching.test.ts::visual invalidation arriving while a data frame is queued still refreshes underlay",
         "tests/chart-layout-event.test.ts::padding/render and resize events plus Promise getLayout remain current independent snapshots",
         "tests/chart-layout-event.test.ts::real layoutchange payload supports original calibration viewport bounds and actual axis positions",
         "tests/chart-layout-event.test.ts::stacked axes map uses real physical endpoints and excludes disposed axes",
@@ -9193,6 +9254,8 @@
         "tests/bar-pointer-visual.test.ts::Color inputs use immutable channel offsets while data and unrelated opacity remain intact",
         "tests/bar-pointer-visual.test.ts::transparent Color stays transparent on hover and source color is not changed",
         "tests/canvas-area-fallback.test.ts::Canvas area fill closes each finite run to the baseline without bridging NaN gaps",
+        "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames",
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
         "tests/chart-public-api-map.test.ts::chart aliases update title backgrounds cursor visibility events and series ordering",
         "tests/chart-public-values.test.ts::public chart surfaces own their DOM layers backing dimensions engine aliases and visual lifecycle",
         "tests/chart3d-theme-style.test.ts::XY series keep existing2D theme fields and never invoke3D factories",
@@ -14972,6 +15035,7 @@
       "signature": "32c2b912c351c4b6a7b6b65c6d1385ff1caf686527016ecce9493af241252455",
       "status": "mapped",
       "scenarios": [
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
         "tests/cursor-multi-hit.test.ts::heatmap missing/zero intensity override keeps its coordinate rows; fixed clear resets values to zero and disposal removes hits",
         "tests/heatmap-default-fill.test.ts::${kind}：自定义 Palette 实收 0、1、2，销毁后收到 2",
         "tests/heatmap-default-fill.test.ts::${name}/${kind}：128 条默认样式实际初始化，销毁后按活跃数量选择",
@@ -15335,6 +15399,7 @@
       "status": "mapped",
       "scenarios": [
         "tests/chart-contract.test.ts::ordinary nested heatmap arrays are data, even though Array.prototype has values()",
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
         "tests/cursor-empty-axis-title.test.ts::热图保持空标题X/Y回退及第四行强度结构，消费者覆盖仍可修改第四行",
         "tests/cursor-multi-hit.test.ts::heatmap missing/zero intensity override keeps its coordinate rows; fixed clear resets values to zero and disposal removes hits",
         "tests/heatmap-default-fill.test.ts::显式 PalettedFill 覆盖真实默认样式，数据和回调输入保持",
@@ -16271,6 +16336,7 @@
       "scenarios": [
         "tests/canvas-area-fallback.test.ts::Canvas area gradients use finite data and baseline bounds while preserving source values",
         "tests/canvas-area-fallback.test.ts::invalid area baselines and all-missing gradient data restore Canvas state without painting",
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
         "tests/gradients.test.ts::duplicate stops create a sharp transition, empty gradients stay transparent",
         "tests/gradients.test.ts::gradient owns its stops and setters retain the previous immutable value",
         "tests/map-examples.test.ts::public region picking works before rendering and world geometry draws with continuous gradient",
@@ -18971,6 +19037,7 @@
       "signature": "48c78dee9177364214832bec3f8a29d8567ba1580553bf31c9a9022c9f6a24da",
       "status": "mapped",
       "scenarios": [
+        "tests/chart-layer-caching.test.ts::overlay paints when SegmentSeries, onTop annotation, zoom drag, or UI element is active, and invalidateChartData falls back for custom hosts",
         "tests/geometry-handle-styles.test.ts::segment handles update numeric bounds, drawing visibility and disposal subscriptions",
         "tests/geometry-public-values.test.ts::packed and polygon public figure storage styles and event hubs preserve per-figure behavior and clear stale metadata",
         "tests/geometry.test.ts::clear invalidates retained item handles instead of editing a new row at the same slot"
@@ -19199,6 +19266,7 @@
       "signature": "9ed636d95333c03ae786bd6f38a036e805d0f88210fe49442a2c3eab08165b5a",
       "status": "mapped",
       "scenarios": [
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
         "tests/chart-public-api-map.test.ts::chart aliases update title backgrounds cursor visibility events and series ordering",
         "tests/geometry-public-api.test.ts::geometry series configuration events highlighting and screen solving preserve retained samples",
         "tests/geometry-public-values.test.ts::public geometry fields retain chart axis aliases identity material and cursor lifecycle used by drawing and picking",
@@ -20522,6 +20590,11 @@
         "tests/chart-default-geometry-margins.test.ts::internal XY default footprint includes the actual marker outline and visible line halfwidth",
         "tests/chart-default-geometry-margins.test.ts::unknown per-point sizes opt out instead of scanning or substituting constant size",
         "tests/chart-gestures.test.ts::XY rectangle selection, restore cancellation and independent cursor do not invoke implicit pan",
+        "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames",
+        "tests/chart-layer-caching.test.ts::overlay cursor enter and leave resets cursor state and clears overlay exactly once",
+        "tests/chart-layer-caching.test.ts::structured cursor without pointer or when disabled still dispatches custom cursor without touching clean overlay",
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
+        "tests/chart-layer-caching.test.ts::visual invalidation arriving while a data frame is queued still refreshes underlay",
         "tests/chart-layout-event.test.ts::padding/render and resize events plus Promise getLayout remain current independent snapshots",
         "tests/chart-layout-event.test.ts::real layoutchange payload supports original calibration viewport bounds and actual axis positions",
         "tests/chart-layout-event.test.ts::stacked axes map uses real physical endpoints and excludes disposed axes",
@@ -20718,6 +20791,7 @@
         "tests/axis-scroll-animation.test.ts::enabled automatic scrolling paints intermediate intervals, retargets live data and terminates exactly",
         "tests/axis-scroll-animation.test.ts::hidden charts, empty source data, removed axes and disposed charts stop scheduling scrolling frames",
         "tests/axis-scroll-animation.test.ts::manual interval, stopped axis and disabled animation cancel a pending automatic response",
+        "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames",
         "tests/chart-native-default-cursor.test.ts::explicit legacy onHover retains its distance filter and native mode can subsequently restore all positions",
         "tests/chart-native-default-cursor.test.ts::native default show-all has actual per-series positions rather than only returning a mode name",
         "tests/chart3d-constant-plane.test.ts::actual waterfall time-X planes reuse geometry and retain exact normalized XYZ",
@@ -20898,6 +20972,7 @@
         "tests/chart-axis-fit-stop-policy.test.ts::actual secondary binding and disposal decide the participating schema",
         "tests/chart-axis-fit-stop-policy.test.ts::mixed and unsupported pattern contracts explicitly opt out rather than guessing",
         "tests/chart-default-geometry-margins.test.ts::hidden disposed and cleared series have no default footprint",
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
         "tests/chart3d-public-projection.test.ts::Z extrema remain exact under finite filtering, ring eviction, replacement and clear",
         "tests/core-data-paged-readers.test.ts::actual opt-in DataSet projects through ChartXY series, cursor lookup and incremental blocks without materialization",
         "tests/cursor-empty-axis-title.test.ts::共享单调X仍使用原生X标题行和保留空中列的组件行",
@@ -22308,6 +22383,7 @@
         "tests/canvas-area-fallback.test.ts::Canvas area fill closes each finite run to the baseline without bridging NaN gaps",
         "tests/canvas-area-fallback.test.ts::Canvas area gradients use finite data and baseline bounds while preserving source values",
         "tests/canvas-area-fallback.test.ts::invalid area baselines and all-missing gradient data restore Canvas state without painting",
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
         "tests/line-display-integration.test.ts::automatic dense view excludes transparent strokes, areas and unbounded retention",
         "tests/rolling-line-render.test.ts::default full-ring unsupported style, nonmonotonic X, points with area and logarithmic axes fall back without losing samples",
         "tests/series-public-values.test.ts::public point series fields expose applied materials rotations source ownership visibility and cursor state",
@@ -25167,6 +25243,7 @@
       "status": "mapped",
       "scenarios": [
         "tests/axis-fit-visible-range.test.ts::explicit visible fitting rejects unsupported geometry and 3D routes without changing default fitting",
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
         "tests/chart-ownership.test.ts::a failing data-disposal callback cannot strand other chart data or rectangle allocations",
         "tests/compatibility-types.test.ts::CRYChart public types refer to real chart, cursor, series and schema implementations",
         "tests/cursor-multi-axis-format.test.ts::default show-all marker formats use each position axis: 20 Pa and 300 mV",
@@ -25521,6 +25598,7 @@
       "signature": "812e3723cdf75cd014a25d9947202353e5cd000727213f4e42932fb58ece689e",
       "status": "mapped",
       "scenarios": [
+        "tests/chart-layer-caching.test.ts::overlay paints when SegmentSeries, onTop annotation, zoom drag, or UI element is active, and invalidateChartData falls back for custom hosts",
         "tests/geometry.test.ts::polygon and segment hit tests follow their geometry rather than bounding rectangles",
         "tests/series-highlight.test.ts::Unimplemented geometry highlight rendering cannot start an invisible animation loop"
       ]
@@ -27102,6 +27180,8 @@
         "tests/axis-public-values.test.ts::public axis fields reflect applied range policies layout units and hover state without altering source samples",
         "tests/axis-public-values.test.ts::tick strategy public fields drive tick and cursor text while calendar and polar owners retain their domains",
         "tests/canvas-area-fallback.test.ts::Canvas area fill closes each finite run to the baseline without bridging NaN gaps",
+        "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames",
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
         "tests/chart-public-api-map.test.ts::chart aliases update title backgrounds cursor visibility events and series ordering",
         "tests/chart-public-api-map.test.ts::legacy XY surface grids retain finite height bounds transform extents styles and lifecycle",
         "tests/chart-public-values.test.ts::public chart surfaces own their DOM layers backing dimensions engine aliases and visual lifecycle",
@@ -28414,6 +28494,7 @@
       "signature": "6b8e68d96c778c1745d0a93e5d3ff7993d237f8ab2559ead7b494c4df5384a8a",
       "status": "mapped",
       "scenarios": [
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
         "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
         "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/spectrogram-series.test.ts::SpectrogramTileStore enforces tileColumns <= 4096 and Canvas2D fallback renders cleanly"
@@ -28498,6 +28579,7 @@
       "signature": "fdd865e0a13ccc3a3b6975930d19f95069507109fad4670d5fb0a397e338090a",
       "status": "mapped",
       "scenarios": [
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
         "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
         "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches"
       ]
@@ -35862,6 +35944,7 @@
         "tests/axis-contextmenu.test.ts::leave, cancel and lost capture clear axis hover",
         "tests/axis-contextmenu.test.ts::parallel and stacked axis menus retain their exact runtime axis identity",
         "tests/axis-stacks.test.ts::client/event coordinate overloads account for DOM offset and preserve the selected stacked axes",
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
         "tests/chart-relative-coordinate.test.ts::legacy default Legend uses its independent plot-percentage projection while explicit public UI uses pixels"
       ]
     },
@@ -35903,6 +35986,11 @@
       "signature": "5997129ebfcf9e87af32b892b58207bd4df281c1080296e6fba33552cb86a886",
       "status": "mapped",
       "scenarios": [
+        "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames",
+        "tests/chart-layer-caching.test.ts::overlay cursor enter and leave resets cursor state and clears overlay exactly once",
+        "tests/chart-layer-caching.test.ts::overlay paints when SegmentSeries, onTop annotation, zoom drag, or UI element is active, and invalidateChartData falls back for custom hosts",
+        "tests/chart-layer-caching.test.ts::structured cursor without pointer or when disabled still dispatches custom cursor without touching clean overlay",
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
         "tests/chart-public-values.test.ts::public chart surfaces own their DOM layers backing dimensions engine aliases and visual lifecycle"
       ]
     },
@@ -35956,6 +36044,8 @@
         "tests/chart-gestures.test.ts::actual pointer capture path drags an annotation without changing chart axes",
         "tests/chart-gestures.test.ts::axis lane anchors respect inversion/logarithms and invalid active settings leave old config intact",
         "tests/chart-gestures.test.ts::plot wheel and axis-lane wheel have separate policies, axis opt-out and stopScroll semantics",
+        "tests/chart-layer-caching.test.ts::overlay cursor enter and leave resets cursor state and clears overlay exactly once",
+        "tests/chart-layer-caching.test.ts::structured cursor without pointer or when disabled still dispatches custom cursor without touching clean overlay",
         "tests/chart-padding.test.ts::partial padding moves the actual plot while preserving data and axis intervals",
         "tests/chart-pointer-capture.test.ts::a new unpressed move cannot continue an old chart pan when the parent captured pointerup",
         "tests/chart-pointer-capture.test.ts::capture cancellation releases annotation drag subscriptions and permits a fresh gesture",
@@ -36016,6 +36106,7 @@
       "signature": "8261c401c760ec278a8812713579c20747529f26d9d9cde66b4a178c94f7e002",
       "status": "mapped",
       "scenarios": [
+        "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames",
         "tests/chart-public-values.test.ts::public chart surfaces own their DOM layers backing dimensions engine aliases and visual lifecycle",
         "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
         "tests/shared-webgl-offscreen.test.ts::going offscreen cancels a pending rAF and reschedules one frame upon re-entering viewport",
@@ -36130,6 +36221,9 @@
       "signature": "5997129ebfcf9e87af32b892b58207bd4df281c1080296e6fba33552cb86a886",
       "status": "mapped",
       "scenarios": [
+        "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames",
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
+        "tests/chart-layer-caching.test.ts::visual invalidation arriving while a data frame is queued still refreshes underlay",
         "tests/chart-public-values.test.ts::public chart surfaces own their DOM layers backing dimensions engine aliases and visual lifecycle"
       ]
     },
@@ -36160,6 +36254,7 @@
       "signature": "12886f9d00055adf24c40579e22d31b2b45f2023f892954ffd5567beb60825f8",
       "status": "mapped",
       "scenarios": [
+        "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
         "tests/chart-public-values.test.ts::public chart surfaces own their DOM layers backing dimensions engine aliases and visual lifecycle"
       ]
     },
@@ -36320,6 +36415,7 @@
       "signature": "bf84d3d60e93cc959793d5c9d8308fbcf868f673cb032f461c9676f0480cc29e",
       "status": "mapped",
       "scenarios": [
+        "tests/chart-layer-caching.test.ts::overlay cursor enter and leave resets cursor state and clears overlay exactly once",
         "tests/polar-public-api.test.ts::Polar nearest hits retain negative amplitude and the OpenTest series cursor override formats native rows",
         "tests/ui-cursor-position.test.ts::position snapshots do not borrow point objects, clearing invalidates once, and legacy direct chart positions still draw"
       ]
@@ -36334,6 +36430,7 @@
       "signature": "b5cc8a4139ed9e1c01cb7a60693d6550133cfcde93856a542b6ea4be63b56f0b",
       "status": "mapped",
       "scenarios": [
+        "tests/chart-layer-caching.test.ts::overlay cursor enter and leave resets cursor state and clears overlay exactly once",
         "tests/ui-cursor-position.test.ts::dispose releases position scales, table component rows and event subscriptions even when user callbacks throw",
         "tests/ui-cursor-position.test.ts::opaque chart scale identities survive position storage and both marker/table projections",
         "tests/ui.test.ts::cursor draws only configured crosshair directions and independently hides results"
@@ -39535,6 +39632,7 @@
       "signature": "63cb5e97ca94573b8bb9fd2796bdf50d1fc41dd816fb1a9310119a0a93d90b0a",
       "status": "mapped",
       "scenarios": [
+        "tests/chart-layer-caching.test.ts::overlay cursor enter and leave resets cursor state and clears overlay exactly once",
         "tests/ui-cursor-position.test.ts::dispose releases position scales, table component rows and event subscriptions even when user callbacks throw"
       ]
     },
@@ -42269,7 +42367,7 @@
       "paths": [
         "crychart:version"
       ],
-      "signature": "ee152e55e1e412d59e07d930688a17553365dabd9be4edac03cdbfcedaec73ce",
+      "signature": "674d52b9a48ae98fccd169fab1f2fe2edbaa941e6aa62728d60d9eaacc36df25",
       "status": "mapped",
       "scenarios": [
         "tests/gallery-catalog.test.ts::gallery identity follows the native package and points to its local entry"
@@ -48635,6 +48733,266 @@
         {
           "file": "tests/chart-gestures.test.ts",
           "expression": "assert.notDeepEqual(chart.axisX.getInterval(),before)"
+        }
+      ]
+    },
+    "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames": {
+      "file": "tests/chart-layer-caching.test.ts",
+      "name": "ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.ok(underlayClears1 >= 1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.ok(underlayTexts1 >= 1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(countCalls(underlay, \"clearRect\"), underlayClears1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(countCalls(underlay, \"fillText\"), underlayTexts1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(countCalls(overlay, \"clearRect\"), overlayClears1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(countCalls(underlay, \"clearRect\"), underlayClears1 + 1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.ok(countCalls(underlay, \"fillText\") > underlayTexts1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.ok(underlay.drawing.of(\"fillText\").some((c: any) => c.args[0] === \"Updated Title\"))"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(countCalls(underlay, \"clearRect\"), underlayClears2 + 1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(countCalls(underlay, \"clearRect\"), underlayClears3 + 1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(countCalls(underlay, \"clearRect\"), underlayClears4 + 1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(countCalls(underlay, \"clearRect\"), underlayClears5 + 1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(chart.root?.style.background, \"rgba(240, 245, 250, 1)\")"
+        }
+      ]
+    },
+    "tests/chart-layer-caching.test.ts::overlay cursor enter and leave resets cursor state and clears overlay exactly once": {
+      "file": "tests/chart-layer-caching.test.ts",
+      "name": "overlay cursor enter and leave resets cursor state and clears overlay exactly once",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(chart.getCursor().positioned, true)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.ok(chart.getCursor().resultTable.content.length > 0)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(clearsWithCursor, clearsIdle + 1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(chart.getCursor().positioned, false)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.deepEqual(chart.getCursor().resultTable.content, [])"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(clearsAfterLeave, clearsWithCursor + 1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(countCalls(overlay, \"clearRect\"), clearsAfterLeave)"
+        }
+      ]
+    },
+    "tests/chart-layer-caching.test.ts::overlay paints when SegmentSeries, onTop annotation, zoom drag, or UI element is active, and invalidateChartData falls back for custom hosts": {
+      "file": "tests/chart-layer-caching.test.ts",
+      "name": "overlay paints when SegmentSeries, onTop annotation, zoom drag, or UI element is active, and invalidateChartData falls back for custom hosts",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(countCalls(overlay, \"clearRect\"), c1 + 1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(countCalls(overlay, \"clearRect\"), c2 + 1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(fallbackCalls, 1)"
+        }
+      ]
+    },
+    "tests/chart-layer-caching.test.ts::structured cursor without pointer or when disabled still dispatches custom cursor without touching clean overlay": {
+      "file": "tests/chart-layer-caching.test.ts",
+      "name": "structured cursor without pointer or when disabled still dispatches custom cursor without touching clean overlay",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.ok(events.length >= 1 && events[events.length - 1]! > 0)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(countCalls(overlay, \"clearRect\"), clearsBeforeLeave + 1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(events[events.length - 1], 0)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(countCalls(overlay, \"clearRect\"), clearsClean)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.ok(events[events.length - 1]! > 0)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(countCalls(overlay, \"clearRect\"), clearsDisabled)"
+        }
+      ]
+    },
+    "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize": {
+      "file": "tests/chart-layer-caching.test.ts",
+      "name": "underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(countCalls(underlay, \"clearRect\"), clearsArea1 + 1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(countCalls(underlay, \"clearRect\"), clearsGrad1 + 1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(countCalls(underlay, \"clearRect\"), clearsRect1 + 1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(countCalls(underlay, \"clearRect\"), clearsHm1 + 1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(countCalls(underlay, \"clearRect\"), clearsSpec1 + 1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(countCalls(underlay, \"clearRect\"), clearsBeforeRestore + 1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(countCalls(underlay, \"clearRect\"), clearsBeforeSameResize + 1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(countCalls(underlay, \"clearRect\"), clearsBeforeNewResize + 1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(countCalls(overlay, \"clearRect\"), overlayBeforeFallback + 1)"
+        }
+      ]
+    },
+    "tests/chart-layer-caching.test.ts::visual invalidation arriving while a data frame is queued still refreshes underlay": {
+      "file": "tests/chart-layer-caching.test.ts",
+      "name": "visual invalidation arriving while a data frame is queued still refreshes underlay",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.ok(queued, \"data frame should be queued\")"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.equal(countCalls(underlay, \"clearRect\"), before + 1)"
+        },
+        {
+          "file": "tests/chart-layer-caching.test.ts",
+          "expression": "assert.ok(underlay.drawing.of(\"fillText\").some((c: any) => c.args[0] === \"Queued Visual Edit\"))"
         }
       ]
     },

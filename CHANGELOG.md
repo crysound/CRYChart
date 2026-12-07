@@ -2,6 +2,17 @@
 
 All notable changes to `@crysound/crychart` are documented in this file.
 
+## [1.0.11] - 2026-12-07
+
+### Performance
+- **Zero-touch idle `overlay` and fail-safe `underlay` 2D layer caching (`ChartXY`)**: Eliminated redundant per-frame Canvas 2D `clearRect` and axis/grid redraws on pure data frames when axes are fixed and no overlay elements (cursor, legend, on-top annotations, `SegmentSeries`, zoom drag, UI widgets) are active. Uses a default-invalidate revision counter (`underlayRevision++` ahead of frame/offscreen short-circuits) with a narrow `WeakMap`-backed data-only channel (`src/core/data-invalidation.ts`) for `PointLineAreaSeries`, `HeatmapSeries`, and `SpectrogramSeries` data appends, preserving 2D `contextrestored` recovery, resize invalidation, cursor state resets, and structured custom-cursor dispatch.
+- **Deduplicated `root.style.background` writes**: Avoids redundant DOM style mutations when chart background CSS has not changed.
+
+### Testing & Tooling
+- **OpenTest multi-chart parallel browser suite (`npm run test:browser:opentest`)**: Added real-Chrome verification covering 20-channel 3-chart Monitor streaming (with `SharedWebGLContext`, paged 660k wrap-around `LineDisplayCache`/`LineBlockCache`, and P0 fixed-axis layer-cache assertions), 6-chart mixed XY + tiled `SpectrogramSeries` (uniform and explicit log Y axes, `float32`/`uint16-normalized`/`float16`, overview/detail LOD, retention pruning, WebGL context restore, Canvas2D fallback), and `createCRYChartAdapter`, wired into the CI `browser` job.
+- **Browser AST coverage runner (`npm run test:browser:coverage`)**: Added `istanbul-lib-instrument` / `istanbul-lib-coverage` UI branch coverage collection across browser suites with `try/finally` clean `dist/` restoration and dirty-bundle protection.
+- **Opt-in headless Chrome mode (`CRYCHART_HEADLESS=1`)**: Added `--headless=new` support in `scripts/visible-browser.mjs` for non-disruptive local browser test runs while preserving visible-window default behavior.
+
 ## [1.0.10] - 2026-12-03
 
 ### Added
