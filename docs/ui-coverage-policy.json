@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "modes": {
+    "ci": {
+      "globalFloors": {
+        "branches": 55,
+        "statements": 62,
+        "functions": 59,
+        "lines": 66
+      },
+      "moduleFloors": {
+        "src/adapters/opentest.ts": 82,
+        "src/line-block-cache.ts": 74,
+        "src/shared-webgl-context.ts": 71,
+        "src/spectrogram-store.ts": 64,
+        "src/core/paged-columns.ts": 64,
+        "src/render-spectrogram.ts": 63,
+        "src/line-display-cache.ts": 63,
+        "src/spectrogram-series.ts": 62,
+        "src/render.ts": 56,
+        "src/chart.ts": 54
+      },
+      "zeroBranchAllowlist": [
+        {
+          "file": "src/line-display-packets.ts",
+          "reason": "ChartXY requires experimentalLineCoverage=true for experimentalLineDisplayPackets (src/chart.ts:251), which sets lineCoverageUnion=true and supersedes page-packet mode with cyclic arena mode (src/series.ts:931); covered by internal LineDisplayCache unit tests"
+        },
+        {
+          "file": "src/render-line-texture.ts",
+          "reason": "Unused experimental candidate (0 production src imports)"
+        },
+        {
+          "file": "src/render-line-offsets.ts",
+          "reason": "Legacy explicit cacheOffsets opt-in path unused by DataRenderer"
+        },
+        {
+          "file": "src/render-line-direction.ts",
+          "reason": "Compile-time GLSL shader template with non-default directionMode branches"
+        }
+      ]
+    },
+    "full": {
+      "globalFloors": {
+        "branches": 60,
+        "statements": 66,
+        "functions": 62,
+        "lines": 69
+      },
+      "moduleFloors": {
+        "src/adapters/opentest.ts": 82,
+        "src/line-block-cache.ts": 74,
+        "src/shared-webgl-context.ts": 71,
+        "src/spectrogram-store.ts": 64,
+        "src/core/paged-columns.ts": 64,
+        "src/render-spectrogram.ts": 63,
+        "src/line-display-cache.ts": 63,
+        "src/spectrogram-series.ts": 62,
+        "src/render.ts": 56,
+        "src/chart.ts": 54
+      },
+      "zeroBranchAllowlist": [
+        {
+          "file": "src/line-display-packets.ts",
+          "reason": "ChartXY requires experimentalLineCoverage=true for experimentalLineDisplayPackets (src/chart.ts:251), which sets lineCoverageUnion=true and supersedes page-packet mode with cyclic arena mode (src/series.ts:931); covered by internal LineDisplayCache unit tests"
+        },
+        {
+          "file": "src/render-line-texture.ts",
+          "reason": "Unused experimental candidate (0 production src imports)"
+        },
+        {
+          "file": "src/render-line-offsets.ts",
+          "reason": "Legacy explicit cacheOffsets opt-in path unused by DataRenderer"
+        },
+        {
+          "file": "src/render-line-direction.ts",
+          "reason": "Compile-time GLSL shader template with non-default directionMode branches"
+        }
+      ]
+    }
+  }
+}

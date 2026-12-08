@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {resolve, dirname, join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {loadSpecializedEvidence,resolveCaseEvidence} from './summarize-official-functional.mjs';
+import {flushCoverage} from './visible-browser.mjs';
 
 const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const hash=value=>createHash('sha256').update(value).digest('hex');
@@ -75,7 +76,7 @@ export function adaptLegacyHarness(input,{directory,baseURL,ids,helperURL}){
   source=replaceOnce(source,'finally {\n  const reportName=',
     'finally {\n  await globalThis.__officialFunctionalHook.finish({page});\n  await globalThis.__officialFunctionalHook.onLegacyReport(report);\n  const reportName=','preserve raw checks');
   source=replaceOnce(source,'  await browser.close();await server.close();',
-    '  await screenshotSession.detach().catch(()=>{}); await page.close(); await browser.close();await server.close();','close owned page only');
+    '  await globalThis.__officialFunctionalHook.flushCoverage?.(page); await screenshotSession.detach().catch(()=>{}); await page.close(); await browser.close();await server.close();','close owned page only');
   source=source.replaceAll('http://127.0.0.1:4178',baseURL);
   return source;
 }
@@ -216,7 +217,8 @@ export async function run(options){
         try{await mount(id);await finish({page});}catch(error){const record=records.get(id)??{id,errors:[]};record.errors.push(plainError(error));records.set(id,record);await finish({page});}
       }
     },
-    async onLegacyReport(value){legacy=value;await writeFile(join(directory,'legacy-checks.json'),JSON.stringify(value,null,2)+'\n');}
+    async onLegacyReport(value){legacy=value;await writeFile(join(directory,'legacy-checks.json'),JSON.stringify(value,null,2)+'\n');},
+    async flushCoverage(page){await flushCoverage(page,'official-functional');}
   };
   try{await import(pathToFileURL(join(directory,'legacy-adapter.mjs')).href+'?sha='+identity.adapterSHA256);}
   catch(error){report.errors.push(plainError(error));}
