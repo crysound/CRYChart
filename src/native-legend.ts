@@ -266,16 +266,17 @@ export class NativeLegend {
     const buttonSize = represented ? finiteSize(settings.buttonSize, 12) : 0;
     const rowHeight = label || represented ? Math.max(lineHeight, buttonSize) : 0;
     const textLeft = buttonSize > 0 ? buttonSize + 7 : 0;
-    let width = textLeft + ctx.measureText(label).width, height = rowHeight;
+    const labelWidth = ctx.measureText(label)?.width ?? 0;
+    let width = textLeft + labelWidth, height = rowHeight;
     const result: LegendEntryLayout = {entry, bounds: zeroRect(), text: label, font: entryFont,
-      textRect: {left: textLeft, top: 0, width: ctx.measureText(label).width, height: rowHeight}};
+      textRect: {left: textLeft, top: 0, width: labelWidth, height: rowHeight}};
     if (buttonSize) result.buttonRect = {left: 0, top: (rowHeight - buttonSize) / 2, width: buttonSize, height: buttonSize};
     if (lut instanceof LUT) {
       const steps = lut.getSteps().filter(step => Number.isFinite(step.value)), first = steps[0]?.value ?? 0, last = steps.at(-1)?.value ?? first;
       const proportional = settings.lutDisplayProportionalSteps !== false;
       const labels = steps.map((step, i) => {
         const text = String(settings.lutStepValueFormatter?.(step, lut) ?? step.label ?? `${step.value}${lut.getUnits() ? ` ${lut.getUnits()}` : ''}`);
-        return {text, fraction: proportional && last !== first ? (step.value - first) / (last - first) : steps.length > 1 ? i / (steps.length - 1) : .5, width: ctx.measureText(text).width};
+        return {text, fraction: proportional && last !== first ? (step.value - first) / (last - first) : steps.length > 1 ? i / (steps.length - 1) : .5, width: ctx.measureText(text)?.width ?? 0};
       });
       const theme = this.host.theme;
       const length = finiteSize(settings.lutLength, finiteSize(vertical ? theme?.legendLUTLengthVertical : theme?.legendLUTLengthHorizontal, 160));
@@ -311,7 +312,7 @@ export class NativeLegend {
     for (let i = 0; i < this.records.length; i++) if (this.view(this.records[i]).options.show !== false) entries.push(this.entryLayout(ctx, this.records[i], i, vertical));
     const baseTitleFont = font({...this.host.theme?.legendTitleFont, ...this.options.titleFont}, 13),titleFont=this.host.resolveTextFont?.(baseTitleFont)??baseTitleFont, titleHeight = this.options.title ? titleFont.size + 10 : 0;
     ctx.font = titleFont.toCSS();
-    let contentWidth = this.options.title ? ctx.measureText(this.options.title).width : 0, contentHeight = 0;
+    let contentWidth = this.options.title ? (ctx.measureText(this.options.title)?.width ?? 0) : 0, contentHeight = 0;
     // Horizontal legends wrap complete entries; LUT strips are never cut apart.
     const maxRowWidth = Math.max(1, area.width - padding.left - padding.right - outside.left - outside.right);
     let rowX = 0, rowY = titleHeight, rowHeight = 0;

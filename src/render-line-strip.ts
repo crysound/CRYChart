@@ -122,23 +122,22 @@ export class LineStripRenderer {
   private experimentalFrame=0;
   private experimentalAliveOwners?:ReadonlySet<number>;
   private experimentalLastUsed=new WeakMap<StripBuffer,number>();
-  setExperimentalAliveOwners(ids:ReadonlySet<number>){this.experimentalAliveOwners=new Set(ids);}
+  setExperimentalAliveOwners(ids:ReadonlySet<number>){this.experimentalAliveOwners=new Set(ids);this.coverage?.setExperimentalAliveOwners(ids);}
 
   private disposed = false;
   private offsetCache?: LineOffsetCache;
   private coverage?: LineCoverageRenderer;
   private checkedRasterTarget?: RasterTarget;
 
-  constructor(readonly gl: WebGL2RenderingContext, readonly options: {cacheOffsets?: boolean; directionMode?: LineDirectionMode; coverageUnion?: boolean; coverageStateScope?: 'draw' | 'frame'; clipPolicy?: GpuClipPolicy} = {}) {
+  constructor(readonly gl: WebGL2RenderingContext, readonly options: {cacheOffsets?: boolean; directionMode?: LineDirectionMode; coverageUnion?: boolean; coverageStateScope?: 'draw' | 'frame'; clipPolicy?: GpuClipPolicy; compactPositions?: boolean} = {}) {
     try {
       // Default solid lines need conservative segment bounds and one alpha
-      // composite. Keep the original strip VBO, revision and tail-upload path.
+      // composite. DataRenderer opts into compact 8-byte coverage uploads;
+      // direct LineStripRenderer callers keep the legacy expanded VBO layout.
       if (options.coverageUnion || (!options.directionMode && !options.cacheOffsets)) {
         this.coverage = new LineCoverageRenderer(gl, {
           stateScope: options.coverageUnion ? options.coverageStateScope : 'draw', clipPolicy: options.clipPolicy,
-          // Stable block packets already carry exact coverage position pairs.
-          // Ordinary strip packets keep their existing expanded VBO layout.
-          positionSource: options.coverageUnion ? undefined : packet => 'arenaStorage' in packet || (packet.strokeGroup !== undefined && packet.dirtySampleRanges !== undefined) ? undefined : ({
+          positionSource: options.coverageUnion || options.compactPositions ? undefined : packet => 'arenaStorage' in packet || (packet.strokeGroup !== undefined && packet.dirtySampleRanges !== undefined) ? undefined : ({
             buffer: this.upload(packet).buffer, strideBytes: 16, offsetBytes: 16,
           }),
         });

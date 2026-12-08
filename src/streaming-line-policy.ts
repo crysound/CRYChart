@@ -1,12 +1,14 @@
 /** CPU admission only. Source data retention and public readback are unchanged. */
 export function isDenseStreamingLineWindow(sampleCount:number,maxSampleCount:number|undefined,cssWidth:number,dpr:number):boolean{
-  return sampleCount>=262144&&maxSampleCount!==undefined&&Number.isFinite(cssWidth)&&cssWidth>0&&Number.isFinite(dpr)&&dpr>0;
+  return sampleCount>=131072&&maxSampleCount!==undefined&&(sampleCount>=maxSampleCount||sampleCount>=262144)&&Number.isFinite(cssWidth)&&cssWidth>0&&Number.isFinite(dpr)&&dpr>0;
 }
 
-/** Use physical pixels, so a narrow high-DPR view is not treated as a CSS-pixel view. */
-export function isDenseStreamingLineViewport(visibleSampleCount:number,cssWidth:number,dpr:number):boolean{
+/** Use physical pixels, so a narrow high-DPR view is not treated as a CSS-pixel view.
+ * Hysteresis (enter >= 32, exit < 24 samples/physPx) avoids display/block cache thrashing. */
+export function isDenseStreamingLineViewport(visibleSampleCount:number,cssWidth:number,dpr:number,active=false):boolean{
   const physicalWidth=cssWidth*dpr;
-  return Number.isFinite(physicalWidth)&&physicalWidth>0&&visibleSampleCount/physicalWidth>=256;
+  const minDensity=active?24:32;
+  return Number.isFinite(physicalWidth)&&physicalWidth>0&&visibleSampleCount/physicalWidth>=minDensity;
 }
 
 /** These two axis types use the same affine value transform, not the same precision policy. */

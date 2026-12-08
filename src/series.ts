@@ -180,6 +180,7 @@ export class PointLineAreaSeries {
   private lineDisplayTier = 0;
   private lineDisplayFallbackKey?: string;
   private lineDisplayResult?:LineDisplayResult;
+  private streamingLineDisplayActive = false;
   private projectionMonotonicX = true;
   private projectionStrictX=true;
   private projectionState?: {
@@ -785,7 +786,7 @@ export class PointLineAreaSeries {
       this.projectionState = undefined;
       this.attributes.clear();
       cleanup(()=>this.lineBlocks?.dispose());this.lineBlockResult=undefined;
-      cleanup(()=>this.lineDisplay?.dispose());this.lineDisplay=undefined;this.lineDisplayTier=0;this.lineDisplayFallbackKey=undefined;this.lineDisplayResult=undefined;
+      cleanup(()=>this.lineDisplay?.dispose());this.lineDisplay=undefined;this.lineDisplayTier=0;this.lineDisplayFallbackKey=undefined;this.lineDisplayResult=undefined;this.streamingLineDisplayActive=false;
       cleanup(()=>releaseDataSet(this.dataSet));
       if(failures.length)throw new AggregateError(failures,'Series disposal completed with consumer or resource errors');
     }
@@ -862,8 +863,8 @@ export class PointLineAreaSeries {
     return this.highlightedLinePackets(result.packets);
   }
   getLineBlockStats(){return this.lineBlockResult?.kind==='blocks'?{...this.lineBlockResult.stats}:undefined;}
-  private clearLineDisplayCache(){this.lineDisplay?.clear();this.lineDisplayResult=undefined;}
-  private resetLineDisplayCache(){this.lineDisplay?.dispose();this.lineDisplay=undefined;this.lineDisplayTier=0;this.lineDisplayFallbackKey=undefined;this.lineDisplayResult=undefined;}
+  private clearLineDisplayCache(){this.lineDisplay?.clear();this.lineDisplayResult=undefined;this.streamingLineDisplayActive=false;}
+  private resetLineDisplayCache(){this.lineDisplay?.dispose();this.lineDisplay=undefined;this.lineDisplayTier=0;this.lineDisplayFallbackKey=undefined;this.lineDisplayResult=undefined;this.streamingLineDisplayActive=false;}
   private highPrecisionLinePacketsSafe(packets:readonly DrawPacket[],plotRect:Rect,dpr:number):boolean{
     if(this.axisX.type!=='linear-highPrecision'&&this.axisY.type!=='linear-highPrecision')return true;
     const yBounds=this.axisY.type==='linear-highPrecision'?this.bounds('y'):undefined;
@@ -887,7 +888,7 @@ export class PointLineAreaSeries {
   drawStreamingLinePackets(plotRect:Rect,clipRect:Rect=plotRect,dpr=1):readonly DrawPacket[]{
     const count=this.getSampleCount(),limit=this.getMaxSampleCount();
     const fill=this.stroke?.getFillStyle?.(),thickness=this.stroke?.getThickness?.()??1;
-    const fallback=()=>this.drawLinePackets(clipRect,dpr,plotRect);
+    const fallback=()=>{this.streamingLineDisplayActive=false;return this.drawLinePackets(clipRect,dpr,plotRect);};
     if(!isDenseStreamingLineWindow(count,limit,plotRect.width,dpr)||
       this.constructor!==PointLineAreaSeries||this.kind==='points'||
       this.axisZ||!isAffineLineAxis(this.axisX.type)||!isAffineLineAxis(this.axisY.type)||
@@ -897,8 +898,10 @@ export class PointLineAreaSeries {
     const x=this.mapping.x!;
     if(!this.dataSet.hasColumn(x))return fallback();
     const visible=visibleSourceSegments(this.dataSet,x,this.axisX.getInterval(),clipRect.width,thickness);
-    if(!visible||!isDenseStreamingLineViewport(visible.end-visible.first+1,plotRect.width,dpr))return fallback();
-    return this.drawLineDisplayPackets(plotRect,clipRect,dpr,.5,false,true);
+    if(!visible||!isDenseStreamingLineViewport(visible.end-visible.first+1,plotRect.width,dpr,this.streamingLineDisplayActive))return fallback();
+    const packets=this.drawLineDisplayPackets(plotRect,clipRect,dpr,.5,false,true);
+    this.streamingLineDisplayActive=this.lineDisplayResult!==undefined;
+    return packets;
   }
   /** Explicit display-only candidate. Raw bounds, sample APIs and cursor lookup
    * retain the original DataSet. Unsupported geometry falls back atomically. */
