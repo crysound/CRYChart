@@ -44,7 +44,23 @@ export function projectRuns(view:DataColumnRuns,positions:Float32Array,dimension
 export function projectXYRuns(x:DataColumnRuns,y:DataColumnRuns,positions:Float32Array,from:number,origin:{x:number;y:number},logX:boolean,logY:boolean){
  let monotonic=true,strict=true;
  if(x.kind==='dense'&&y.kind==='dense'&&x.slices.length===y.slices.length&&x.slices.every((slice,i)=>slice.length===y.slices[i].length)){
-  let offset=0;for(let part=0;part<x.slices.length;part++){const xs=x.slices[part],ys=y.slices[part];for(let i=Math.max(0,from-offset);i<xs.length;i++){const j=(offset+i)*2;positions[j]=(logX?Math.log10(xs[i]):xs[i])-origin.x;positions[j+1]=(logY?Math.log10(ys[i]):ys[i])-origin.y;if(!Number.isFinite(positions[j])||(j>0&&positions[j]<positions[j-2]))monotonic=false;if(!Number.isFinite(positions[j])||(j>0&&positions[j]<=positions[j-2]))strict=false;}offset+=xs.length;}
+  const ox=origin.x,oy=origin.y;
+  if(!logX&&!logY){
+   let hasPrev=from>0,prevPx=hasPrev?positions[(from-1)*2]!:0,offset=0;
+   for(let part=0;part<x.slices.length;part++){
+    const xs=x.slices[part]!,ys=y.slices[part]!;
+    for(let i=Math.max(0,from-offset);i<xs.length;i++){
+     const j=(offset+i)*2,px=Math.fround(xs[i]!-ox);
+     positions[j]=px;positions[j+1]=ys[i]!-oy;
+     if(!Number.isFinite(px)){monotonic=false;strict=false;}
+     else if(hasPrev){if(px<prevPx)monotonic=false;if(px<=prevPx)strict=false;}
+     prevPx=px;hasPrev=true;
+    }
+    offset+=xs.length;
+   }
+  }else{
+   let offset=0;for(let part=0;part<x.slices.length;part++){const xs=x.slices[part],ys=y.slices[part];for(let i=Math.max(0,from-offset);i<xs.length;i++){const j=(offset+i)*2;positions[j]=(logX?Math.log10(xs[i]):xs[i])-ox;positions[j+1]=(logY?Math.log10(ys[i]):ys[i])-oy;if(!Number.isFinite(positions[j])||(j>0&&positions[j]<positions[j-2]))monotonic=false;if(!Number.isFinite(positions[j])||(j>0&&positions[j]<=positions[j-2]))strict=false;}offset+=xs.length;}
+  }
  }else{
   projectRuns(x,positions,0,from,origin.x,logX);projectRuns(y,positions,1,from,origin.y,logY);
   for(let i=from;i<x.count;i++){const j=i*2;if(!Number.isFinite(positions[j])||(j>0&&positions[j]<positions[j-2]))monotonic=false;if(!Number.isFinite(positions[j])||(j>0&&positions[j]<=positions[j-2]))strict=false;}

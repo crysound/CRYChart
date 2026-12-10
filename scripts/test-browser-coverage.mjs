@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import {
+  appendFileSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -22,7 +23,14 @@ const outDir = resolve(
 const dumpDir = resolve(root, `.cache/ui-cov-dumps-${process.pid}`);
 const distDir = resolve(root, "dist");
 const backupDir = resolve(root, `.cache/dist-backup-${process.pid}`);
-const withFamilies = process.argv.includes("--with-families");
+const policyPath = resolve(root, "docs/ui-coverage-policy.json");
+
+const modeArg = process.argv.find((a) => a.startsWith("--mode="));
+const mode = modeArg ? modeArg.slice("--mode=".length) : "ci";
+if (mode !== "ci" && mode !== "full") {
+  throw new Error(`Unsupported --mode=${mode}; expected ci or full`);
+}
+const enforce = process.argv.includes("--enforce");
 
 function walkTs(dir) {
   const out = [];
@@ -61,7 +69,7 @@ function restoreDist() {
 for (const sig of ["SIGINT", "SIGTERM"]) {
   process.on(sig, () => {
     restoreDist();
-    process.exit(130);
+    process.exit(sig === "SIGINT" ? 130 : 143);
   });
 }
 
@@ -83,6 +91,90 @@ if (hasCleanDist) {
   if (buildCode !== 0) throw new Error("Initial clean build failed");
   rmSync(backupDir, { recursive: true, force: true });
   cpSync(distDir, backupDir, { recursive: true });
+}
+
+function buildMarkdownSummary(report, policyResult) {
+  const lines = [
+    `## CRYChart UI Automated Coverage (\`--mode=${report.mode}\`)`,
+    "",
+    `- **Branches**: **${report.total.branches.pct}%** (${report.total.branches.covered}/${report.total.branches.total})`,
+    `- **Statements**: ${report.total.statements.pct}% (${report.total.statements.covered}/${report.total.statements.total})`,
+    `- **Functions**: ${report.total.functions.pct}% (${report.total.functions.covered}/${report.total.functions.total})`,
+    `- **Lines**: ${report.total.lines.pct}% (${report.total.lines.covered}/${report.total.lines.total})`,
+    "",
+    "### Suite Breakdown",
+    "",
+    "| Suite | Dumps | Branches |",
+    "| --- | ---: | ---: |",
+    ...report.suites.map(
+      (s) => `| \`${s.name}\` | ${s.dumps} | ${s.branches.pct}% (${s.branches.covered}/${s.branches.total}) |`,
+    ),
+    "",
+  ];
+  if (policyResult) {
+    lines.push("### Policy Enforcement", "");
+    lines.push(`- Status: **${policyResult.passed ? "PASSED" : "FAILED"}**`);
+    if (policyResult.moduleChecks.length) {
+      lines.push("", "| Module | Branch Coverage | Floor | Status |", "| --- | ---: | ---: | --- |");
+      for (const m of policyResult.moduleChecks) {
+        lines.push(`| \`${m.file}\` | ${m.actual}% | ${m.floor}% | ${m.passed ? "PASS" : "FAIL"} |`);
+      }
+    }
+    if (policyResult.violations.length) {
+      lines.push("", "#### Violations", ...policyResult.violations.map((v) => `- ${v}`));
+    }
+    lines.push("");
+  }
+  const uncovTop = [...report.perFile]
+    .sort((a, b) => (b.branches.total - b.branches.covered) - (a.branches.total - a.branches.covered))
+    .slice(0, 12);
+  lines.push("### Top Uncovered Modules", "", "| File | Branches | Missed |", "| --- | ---: | ---: |");
+  for (const f of uncovTop) {
+    lines.push(`| \`${f.file}\` | ${f.branches.pct}% (${f.branches.covered}/${f.branches.total}) | ${f.branches.total - f.branches.covered} |`);
+  }
+  lines.push("");
+  return lines.join("\n");
+}
+
+function evaluatePolicy(report) {
+  if (!existsSync(policyPath)) {
+    throw new Error(`Missing coverage policy file: ${policyPath}`);
+  }
+  const policy = JSON.parse(readFileSync(policyPath, "utf8"));
+  const modePolicy = policy.modes?.[report.mode] ?? policy.modes?.ci;
+  if (!modePolicy) throw new Error(`Policy missing mode config for ${report.mode}`);
+
+  const violations = [];
+  const globalFloors = modePolicy.globalFloors ?? {};
+  for (const metric of ["branches", "statements", "functions", "lines"]) {
+    const floor = globalFloors[metric];
+    if (typeof floor === "number" && report.total[metric].pct < floor) {
+      violations.push(
+        `Global ${metric} coverage ${report.total[metric].pct}% < floor ${floor}%`,
+      );
+    }
+  }
+
+  const byFile = new Map(report.perFile.map((f) => [f.file, f]));
+  const moduleChecks = [];
+  for (const [file, floor] of Object.entries(modePolicy.moduleFloors ?? {})) {
+    const entry = byFile.get(file);
+    const actual = entry ? entry.branches.pct : 0;
+    const passed = actual >= floor;
+    moduleChecks.push({ file, actual, floor, passed });
+    if (!passed) {
+      violations.push(`Module ${file} branch coverage ${actual}% < floor ${floor}%`);
+    }
+  }
+
+  const allowZero = new Set((modePolicy.zeroBranchAllowlist ?? []).map((item) => item.file));
+  for (const z of report.zeroBranchFiles) {
+    if (!allowZero.has(z.file)) {
+      violations.push(`Unallowlisted 0% branch file: ${z.file} (${z.branches} branches)`);
+    }
+  }
+
+  return { passed: violations.length === 0, violations, moduleChecks };
 }
 
 try {
@@ -122,50 +214,60 @@ try {
     },
   };
 
-  await esbuild.build({
-    entryPoints: [join(root, "src/index.ts")],
-    bundle: true,
-    format: "esm",
-    outfile: join(distDir, "crychart.js"),
-    sourcemap: false,
-    target: "es2022",
-    plugins: [istanbulPlugin],
-  });
-  await esbuild.build({
-    entryPoints: [join(root, "examples/main.ts")],
-    bundle: true,
-    format: "esm",
-    outfile: join(distDir, "gallery.js"),
-    sourcemap: false,
-    target: "es2022",
-    plugins: [istanbulPlugin],
-  });
+  const bundleTargets = [
+    ["src/index.ts", "crychart.js"],
+    ["src/themes.ts", "themes.js"],
+    ["examples/main.ts", "gallery.js"],
+    ["examples/official/main.ts", "official.js"],
+    ["examples/opentest-lab/main.ts", "opentest-lab.js"],
+  ];
+  for (const [entry, outName] of bundleTargets) {
+    const absEntry = join(root, entry);
+    if (!existsSync(absEntry)) continue;
+    await esbuild.build({
+      entryPoints: [absEntry],
+      bundle: true,
+      format: "esm",
+      outfile: join(distDir, outName),
+      sourcemap: false,
+      target: "es2022",
+      plugins: [istanbulPlugin],
+    });
+  }
 
   const suites = [
-    { name: "test:browser", script: "scripts/browser-test.mjs" },
-    { name: "test:gallery", script: "scripts/test-gallery.mjs" },
+    { name: "test:browser", script: "scripts/browser-test.mjs", minDumps: 2 },
+    { name: "test:gallery", script: "scripts/test-gallery.mjs", minDumps: 1 },
+    { name: "test:browser:opentest", script: "scripts/test-opentest-multichart-visible.mjs", minDumps: 1 },
+    { name: "test:browser:highload", script: "scripts/test-browser-highload-edge.mjs", minDumps: 1 },
+    { name: "test:browser:interactions", script: "scripts/test-browser-ui-interactions.mjs", minDumps: 1 },
+    { name: "test:mesh3d", script: "scripts/test-mesh3d-visible.mjs", minDumps: 1 },
+    { name: "test:3d-palette", script: "scripts/test-3d-palette-visible.mjs", minDumps: 1 },
     {
-      name: "test:browser:opentest",
-      script: "scripts/test-opentest-multichart-visible.mjs",
-    },
-  ];
-  if (withFamilies && existsSync(join(root, "scripts/test-opentest-families-visible.mjs"))) {
-    suites.push({
       name: "test:opentest-families",
       script: "scripts/test-opentest-families-visible.mjs",
+      env: { CRYCHART_OPENTEST_LAB_BUNDLE: "/dist/opentest-lab.js" },
+      minDumps: 1,
+    },
+    { name: "test:root-official", script: "scripts/test-root-official-visible.mjs", minDumps: 12 },
+  ];
+  if (mode === "full" && existsSync(join(root, "scripts/test-official-functional-visible.mjs"))) {
+    suites.push({
+      name: "test:official-functional",
+      script: "scripts/test-official-functional-visible.mjs",
+      minDumps: 1,
     });
   }
 
   const suiteResults = [];
+  const suiteFailures = [];
   for (const suite of suites) {
     const suiteDumpDir = join(dumpDir, suite.name.replace(/[^a-zA-Z0-9._-]+/g, "_"));
     mkdirSync(suiteDumpDir, { recursive: true });
     const code = await runCommand(process.execPath, [suite.script], {
+      ...(suite.env ?? {}),
       CRYCHART_COVERAGE_DIR: suiteDumpDir,
     });
-    if (code !== 0) {
-      throw new Error(`Browser coverage suite failed: ${suite.name} (exit ${code})`);
-    }
     const files = readdirSync(suiteDumpDir).filter((f) => f.endsWith(".json"));
     const suiteMap = libCoverage.createCoverageMap(structuredClone(baselineJSON));
     for (const f of files) {
@@ -175,9 +277,15 @@ try {
     suiteResults.push({
       name: suite.name,
       dumps: files.length,
+      exitCode: code,
       map: suiteMap,
       summary: suiteMap.getCoverageSummary().toJSON(),
     });
+    if (code !== 0) {
+      suiteFailures.push(`Browser coverage suite failed: ${suite.name} (exit ${code})`);
+    } else if (files.length < (suite.minDumps ?? 1)) {
+      suiteFailures.push(`Browser coverage suite ${suite.name} produced ${files.length} dumps < expected ${suite.minDumps ?? 1}`);
+    }
   }
 
   const merged = libCoverage.createCoverageMap(structuredClone(baselineJSON));
@@ -201,6 +309,7 @@ try {
 
   const report = {
     createdAt: new Date().toISOString(),
+    mode,
     sourceFiles: allSrcFiles.length,
     suites: suiteResults.map((r) => ({
       name: r.name,
@@ -217,12 +326,22 @@ try {
     perFile,
   };
 
+  const policyResult = enforce || existsSync(policyPath) ? evaluatePolicy(report) : null;
   const outPath = join(outDir, "summary.json");
-  writeFileSync(outPath, JSON.stringify(report, null, 2) + "\n");
+  const mdPath = join(outDir, "summary.md");
+  writeFileSync(outPath, JSON.stringify({ ...report, policy: policyResult }, null, 2) + "\n");
+  const markdown = buildMarkdownSummary(report, policyResult);
+  writeFileSync(mdPath, markdown);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${markdown}\n`);
+  }
+
   console.log(
     JSON.stringify(
       {
         outPath,
+        mdPath,
+        mode,
         sourceFiles: report.sourceFiles,
         total: {
           branches: `${total.branches.pct}% (${total.branches.covered}/${total.branches.total})`,
@@ -232,14 +351,26 @@ try {
         },
         suites: report.suites.map((s) => ({
           name: s.name,
+          dumps: s.dumps,
           branches: `${s.branches.pct}% (${s.branches.covered}/${s.branches.total})`,
         })),
         zeroBranchFiles: report.zeroBranchFiles,
+        policy: policyResult
+          ? { passed: policyResult.passed, violations: policyResult.violations }
+          : null,
       },
       null,
       2,
     ),
   );
+
+  if (suiteFailures.length > 0) {
+    console.error("Browser coverage suite errors:\n" + suiteFailures.map((v) => `  - ${v}`).join("\n"));
+    process.exitCode = 1;
+  } else if (enforce && policyResult && !policyResult.passed) {
+    console.error("UI coverage policy failed:\n" + policyResult.violations.map((v) => `  - ${v}`).join("\n"));
+    process.exitCode = 1;
+  }
 } finally {
   restoreDist();
 }

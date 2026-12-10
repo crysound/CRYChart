@@ -425,7 +425,7 @@ export class DataRenderer {
     // baseline. Every exit below also closes it, including range/validation
     // failures that occur before the coverage renderer's own draw try block.
     const owned=this.canUseKnownOwnedFrame(packets,clear,this.gpuClipPolicy==='contained'&&rasterTarget?.framebuffer!==null);
-    if(owned&&!this.lineStrip)this.lineStrip=new LineStripRenderer(gl,{coverageUnion:true,coverageStateScope:'frame',clipPolicy:this.gpuClipPolicy});
+    if(owned&&!this.lineStrip)this.lineStrip=new LineStripRenderer(gl,{coverageUnion:true,coverageStateScope:'frame',clipPolicy:this.gpuClipPolicy,compactPositions:true});
     // A synchronous invocation containing only compatible coverage lines can
     // share one real incoming-state capture, including ordinary non-block
     // packets. When SharedWebGLContext just established a clean default-target
@@ -445,7 +445,7 @@ export class DataRenderer {
     const sharedKnownCoverageBatch=sharedCleanBaseline&&compatibleCoveragePackets;
     const coverageBatch=!sharedKnownCoverageBatch&&compatibleCoveragePackets&&
       gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING)===null;
-    if((sharedKnownCoverageBatch||coverageBatch)&&!this.lineStrip)this.lineStrip=new LineStripRenderer(gl,{coverageUnion:this.lineCoverageUnion,coverageStateScope:this.lineCoverageStateScope,clipPolicy:this.gpuClipPolicy});
+    if((sharedKnownCoverageBatch||coverageBatch)&&!this.lineStrip)this.lineStrip=new LineStripRenderer(gl,{coverageUnion:this.lineCoverageUnion,coverageStateScope:this.lineCoverageStateScope,clipPolicy:this.gpuClipPolicy,compactPositions:true});
     const stripBefore={uploads:this.lineStrip?.stats.uploads??0,bytes:this.lineStrip?.stats.uploadedBytes??0};
     this.lineStrip?.beginFrame();
     let frameEnded=false;
@@ -496,7 +496,7 @@ export class DataRenderer {
       const range=visibleSampleRange(p,rect.width),first=range.first,drawCount=range.count;
       if(drawCount<(p.mode==='line'?2:1))continue;
       if(p.strictlyMonotonicX&&p.mode==='line'&&!p.colors&&!p.dashPattern?.length){
-        if(!this.lineStrip){this.lineStrip=new LineStripRenderer(gl,{coverageUnion:this.lineCoverageUnion,coverageStateScope:this.lineCoverageStateScope,clipPolicy:this.gpuClipPolicy});this.lineStrip.beginFrame();}
+        if(!this.lineStrip){this.lineStrip=new LineStripRenderer(gl,{coverageUnion:this.lineCoverageUnion,coverageStateScope:this.lineCoverageStateScope,clipPolicy:this.gpuClipPolicy,compactPositions:true});this.lineStrip.beginFrame();}
         let groupEnd=packetIndex+1;
         if(p.strokeGroup!==undefined)while(groupEnd<packets.length&&packets[groupEnd]!.strokeGroup===p.strokeGroup&&this.lineStrip.canDraw(packets[groupEnd]!))groupEnd++;
         const drawn=groupEnd>packetIndex+1?this.lineStrip.drawGroup(packets.slice(packetIndex,groupEnd),rect,dpr,target):this.lineStrip.draw(p,rect,dpr,range,target);

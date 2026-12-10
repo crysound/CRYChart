@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {connectVisibleChrome,ensureTestServer,showStep} from './visible-browser.mjs';
+import {connectVisibleChrome,ensureTestServer,showStep,flushCoverage} from './visible-browser.mjs';
 const ids=['0802-spectrogram','0803-scrollingHeatmap','0805-spectrogramProjection','0806-sweepingHeatmapGrid','0600-boxPlot','0601-boxPlotAndViolin','1402-histogram','0302-groupedBars','0304-mosaicChart','0305-racingBars','0306-stackedBars'];
 const dir='codex_artifact/root-official-visible';mkdirSync(dir,{recursive:true});const hash=createHash('sha256').update(readFileSync('dist/official.js')).digest('hex'),report={createdAt:new Date().toISOString(),visible:true,bundleSHA256:hash,checks:[],pageErrors:[],fullReferenceEquivalence:false};
 const server=await ensureTestServer(),connection=await connectVisibleChrome(),{browser,page}=connection,cdp=await page.context().newCDPSession(page);let current;
@@ -27,9 +27,9 @@ try{
    if(id.startsWith('0305')){assert.equal(first.moduleDetails.days,185);await page.waitForTimeout(250);assert.ok((await snap()).moduleDetails.frame>first.moduleDetails.frame);await page.locator('#official-pause').click();const d=(await snap()).moduleDetails;assert.equal(d.displayed.length,8);assert.ok(d.displayed.every(item=>Number.isFinite(item.value)&&Number.isFinite(item.row)));}
    if(id.startsWith('0306')){assert.ok(first.moduleDetails.totals.every(value=>value===100));await page.getByRole('button',{name:'Android',exact:true}).click();assert.equal((await snap()).moduleDetails.visible[5],false);await page.getByRole('button',{name:'Android',exact:true}).click();}
    const pixels=await page.evaluate(()=>[...window.__rootContexts].filter(([canvas])=>canvas.closest('#official-stage')&&canvas.getBoundingClientRect().width>0).map(([canvas,{kind,context:c}])=>{let data,error=0;if(kind==='webgl2'){data=new Uint8Array(canvas.width*canvas.height*4);c.readPixels(0,0,canvas.width,canvas.height,c.RGBA,c.UNSIGNED_BYTE,data);error=c.getError();}else if(kind==='2d')data=c.getImageData(0,0,canvas.width,canvas.height).data;else return{kind};let colored=0;for(let i=0;i<data.length;i+=16)if(data[i+3]>50&&Math.max(data[i],data[i+1],data[i+2])-Math.min(data[i],data[i+1],data[i+2])>45)colored++;return{kind,colored,error};}));assert.ok(pixels.some(p=>p.colored>100));assert.ok(pixels.every(p=>!p.error));assert.equal(report.pageErrors.length,beforeErrors);
-   await capture(id);report.checks.push({id,status:'passed',snapshot:await snap(),pixels});console.log(`PASS ${id}`);
-  }catch(error){report.checks.push({id,status:'failed',error:error.stack});console.log(`FAIL ${id}: ${error.message}`);await capture(`${id}-failure`).catch(()=>{});}
+   await capture(id);await flushCoverage(page,`root-official-${id}`);report.checks.push({id,status:'passed',snapshot:await snap(),pixels});console.log(`PASS ${id}`);
+  }catch(error){await flushCoverage(page,`root-official-${id}`);report.checks.push({id,status:'failed',error:error.stack});console.log(`FAIL ${id}: ${error.message}`);await capture(`${id}-failure`).catch(()=>{});}
  }
- await page.goto(`http://127.0.0.1:4178/examples/official/index.html?root=${hash}&case=1715#crychart-example-1715-3dLineSeriesMap`,{waitUntil:'networkidle'});await page.locator('#official-stage').scrollIntoViewIfNeeded();await capture('1715-axis-title-layout');
+ await page.goto(`http://127.0.0.1:4178/examples/official/index.html?root=${hash}&case=1715#crychart-example-1715-3dLineSeriesMap`,{waitUntil:'networkidle'});await page.locator('#official-stage').scrollIntoViewIfNeeded();await capture('1715-axis-title-layout');await flushCoverage(page,'root-official-1715');
  report.status=report.checks.every(c=>c.status==='passed')?'passed':'failed';if(report.status==='failed')process.exitCode=1;
 }finally{writeFileSync(`${dir}/report.json`,JSON.stringify(report,null,2));await cdp.detach();await browser.close();await server.close();console.log(JSON.stringify({status:report.status,passed:report.checks.filter(c=>c.status==='passed').length,total:report.checks.length,bundleSHA256:hash}));}

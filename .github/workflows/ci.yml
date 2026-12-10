@@ -9,6 +9,8 @@ on:
     branches:
       - main
       - 'release/*'
+  schedule:
+    - cron: '0 20 * * *'
   workflow_dispatch:
 
 permissions:
@@ -68,6 +70,7 @@ jobs:
 
   browser:
     name: CRYChart browser tests
+    if: ${{ github.event_name != 'schedule' }}
     runs-on: windows-latest
     timeout-minutes: 20
     env:
@@ -89,13 +92,11 @@ jobs:
         run: npm ci
       - name: 构建库和示例
         run: npm run build
-      - name: 运行真实浏览器测试
+      - name: 运行未插桩生产包真实浏览器冒烟回归
         run: npm run test:browser
-      - name: 运行 OpenTest 多图并行与大流浏览器测试
-        run: npm run test:browser:opentest
-      - name: 运行示例和交互测试
-        run: npm run test:gallery
-      - name: 保存浏览器测试结果
+      - name: 运行真实浏览器测试与 UI 覆盖率门禁
+        run: npm run test:browser:coverage:ci
+      - name: 保存浏览器测试与 UI 覆盖率结果
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
@@ -103,6 +104,45 @@ jobs:
           path: |
             codex_artifact/browser/
             codex_artifact/opentest-multichart/
+            codex_artifact/highload-edge/
+            codex_artifact/ui-interactions/
             codex_artifact/gallery/
+            codex_artifact/ui-coverage/
           if-no-files-found: ignore
           retention-days: 7
+
+  browser-full:
+    name: CRYChart full browser coverage (nightly / manual)
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      CRYCHART_CHROME: 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+      CRYCHART_PORT: '4178'
+      CRYCHART_CDP: 'http://127.0.0.1:9223'
+      NO_PROXY: '127.0.0.1,localhost'
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: 安装锁定版本的依赖
+        run: npm ci
+      - name: 构建库和示例
+        run: npm run build
+      - name: 运行全量真实浏览器测试与 UI 覆盖率门禁
+        run: npm run test:browser:coverage:full
+      - name: 保存全量 UI 覆盖率结果
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-full-coverage
+          path: |
+            codex_artifact/ui-coverage/
+          if-no-files-found: ignore
+          retention-days: 14

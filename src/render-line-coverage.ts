@@ -78,6 +78,9 @@ export class LineCoverageRenderer {
   private textureHeight = 0;
   private buffers = new Map<number, BufferEntry>();
   private live = new Set<number>();
+  private experimentalFrame = 0;
+  private experimentalAliveOwners?: ReadonlySet<number>;
+  private experimentalLastUsed = new WeakMap<BufferEntry, number>();
   private disposed = false;
   private frameState?: GLState;
   private capturedFrameActive = false;
@@ -99,7 +102,13 @@ export class LineCoverageRenderer {
       Number.isFinite(packet.thickness) && packet.thickness > 0 && !packet.colors && !packet.dashPattern?.length;
   }
 
+  /** Retain ordinary line buffers across a 1-frame hide/show toggle. Arena buffers key by storage id and release immediately. */
+  setExperimentalAliveOwners(ids: ReadonlySet<number>): void {
+    this.experimentalAliveOwners = new Set(ids);
+  }
+
   beginFrame(): void {
+    this.experimentalFrame++;
     this.flushState();
     this.live.clear();
     this.stats.drawCalls = this.stats.vertices = this.stats.submittedSamples = 0;
@@ -212,12 +221,13 @@ export class LineCoverageRenderer {
 
   endFrame(): void {
     this.flushState();
-    for (const [id, entry] of this.buffers) if (!this.live.has(id)) {
+    for (const [id, entry] of this.buffers) if (!this.live.has(id) && !(this.experimentalAliveOwners?.has(id) && this.experimentalLastUsed.get(entry) === this.experimentalFrame - 1)) {
       this.gl.deleteBuffer(entry.buffer); this.stats.residentBufferBytes -= entry.bytes; this.buffers.delete(id);
     }
   }
 
   restoreContext(): void {
+    this.experimentalAliveOwners = undefined; this.experimentalLastUsed = new WeakMap(); this.experimentalFrame = 0;
     if (this.disposed) return;
     this.frameState = undefined;this.capturedFrameActive=false;this.knownFrameActive=false;this.ownedMaskStateReady=false;
     this.buffers.clear(); this.live.clear();
@@ -228,6 +238,7 @@ export class LineCoverageRenderer {
   }
 
   dispose(): void {
+    this.experimentalAliveOwners = undefined; this.experimentalLastUsed = new WeakMap(); this.experimentalFrame = 0;
     if (this.disposed) return;
     this.flushState();
     this.disposed = true;
@@ -311,6 +322,7 @@ export class LineCoverageRenderer {
       if (!buffer) throw new Error('Line coverage position buffer allocation failed');
       entry = {buffer, revision: -1, count: 0, bytes: 0}; this.buffers.set(packet.id, entry);
     }
+    this.experimentalLastUsed.set(entry, this.experimentalFrame);
     if (entry.revision === packet.revision) return entry;
     const required = packet.count * 8, grow = entry.bytes < required;
     gl.bindBuffer(gl.ARRAY_BUFFER, entry.buffer);

@@ -170,6 +170,7 @@ export class ChartXY {
   private lastPublicLayout?:ChartXYLayoutInfo;
   private observer?: ResizeObserver;
   private overlayContext?: CanvasRenderingContext2D | null;
+  private overlayContextAttempted = false;
   private underlayContext?: CanvasRenderingContext2D | null;
   private overlayHasInk = false;
   private lastOverlayContext: CanvasRenderingContext2D | null | undefined = undefined;
@@ -306,18 +307,24 @@ export class ChartXY {
         throw error;
       }
       try {
-        this.overlayContext = overlay.getContext("2d");
         this.underlayContext = underlay.getContext("2d");
       } catch {}
-      const onLayerRestored = () => {
+      const onUnderlayRestored = () => {
         this.lastUnderlayKey = "";
-        this.overlayHasInk = true;
+        this.lastUnderlayContext = undefined;
         this.invalidate();
       };
-      for (const layer of [underlay, overlay]) {
-        layer.addEventListener?.("contextrestored", onLayerRestored);
-        this.cleanups.push(() => layer.removeEventListener?.("contextrestored", onLayerRestored));
-      }
+      const onOverlayRestored = () => {
+        if (this.overlayContext) {
+          this.overlayHasInk = true;
+          this.lastOverlayContext = undefined;
+          this.invalidate();
+        }
+      };
+      underlay.addEventListener?.("contextrestored", onUnderlayRestored);
+      overlay.addEventListener?.("contextrestored", onOverlayRestored);
+      this.cleanups.push(() => underlay.removeEventListener?.("contextrestored", onUnderlayRestored));
+      this.cleanups.push(() => overlay.removeEventListener?.("contextrestored", onOverlayRestored));
       this.resize();
       this.attachInteractions();
       if (typeof ResizeObserver !== "undefined") {
@@ -591,7 +598,7 @@ export class ChartXY {
     let titleHeight=0;
     if(this.hasVisibleChartTitle()){
       const cached=this.placementTitleMeasure,font=this.resolveTextFont(this.titleFont);
-      if(!cached||cached.text!==this.title||cached.font!==font||cached.dpr!==this.dpr)this.placementTitleMeasure={text:this.title,font,dpr:this.dpr,height:measureChartTitleContent(this.overlayContext??undefined,this.title,font,this.dpr)};
+      if(!cached||cached.text!==this.title||cached.font!==font||cached.dpr!==this.dpr)this.placementTitleMeasure={text:this.title,font,dpr:this.dpr,height:measureChartTitleContent(this.getMeasureContext(),this.title,font,this.dpr)};
       titleHeight=this.placementTitleMeasure!.height+(this.titleMarginRequest.top??0)+(this.titleMarginRequest.bottom??5);
     }
     const width=Math.max(1,this.width-this.padding.left-this.padding.right),height=Math.max(1,this.height-this.padding.top-this.padding.bottom-titleHeight),lengths=new Map<Axis,number>();
@@ -902,7 +909,10 @@ export class ChartXY {
         if (c.width !== w) { c.width = w; resized = true; }
         if (c.height !== h) { c.height = h; resized = true; }
         if (resized) {
-          if (c === this.overlay) this.overlayHasInk = false;
+          if (c === this.overlay) {
+            this.overlayHasInk = false;
+            this.lastOverlayContext = this.overlayContext ?? undefined;
+          }
           if (c === this.underlay) this.lastUnderlayKey = "";
         }
       }
@@ -924,11 +934,12 @@ export class ChartXY {
     const layoutAxesY=axesY.filter(axis=>this.hasAxisLaneContent(axis));
     // Compact content-measured axis lanes apply to all XY charts;
     // htmlTextRenderer (CssTextFonts) only controls CSS font resolution.
-    this.axisCanvasLayout=this.kind==='xy'?measureAxisCanvasLayout(this.overlayContext??undefined,layoutAxesX,layoutAxesY,this.theme,this.resolveTextFont,getAxisTextMetricsCache(this.overlayContext??undefined)):undefined;
+    const measureCtx = this.getMeasureContext();
+    this.axisCanvasLayout=this.kind==='xy'?measureAxisCanvasLayout(measureCtx,layoutAxesX,layoutAxesY,this.theme,this.resolveTextFont,getAxisTextMetricsCache(measureCtx)):undefined;
     const axisExtra=this.axisCanvasLayout?.extraMargins??{left:0,right:0,top:0,bottom:0};
-    const legendMargin=this.overlayContext?this.legend.getLayout(this.overlayContext,this.legendArea()).margin:{left:0,right:0,top:0,bottom:0};
+    const legendMargin=measureCtx?this.legend.getLayout(measureCtx,this.legendArea()).margin:{left:0,right:0,top:0,bottom:0};
     if(this.kind==='polar'){
-      (this as unknown as Polar).updatePolarLayout(this.overlayContext??undefined,legendMargin,this.titleMargin);
+      (this as unknown as Polar).updatePolarLayout(measureCtx,legendMargin,this.titleMargin);
       return;
     }
     if(this.usesWholeControl3DLayout()){
@@ -1121,14 +1132,31 @@ export class ChartXY {
     }
     return key;
   }
+  // Prefers underlayContext to avoid eagerly allocating overlay's 2D backing store;
+  // callers (axes/legend/title measurement) may mutate ctx.font on the returned context.
+  private getMeasureContext(): CanvasRenderingContext2D | undefined {
+    return this.underlayContext ?? this.overlayContext ?? undefined;
+  }
+  private ensureOverlayContext(): CanvasRenderingContext2D | null {
+    if (this.overlayContext !== undefined) return this.overlayContext;
+    if (this.overlayContextAttempted) return null;
+    this.overlayContextAttempted = true;
+    try {
+      this.overlayContext = this.overlay?.getContext("2d") ?? null;
+    } catch {
+      this.overlayContext = null;
+    }
+    this.lastOverlayContext = this.overlayContext ?? undefined;
+    return this.overlayContext;
+  }
   private willPaintOverlay(
-    ctx: CanvasRenderingContext2D,
+    measureCtx: CanvasRenderingContext2D | undefined,
     backdrop: CanvasRenderingContext2D | null | undefined,
   ): boolean {
     if (this.kind !== "xy" || !backdrop) return true;
     if (this.drag?.mode === "zoom" && this.pointer) return true;
     if (this.ui.some((u) => !u.disposed)) return true;
-    if (!this.legend.getLayout(ctx, this.legendArea()).hidden) return true;
+    if (measureCtx && !this.legend.getLayout(measureCtx, this.legendArea()).hidden) return true;
     if (this.series.some((s) => !s.disposed && s.visible && s instanceof SegmentSeries)) return true;
     for (const a of [...this.axesX, ...this.axesY]) {
       if (a.disposed) continue;
@@ -1156,7 +1184,6 @@ export class ChartXY {
       this.publishLayoutChange();
       for (const a of [...this.axesX, ...this.axesY, ...this.axesZ])
         if (!a.disposed && (!a.stopped || a.hasPendingFit())) a.updateAuto();
-      const ctx = this.overlayContext;
       const backdrop = this.underlayContext;
       if (this.root) {
         // Deduplicates chart-owned background writes; direct external mutations to root.style.background are not tracked.
@@ -1186,7 +1213,8 @@ export class ChartXY {
           this.plot.height,
         );
       }
-      const paintOverlay = !!ctx && this.willPaintOverlay(ctx, backdrop);
+      const paintOverlay = this.willPaintOverlay(this.getMeasureContext(), backdrop);
+      const ctx = paintOverlay ? this.ensureOverlayContext() : (this.overlayContext ?? null);
       if (ctx) {
         if (paintOverlay) {
           ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
@@ -1197,12 +1225,13 @@ export class ChartXY {
           this.overlayHasInk = false;
           this.lastOverlayContext = ctx;
         }
-        if (!underlayCacheHit) {
-          if(this.kind==='polar')(this as unknown as Polar).drawPolarAxes(backdrop??ctx,'grid');
-          else this.drawAxes(backdrop ?? ctx);
-        }
       }
-      if((backdrop??ctx)&&!underlayCacheHit)this.drawAnnotations((backdrop??ctx)!,false);
+      const axisTarget = backdrop ?? ctx;
+      if (axisTarget && !underlayCacheHit) {
+        if (this.kind === "polar") (this as unknown as Polar).drawPolarAxes(axisTarget, "grid");
+        else this.drawAxes(axisTarget);
+        this.drawAnnotations(axisTarget, false);
+      }
       if (useUnderlayCache) {
         if (!underlayCacheHit) {
           this.lastUnderlayKey = underlayKey;
@@ -1275,56 +1304,54 @@ export class ChartXY {
       } else if (ctx)
         this.drawSpecial(this.kind === "3d" ? (backdrop ?? ctx) : ctx);
       this.renderData(packets);
-      if (ctx) {
-        if (paintOverlay) {
-          if(this.kind==='polar')this.drawAxes(ctx);
-          this.drawAnnotations(ctx,true);
-          this.drawCursor(ctx);
-          if (this.drag?.mode === "zoom" && this.pointer) {
-            const x = Math.max(
-              this.plot.left,
-              Math.min(this.drag.x, this.pointer.x),
+      if (paintOverlay && ctx) {
+        if(this.kind==='polar')this.drawAxes(ctx);
+        this.drawAnnotations(ctx,true);
+        this.drawCursor(ctx);
+        if (this.drag?.mode === "zoom" && this.pointer) {
+          const x = Math.max(
+            this.plot.left,
+            Math.min(this.drag.x, this.pointer.x),
+          );
+          const y = Math.max(
+            this.plot.top,
+            Math.min(this.drag.y, this.pointer.y),
+          );
+          const right = Math.min(
+            this.plot.left + this.plot.width,
+            Math.max(this.drag.x, this.pointer.x),
+          );
+          const bottom = Math.min(
+            this.plot.top + this.plot.height,
+            Math.max(this.drag.y, this.pointer.y),
+          );
+          ctx.fillStyle = "rgba(65,180,220,.13)";
+          ctx.strokeStyle = "rgba(115,215,245,.9)";
+          ctx.lineWidth = 1;
+          ctx.fillRect(x, y, Math.max(0, right - x), Math.max(0, bottom - y));
+          ctx.strokeRect(x, y, Math.max(0, right - x), Math.max(0, bottom - y));
+        }
+        for (const u of this.ui)
+          if (!u.disposed)
+            u.draw(ctx, this.plot, (p: any, coords: any) =>
+              this.translatePoint(
+                p,
+                coords ??
+                  (u instanceof LegendBox
+                    ? this.kind==='polar'?this.coordsRelative:this.coordsPlotPercentage
+                    : this.coordsAxis),
+                this.coordsPixel,
+              ),
             );
-            const y = Math.max(
-              this.plot.top,
-              Math.min(this.drag.y, this.pointer.y),
-            );
-            const right = Math.min(
-              this.plot.left + this.plot.width,
-              Math.max(this.drag.x, this.pointer.x),
-            );
-            const bottom = Math.min(
-              this.plot.top + this.plot.height,
-              Math.max(this.drag.y, this.pointer.y),
-            );
-            ctx.fillStyle = "rgba(65,180,220,.13)";
-            ctx.strokeStyle = "rgba(115,215,245,.9)";
-            ctx.lineWidth = 1;
-            ctx.fillRect(x, y, Math.max(0, right - x), Math.max(0, bottom - y));
-            ctx.strokeRect(x, y, Math.max(0, right - x), Math.max(0, bottom - y));
-          }
-          for (const u of this.ui)
-            if (!u.disposed)
-              u.draw(ctx, this.plot, (p: any, coords: any) =>
-                this.translatePoint(
-                  p,
-                  coords ??
-                    (u instanceof LegendBox
-                      ? this.kind==='polar'?this.coordsRelative:this.coordsPlotPercentage
-                      : this.coordsAxis),
-                  this.coordsPixel,
-                ),
-              );
-          this.legend.draw(ctx,this.legendArea());
-          this.overlayHasInk = true;
-          this.lastOverlayContext = ctx;
-        } else if (this.kind === "xy") {
-          if (this.structuredCursor || this.series.some((series) => series.getCursorFormattingOverride?.())) {
-            this.drawStructuredCursor(ctx);
-          } else {
-            this.cursor.positioned = false;
-            this.cursor.resultTable.content = [];
-          }
+        this.legend.draw(ctx,this.legendArea());
+        this.overlayHasInk = true;
+        this.lastOverlayContext = ctx;
+      } else if (!paintOverlay && this.kind === "xy") {
+        if (this.structuredCursor || this.series.some((series) => series.getCursorFormattingOverride?.())) {
+          this.drawStructuredCursor(ctx);
+        } else {
+          this.cursor.positioned = false;
+          this.cursor.resultTable.content = [];
         }
       }
       this.events.emit("render", { chart: this, stats: this.getRenderStats() });
@@ -2163,7 +2190,7 @@ export class ChartXY {
     this.cursor.resultTable.content = rows;
     this.cursor.draw(ctx, r, (value) => this.translatePoint(value, coordinates, this.coordsPixel),{x:value=>coordinates.x.formatValue(value),y:value=>coordinates.y.formatValue(value)});
   }
-  private drawStructuredCursor(ctx:CanvasRenderingContext2D){
+  private drawStructuredCursor(ctx?:CanvasRenderingContext2D|null){
     const p=this.pointer,r=this.plot,enabled=this.nativeCursorMode!==undefined&&this.autoCursorMode!==AutoCursorModes.disabled;
     if(!enabled){this.dispatchCustomCursor([],p?this.translatePoint(p,this.coordsPixel,this.coordsClient):undefined);return;}
     const inside=!!p&&p.x>=r.left&&p.x<=r.left+r.width&&p.y>=r.top&&p.y<=r.top+r.height;
@@ -2176,7 +2203,7 @@ export class ChartXY {
     // chart formatter owns the complete table and is not rewritten by a series.
     const rows=this.getCursorFormatting()(this,hit,hits);
     this.cursor.setPosition(...hits.map(item=>item.cursorPosition));this.cursor.resultTable.content=rows??[];
-    this.cursor.draw(ctx,r,(value,scale)=>this.translatePoint(value,scale??{x:hit.axisX,y:hit.axisY},this.coordsPixel),{x:(value,position)=>(position.pointMarkerScale?.x??hit.axisX).formatCursorValue(value),y:(value,position)=>(position.pointMarkerScale?.y??hit.axisY).formatCursorValue(value)});
+    if(ctx)this.cursor.draw(ctx,r,(value,scale)=>this.translatePoint(value,scale??{x:hit.axisX,y:hit.axisY},this.coordsPixel),{x:(value,position)=>(position.pointMarkerScale?.x??hit.axisX).formatCursorValue(value),y:(value,position)=>(position.pointMarkerScale?.y??hit.axisY).formatCursorValue(value)});
   }
   private pointedCursorHits(candidates:any[],pixel:{x:number;y:number}):any[]{
     // Native pointed results follow visible shape coverage in reverse draw order.

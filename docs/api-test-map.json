@@ -2510,6 +2510,8 @@
         "tests/spectrogram-series.test.ts::SpectrogramSeries public API, cursor solving, log axis bounds, 20log10 and memory stats",
         "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/spectrogram-series.test.ts::SpectrogramTileStore enforces tileColumns <= 4096 and Canvas2D fallback renders cleanly",
+        "tests/stage2-perf.test.ts::WP1: 192k bounded stream transitions growing -> full -> wrapped with round-trip hysteresis across 4K/DPR3",
+        "tests/stage2-perf.test.ts::WP3: idle ChartXY lazily defers overlay getContext(2d), still draws underlay axes, and handles hover/leave/resize/null/structuredCursor",
         "tests/streaming-line-default-admission.test.ts::fractional positive solid widths retain exact style and unchanged view reuses projected pages",
         "tests/streaming-line-default-admission.test.ts::ordinary default 1.5px line admits a dense not-yet-full F64 stream at DPR1.75",
         "tests/streaming-line-default-admission.test.ts::transparent, dashed, area, nonmonotone and zoomed-in paths retain the original fallback",
@@ -5189,6 +5191,8 @@
         "tests/shared-webgl-chart.test.ts::two differently sized shared charts use high-water-mark backing without thrashing across A, B, A and A, A",
         "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
         "tests/spline-default-points.test.ts::non-Spline defaults retain unmeasured policies except public-probed Point size7",
+        "tests/stage2-perf.test.ts::WP1: 192k bounded stream transitions growing -> full -> wrapped with round-trip hysteresis across 4K/DPR3",
+        "tests/stage2-perf.test.ts::WP3: idle ChartXY lazily defers overlay getContext(2d), still draws underlay axes, and handles hover/leave/resize/null/structuredCursor",
         "tests/ui-public-values.test.ts::public cursor grid and marker fields agree with drawing policies and legend row height controls total layout",
         "tests/viewport-culling.test.ts::bounds extend on append and recompute after clear, retention wrap, and data rebinding",
         "tests/viewport-culling.test.ts::culling keeps thick markers at the boundary and lines crossing a viewport",
@@ -6331,6 +6335,8 @@
         "tests/spline-default-points.test.ts::完整custom Theme直接对象优先且不被dataColors改写",
         "tests/spline-default-points.test.ts::显式点覆盖和原样条线宽/31样本/非直线几何保持",
         "tests/spline-default-points.test.ts::默认与独立chart从0开始，dark别名和custom dark不丢字段",
+        "tests/stage2-perf.test.ts::WP1: 192k bounded stream transitions growing -> full -> wrapped with round-trip hysteresis across 4K/DPR3",
+        "tests/stage2-perf.test.ts::WP3: idle ChartXY lazily defers overlay getContext(2d), still draws underlay axes, and handles hover/leave/resize/null/structuredCursor",
         "tests/streaming-line-default-admission.test.ts::fractional positive solid widths retain exact style and unchanged view reuses projected pages",
         "tests/streaming-line-default-admission.test.ts::ordinary default 1.5px line admits a dense not-yet-full F64 stream at DPR1.75",
         "tests/streaming-line-default-admission.test.ts::transparent, dashed, area, nonmonotone and zoomed-in paths retain the original fallback",
@@ -6785,6 +6791,8 @@
         "tests/spline-default-points.test.ts::完整custom Theme直接对象优先且不被dataColors改写",
         "tests/spline-default-points.test.ts::显式点覆盖和原样条线宽/31样本/非直线几何保持",
         "tests/spline-default-points.test.ts::默认与独立chart从0开始，dark别名和custom dark不丢字段",
+        "tests/stage2-perf.test.ts::WP1: 192k bounded stream transitions growing -> full -> wrapped with round-trip hysteresis across 4K/DPR3",
+        "tests/stage2-perf.test.ts::WP3: idle ChartXY lazily defers overlay getContext(2d), still draws underlay axes, and handles hover/leave/resize/null/structuredCursor",
         "tests/streaming-line-default-admission.test.ts::fractional positive solid widths retain exact style and unchanged view reuses projected pages",
         "tests/streaming-line-default-admission.test.ts::ordinary default 1.5px line admits a dense not-yet-full F64 stream at DPR1.75",
         "tests/streaming-line-default-admission.test.ts::transparent, dashed, area, nonmonotone and zoomed-in paths retain the original fallback",
@@ -7220,6 +7228,7 @@
         "tests/polar-cursor-guides.test.ts::Polar hover draws no default guide strokes but retains marker and formatted result rows",
         "tests/polar-cursor-guides.test.ts::Polar native cursor defaults omit guides while XY keeps both crosshair guides",
         "tests/polar-public-api.test.ts::Polar nearest hits retain negative amplitude and the OpenTest series cursor override formats native rows",
+        "tests/stage2-perf.test.ts::WP3: idle ChartXY lazily defers overlay getContext(2d), still draws underlay axes, and handles hover/leave/resize/null/structuredCursor",
         "tests/ui-public-values.test.ts::public cursor grid and marker fields agree with drawing policies and legend row height controls total layout"
       ]
     },
@@ -7373,6 +7382,8 @@
         "tests/series-line-blocks.test.ts::explicit block preparation releases whole-history projection, preserves every source row and advances only the tail",
         "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
         "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
+        "tests/stage2-perf.test.ts::WP1: 192k bounded stream transitions growing -> full -> wrapped with round-trip hysteresis across 4K/DPR3",
+        "tests/stage2-perf.test.ts::WP3: idle ChartXY lazily defers overlay getContext(2d), still draws underlay axes, and handles hover/leave/resize/null/structuredCursor",
         "tests/stroke-geometry.test.ts::spline render geometry caches separately from original samples used by cursor and point markers",
         "tests/viewport-culling.test.ts::culling keeps thick markers at the boundary and lines crossing a viewport",
         "tests/viewport-culling.test.ts::offscreen precision blocks retain data but avoid projection until entering the viewport",
@@ -7477,6 +7488,8 @@
         "tests/series-line-blocks.test.ts::explicit block preparation releases whole-history projection, preserves every source row and advances only the tail",
         "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
         "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
+        "tests/stage2-perf.test.ts::WP1: 192k bounded stream transitions growing -> full -> wrapped with round-trip hysteresis across 4K/DPR3",
+        "tests/stage2-perf.test.ts::WP3: idle ChartXY lazily defers overlay getContext(2d), still draws underlay axes, and handles hover/leave/resize/null/structuredCursor",
         "tests/viewport-culling.test.ts::culling keeps thick markers at the boundary and lines crossing a viewport",
         "tests/viewport-culling.test.ts::offscreen precision blocks retain data but avoid projection until entering the viewport",
         "tests/xy-default-raw-fit.test.ts::Legacy compatibility: explicit XY fit margins retain padding instead of using the new default policy",
@@ -8107,6 +8120,7 @@
         "tests/spectrogram-series.test.ts::SpectrogramSeries dual-layer overview/detail, cursor resolution, storageFormat, GPU budget, and detailNeeded",
         "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/spectrogram-series.test.ts::SpectrogramTileStore enforces tileColumns <= 4096 and Canvas2D fallback renders cleanly",
+        "tests/stage2-perf.test.ts::WP3: idle ChartXY lazily defers overlay getContext(2d), still draws underlay axes, and handles hover/leave/resize/null/structuredCursor",
         "tests/tdf-cursor-format.test.ts::consumer fourth-row override and hidden titles keep their structure, rich cell styles and exact raw input",
         "tests/tdf-cursor-format.test.ts::finite heat header uses the hit LUT color and one-decimal display without changing the hit or source intensity",
         "tests/tdf-cursor-format.test.ts::heatmap default value rows carry the active LUT units for finite, zero and missing values",
@@ -8233,6 +8247,7 @@
         "tests/reference-xy-interactions.test.ts::public chart undefined prevents fallback rectangle zoom beneath ${kind}",
         "tests/reference-xy-interactions.test.ts::undefined disables chart wheel and restore without disabling independently enabled annotation drag",
         "tests/shared-webgl-chart.test.ts::shared ChartXY preserves previous 2D frame while lost (unchanged size) and redraws at new size if resized then restored",
+        "tests/stage2-perf.test.ts::WP3: idle ChartXY lazily defers overlay getContext(2d), still draws underlay axes, and handles hover/leave/resize/null/structuredCursor",
         "tests/xy-plot-frame.test.ts::XY themed plot frame paints all four sides without depending on visible axes",
         "tests/xy-plot-frame.test.ts::endpoint grids cannot wash out the frame and an explicitly styled axis still owns its baseline"
       ]
@@ -8392,7 +8407,8 @@
         "tests/cursor-multi-hit.test.ts::unordered series overrides receive all three coordinate rows once and can suppress the whole result",
         "tests/heatmap-solve-boundary.test.ts::public heatmap boundary clamping does not extend native pointed cursor coverage",
         "tests/native-cursor-chart.test.ts::Histogram custom cursor receives real figure hits, client location, and an empty event after leaving",
-        "tests/native-cursor-chart.test.ts::Rectangle nearest returns the closest center and complete dimensions outside the figure, while native pointed is coverage-bound"
+        "tests/native-cursor-chart.test.ts::Rectangle nearest returns the closest center and complete dimensions outside the figure, while native pointed is coverage-bound",
+        "tests/stage2-perf.test.ts::WP3: idle ChartXY lazily defers overlay getContext(2d), still draws underlay axes, and handles hover/leave/resize/null/structuredCursor"
       ]
     },
     {
@@ -8418,7 +8434,8 @@
         "tests/heatmap-solve-boundary.test.ts::public heatmap boundary clamping does not extend native pointed cursor coverage",
         "tests/native-cursor-chart.test.ts::Histogram custom cursor receives real figure hits, client location, and an empty event after leaving",
         "tests/native-cursor-chart.test.ts::Polar custom cursor emits one finite empty hit on moving to axis margins and disables without leaving a stale manual cursor",
-        "tests/native-cursor-chart.test.ts::Rectangle nearest returns the closest center and complete dimensions outside the figure, while native pointed is coverage-bound"
+        "tests/native-cursor-chart.test.ts::Rectangle nearest returns the closest center and complete dimensions outside the figure, while native pointed is coverage-bound",
+        "tests/stage2-perf.test.ts::WP3: idle ChartXY lazily defers overlay getContext(2d), still draws underlay axes, and handles hover/leave/resize/null/structuredCursor"
       ]
     },
     {
@@ -9386,6 +9403,7 @@
         "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/spline-default-points.test.ts::custom Palette实际传入活跃索引且getter是返回的同一对象",
         "tests/spline-default-points.test.ts::完整custom Theme直接对象优先且不被dataColors改写",
+        "tests/stage2-perf.test.ts::WP1: 192k bounded stream transitions growing -> full -> wrapped with round-trip hysteresis across 4K/DPR3",
         "tests/streaming-line-default-admission.test.ts::fractional positive solid widths retain exact style and unchanged view reuses projected pages",
         "tests/streaming-line-default-admission.test.ts::transparent, dashed, area, nonmonotone and zoomed-in paths retain the original fallback",
         "tests/streaming-line-high-precision.test.ts::high-precision ${name} uses a certified dense view without changing source or cursor",
@@ -11163,6 +11181,7 @@
         "tests/source-visibility.test.ts::nonmonotonic or nonfinite hidden X prevents source visibility optimization",
         "tests/source-visibility.test.ts::source visibility retains every intersecting segment at inverted, exact and empty viewport edges",
         "tests/source-visibility.test.ts::visibility uses absolute ring indices and exact affine time without materializing X",
+        "tests/stage2-perf.test.ts::WP1: 192k bounded stream transitions growing -> full -> wrapped with round-trip hysteresis across 4K/DPR3",
         "tests/streaming-line-default-admission.test.ts::fractional positive solid widths retain exact style and unchanged view reuses projected pages",
         "tests/streaming-line-default-admission.test.ts::ordinary default 1.5px line admits a dense not-yet-full F64 stream at DPR1.75",
         "tests/streaming-line-default-admission.test.ts::transparent, dashed, area, nonmonotone and zoomed-in paths retain the original fallback",
@@ -11388,6 +11407,7 @@
         "tests/source-visibility.test.ts::nonmonotonic or nonfinite hidden X prevents source visibility optimization",
         "tests/source-visibility.test.ts::source visibility retains every intersecting segment at inverted, exact and empty viewport edges",
         "tests/source-visibility.test.ts::visibility uses absolute ring indices and exact affine time without materializing X",
+        "tests/stage2-perf.test.ts::WP1: 192k bounded stream transitions growing -> full -> wrapped with round-trip hysteresis across 4K/DPR3",
         "tests/streaming-line-default-admission.test.ts::fractional positive solid widths retain exact style and unchanged view reuses projected pages",
         "tests/streaming-line-default-admission.test.ts::ordinary default 1.5px line admits a dense not-yet-full F64 stream at DPR1.75",
         "tests/streaming-line-default-admission.test.ts::transparent, dashed, area, nonmonotone and zoomed-in paths retain the original fallback",
@@ -11464,6 +11484,7 @@
         "tests/rolling-line-render.test.ts::small, not-full and non-WebGL lines keep the normal draw packet path",
         "tests/series-line-blocks.test.ts::explicit block preparation releases whole-history projection, preserves every source row and advances only the tail",
         "tests/series-public-values.test.ts::public NaN declaration flags remain metadata and never discard or rewrite explicitly supplied source values",
+        "tests/stage2-perf.test.ts::WP1: 192k bounded stream transitions growing -> full -> wrapped with round-trip hysteresis across 4K/DPR3",
         "tests/streaming-line-default-admission.test.ts::fractional positive solid widths retain exact style and unchanged view reuses projected pages",
         "tests/streaming-line-default-admission.test.ts::ordinary default 1.5px line admits a dense not-yet-full F64 stream at DPR1.75",
         "tests/streaming-line-default-admission.test.ts::transparent, dashed, area, nonmonotone and zoomed-in paths retain the original fallback",
@@ -11786,7 +11807,8 @@
         "tests/rolling-line-render.test.ts::default full-ring unsupported style, nonmonotonic X, points with area and logarithmic axes fall back without losing samples",
         "tests/rolling-line-render.test.ts::external clear/refill, remap, source replacement and disposal invalidate default block/GPU caches without owning caller data",
         "tests/rolling-line-render.test.ts::external retention shrink or expansion exits default blocks and releases stale projection caches on the normal line path",
-        "tests/rolling-line-render.test.ts::small, not-full and non-WebGL lines keep the normal draw packet path"
+        "tests/rolling-line-render.test.ts::small, not-full and non-WebGL lines keep the normal draw packet path",
+        "tests/stage2-perf.test.ts::WP1: 192k bounded stream transitions growing -> full -> wrapped with round-trip hysteresis across 4K/DPR3"
       ]
     },
     {
@@ -12518,6 +12540,7 @@
         "tests/series-line-blocks.test.ts::explicit block preparation releases whole-history projection, preserves every source row and advances only the tail",
         "tests/series-readback-flat.test.ts::series readBack follows render mappings while DataSet preserves raw columns and retained index",
         "tests/source-visibility.test.ts::visibility uses absolute ring indices and exact affine time without materializing X",
+        "tests/stage2-perf.test.ts::WP1: 192k bounded stream transitions growing -> full -> wrapped with round-trip hysteresis across 4K/DPR3",
         "tests/streaming-line-default-admission.test.ts::fractional positive solid widths retain exact style and unchanged view reuses projected pages",
         "tests/streaming-line-default-admission.test.ts::ordinary default 1.5px line admits a dense not-yet-full F64 stream at DPR1.75",
         "tests/streaming-line-default-admission.test.ts::transparent, dashed, area, nonmonotone and zoomed-in paths retain the original fallback",
@@ -20645,6 +20668,7 @@
         "tests/series-public-api.test.ts::visible domain bounds exclude nonfinite pairs preserve cached ownership and respond to new samples",
         "tests/series-public-values.test.ts::public point series fields expose applied materials rotations source ownership visibility and cursor state",
         "tests/spline-default-points.test.ts::显式点覆盖和原样条线宽/31样本/非直线几何保持",
+        "tests/stage2-perf.test.ts::WP3: idle ChartXY lazily defers overlay getContext(2d), still draws underlay axes, and handles hover/leave/resize/null/structuredCursor",
         "tests/stroke-geometry.test.ts::spline render geometry caches separately from original samples used by cursor and point markers",
         "tests/style-public-values.test.ts::UI builder constants create their declared element and layout kinds and origins anchor real element bounds",
         "tests/style-public-values.test.ts::all exported point shape constants and public 3D point style fields survive packet preparation without data replacement",
@@ -20838,6 +20862,7 @@
         "tests/shared-webgl-chart.test.ts::smaller shared chart aligns heatmap, spectrogram, and line viewports to backing drawingBufferHeight",
         "tests/shared-webgl-chart.test.ts::two differently sized shared charts use high-water-mark backing without thrashing across A, B, A and A, A",
         "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
+        "tests/stage2-perf.test.ts::WP3: idle ChartXY lazily defers overlay getContext(2d), still draws underlay axes, and handles hover/leave/resize/null/structuredCursor",
         "tests/xy-default-raw-fit.test.ts::Legacy compatibility: explicit XY fit margins retain padding instead of using the new default policy",
         "tests/xy-default-raw-fit.test.ts::default XY Y-fit matches observed Native TimeWave ${observed.channel} raw extrema and stays stable",
         "tests/xy-default-raw-fit.test.ts::default XY multiple points keep raw data bounds through automatic frames and fit requests"
@@ -21102,6 +21127,7 @@
       "scenarios": [
         "tests/line-display-integration.test.ts::automatic dense view excludes transparent strokes, areas and unbounded retention",
         "tests/line-display-integration.test.ts::dense bounded stream view keeps raw precision, spikes and gaps through wrap and zoom",
+        "tests/stage2-perf.test.ts::WP1: 192k bounded stream transitions growing -> full -> wrapped with round-trip hysteresis across 4K/DPR3",
         "tests/streaming-line-default-admission.test.ts::fractional positive solid widths retain exact style and unchanged view reuses projected pages",
         "tests/streaming-line-default-admission.test.ts::ordinary default 1.5px line admits a dense not-yet-full F64 stream at DPR1.75",
         "tests/streaming-line-default-admission.test.ts::transparent, dashed, area, nonmonotone and zoomed-in paths retain the original fallback",
@@ -21634,6 +21660,7 @@
         "tests/rolling-line-render.test.ts::default 1px bounded growing window reaches the real arena before capacity and preserves uploads, source gaps and first full wrap",
         "tests/rolling-line-render.test.ts::default dense full ring reaches the actual arena uploader, preserves GL state through moving/wrapped views and returns to exact blocks on zoom",
         "tests/rolling-line-render.test.ts::external retention shrink or expansion exits default blocks and releases stale projection caches on the normal line path",
+        "tests/stage2-perf.test.ts::WP1: 192k bounded stream transitions growing -> full -> wrapped with round-trip hysteresis across 4K/DPR3",
         "tests/streaming-line-default-admission.test.ts::fractional positive solid widths retain exact style and unchanged view reuses projected pages",
         "tests/streaming-line-default-admission.test.ts::ordinary default 1.5px line admits a dense not-yet-full F64 stream at DPR1.75",
         "tests/streaming-line-default-admission.test.ts::transparent, dashed, area, nonmonotone and zoomed-in paths retain the original fallback",
@@ -23147,6 +23174,7 @@
         "tests/series-line-blocks.test.ts::experimental series blocks fall back for unsupported styles and cannot trust hidden invalid X",
         "tests/series-public-values.test.ts::public point series fields expose applied materials rotations source ownership visibility and cursor state",
         "tests/spline-default-points.test.ts::显式点覆盖和原样条线宽/31样本/非直线几何保持",
+        "tests/stage2-perf.test.ts::WP1: 192k bounded stream transitions growing -> full -> wrapped with round-trip hysteresis across 4K/DPR3",
         "tests/streaming-line-default-admission.test.ts::fractional positive solid widths retain exact style and unchanged view reuses projected pages",
         "tests/streaming-line-default-admission.test.ts::transparent, dashed, area, nonmonotone and zoomed-in paths retain the original fallback",
         "tests/streaming-line-high-precision.test.ts::high-precision ${name} uses a certified dense view without changing source or cursor"
@@ -23193,6 +23221,7 @@
         "tests/native-cursor-chart.test.ts::native line solving keeps original values, ignores NaN gaps, and finds a closer screen point beyond the nearest X",
         "tests/native-cursor-chart.test.ts::observed progressive X and Y nearest modes preserve their designated plane and series-level NaN samples",
         "tests/series-explicit-solve.test.ts::original curve preview can explicitly solve nodes while excluded from the automatic chart cursor",
+        "tests/stage2-perf.test.ts::WP1: 192k bounded stream transitions growing -> full -> wrapped with round-trip hysteresis across 4K/DPR3",
         "tests/streaming-line-default-admission.test.ts::ordinary default 1.5px line admits a dense not-yet-full F64 stream at DPR1.75",
         "tests/streaming-line-high-precision.test.ts::high-precision ${name} uses a certified dense view without changing source or cursor"
       ]
@@ -27290,6 +27319,7 @@
         "tests/shared-webgl-chart.test.ts::captureFrame composites underlay, data canvas, and overlay in shared mode",
         "tests/spline-default-points.test.ts::custom Palette实际传入活跃索引且getter是返回的同一对象",
         "tests/spline-default-points.test.ts::完整custom Theme直接对象优先且不被dataColors改写",
+        "tests/stage2-perf.test.ts::WP1: 192k bounded stream transitions growing -> full -> wrapped with round-trip hysteresis across 4K/DPR3",
         "tests/streaming-line-default-admission.test.ts::fractional positive solid widths retain exact style and unchanged view reuses projected pages",
         "tests/streaming-line-default-admission.test.ts::transparent, dashed, area, nonmonotone and zoomed-in paths retain the original fallback",
         "tests/streaming-line-high-precision.test.ts::high-precision ${name} uses a certified dense view without changing source or cursor",
@@ -27555,6 +27585,7 @@
         "tests/series-public-values.test.ts::public point series fields expose applied materials rotations source ownership visibility and cursor state",
         "tests/spline-default-points.test.ts::custom Palette实际传入活跃索引且getter是返回的同一对象",
         "tests/spline-default-points.test.ts::完整custom Theme直接对象优先且不被dataColors改写",
+        "tests/stage2-perf.test.ts::WP1: 192k bounded stream transitions growing -> full -> wrapped with round-trip hysteresis across 4K/DPR3",
         "tests/streaming-line-default-admission.test.ts::fractional positive solid widths retain exact style and unchanged view reuses projected pages",
         "tests/streaming-line-default-admission.test.ts::transparent, dashed, area, nonmonotone and zoomed-in paths retain the original fallback",
         "tests/streaming-line-high-precision.test.ts::high-precision ${name} uses a certified dense view without changing source or cursor",
@@ -36061,6 +36092,7 @@
         "tests/reference-xy-interactions.test.ts::empty object explicitly restores default chart routing after disable",
         "tests/reference-xy-interactions.test.ts::public chart undefined prevents fallback rectangle zoom beneath ${kind}",
         "tests/reference-xy-interactions.test.ts::undefined disables chart wheel and restore without disabling independently enabled annotation drag",
+        "tests/stage2-perf.test.ts::WP3: idle ChartXY lazily defers overlay getContext(2d), still draws underlay axes, and handles hover/leave/resize/null/structuredCursor",
         "tests/xy-plot-frame.test.ts::XY themed plot frame paints all four sides without depending on visible axes"
       ]
     },
@@ -36224,7 +36256,8 @@
         "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames",
         "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
         "tests/chart-layer-caching.test.ts::visual invalidation arriving while a data frame is queued still refreshes underlay",
-        "tests/chart-public-values.test.ts::public chart surfaces own their DOM layers backing dimensions engine aliases and visual lifecycle"
+        "tests/chart-public-values.test.ts::public chart surfaces own their DOM layers backing dimensions engine aliases and visual lifecycle",
+        "tests/stage2-perf.test.ts::WP3: idle ChartXY lazily defers overlay getContext(2d), still draws underlay axes, and handles hover/leave/resize/null/structuredCursor"
       ]
     },
     {
@@ -36417,6 +36450,7 @@
       "scenarios": [
         "tests/chart-layer-caching.test.ts::overlay cursor enter and leave resets cursor state and clears overlay exactly once",
         "tests/polar-public-api.test.ts::Polar nearest hits retain negative amplitude and the OpenTest series cursor override formats native rows",
+        "tests/stage2-perf.test.ts::WP3: idle ChartXY lazily defers overlay getContext(2d), still draws underlay axes, and handles hover/leave/resize/null/structuredCursor",
         "tests/ui-cursor-position.test.ts::position snapshots do not borrow point objects, clearing invalidates once, and legacy direct chart positions still draw"
       ]
     },
@@ -62444,7 +62478,7 @@
       "assertions": [
         {
           "file": "tests/line-inactive-retention.test.ts",
-          "expression": "assert.ok(entry,'Actual default LineStrip upload entry')"
+          "expression": "assert.ok(entry,'Actual default LineStrip/Coverage upload entry')"
         },
         {
           "file": "tests/line-inactive-retention.test.ts",
@@ -62456,7 +62490,7 @@
         },
         {
           "file": "tests/line-inactive-retention.test.ts",
-          "expression": "assert.deepEqual(actual.subarray(0,expected.length),expected,'Actual uploaded duplicate vertex/prefix/suffix positions must remain exact')"
+          "expression": "assert.deepEqual(actual.subarray(0,expected.length),expected,'Actual uploaded compact vertex positions must remain exact')"
         },
         {
           "file": "tests/line-inactive-retention.test.ts",
@@ -62492,11 +62526,11 @@
         },
         {
           "file": "tests/line-inactive-retention.test.ts",
-          "expression": "assert.ok((renderer as any).lineStrip.buffers.has(main[0].s.id),'One immediately previous drawing frame may retain a live hidden owner')"
+          "expression": "assert.ok(activeBuffers().has(main[0].s.id),'One immediately previous drawing frame may retain a live hidden owner')"
         },
         {
           "file": "tests/line-inactive-retention.test.ts",
-          "expression": "assert.ok(!(renderer as any).lineStrip.buffers.has(main[0].s.id),'Long-hidden geometry must not remain resident without a recent actual draw')"
+          "expression": "assert.ok(!activeBuffers().has(main[0].s.id),'Long-hidden geometry must not remain resident without a recent actual draw')"
         },
         {
           "file": "tests/line-inactive-retention.test.ts",
@@ -62504,11 +62538,11 @@
         },
         {
           "file": "tests/line-inactive-retention.test.ts",
-          "expression": "assert.ok(!(renderer as any).lineStrip.buffers.has(main[0].s.id))"
+          "expression": "assert.ok(!activeBuffers().has(main[0].s.id))"
         },
         {
           "file": "tests/line-inactive-retention.test.ts",
-          "expression": "assert.ok(!(renderer as any).lineStrip.buffers.has(deadId))"
+          "expression": "assert.ok(!activeBuffers().has(deadId))"
         },
         {
           "file": "tests/line-inactive-retention.test.ts",
@@ -76957,6 +76991,182 @@
         {
           "file": "tests/spline-default-points.test.ts",
           "expression": "assert.deepEqual(rgba(b.addSplineSeries().getPointFillStyle()),defaults.palettes.darkGold.pointSeriesFillStyle.values[0].rgba)"
+        }
+      ]
+    },
+    "tests/stage2-perf.test.ts::WP1: 192k bounded stream transitions growing -> full -> wrapped with round-trip hysteresis across 4K/DPR3": {
+      "file": "tests/stage2-perf.test.ts",
+      "name": "WP1: 192k bounded stream transitions growing -> full -> wrapped with round-trip hysteresis across 4K/DPR3",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(isDenseStreamingLineWindow(100_000, 100_000, 800, 1), false)"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(isDenseStreamingLineWindow(131_072, 192_000, 1200, 2), false)"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(isDenseStreamingLineWindow(192_000, 192_000, 1920, 2), true)"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(isDenseStreamingLineViewport(192_000, 1920, 2, false), true)"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(isDenseStreamingLineViewport(192_000, 1280, 3, false), true)"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(isDenseStreamingLineViewport(28_000, 1000, 1, false), false)"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(isDenseStreamingLineViewport(28_000, 1000, 1, true), true)"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(isDenseStreamingLineViewport(20_000, 1000, 1, true), false)"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(series.getLineDisplayStats(), undefined, \"growing 100k/192k must stay on LineBlockCache\")"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.ok(series.getLineDisplayStats()?.arena, \"full 192k at 1248xDPR2 must admit LineDisplayCache arena\")"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.ok(full1248.length > 0 && full1248.every((p) => \"arenaStorage\" in p))"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.ok(series.getLineDisplayStats()?.arena, \"full 192k at 1920xDPR2 must admit LineDisplayCache arena\")"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.ok(fullPackets.length > 0 && fullPackets.every((p) => \"arenaStorage\" in p))"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.ok(series.getLineDisplayStats()?.arena, \"wrapped 192k remains on LineDisplayCache arena\")"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(hit.x, base + targetIdx * step)"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(hit.y, val(targetIdx))"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.ok(series.getLineDisplayStats() && arenaIdBeforeHysteresis !== undefined, \"40 samples/px must enter dense display\")"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.ok(series.getLineDisplayStats(), \"28 samples/px while active must stay in dense display\")"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal((stayPackets[0] as any)?.arenaStorage?.id, arenaIdBeforeHysteresis, \"28 samples/px hysteresis band must keep same arena without rebuild\")"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(series.getLineDisplayStats(), undefined, \"20 samples/px must exit dense display\")"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(series.getLineDisplayStats(), undefined, \"28 samples/px after exit must stay on block cache until >=32\")"
+        }
+      ]
+    },
+    "tests/stage2-perf.test.ts::WP3: idle ChartXY lazily defers overlay getContext(2d), still draws underlay axes, and handles hover/leave/resize/null/structuredCursor": {
+      "file": "tests/stage2-perf.test.ts",
+      "name": "WP3: idle ChartXY lazily defers overlay getContext(2d), still draws underlay axes, and handles hover/leave/resize/null/structuredCursor",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(overlayGetContextCalls, 0, \"idle XY chart must not acquire overlay 2D context on Frame 1\")"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.ok(underlay.drawing.of(\"stroke\").length > 0, \"idle XY chart must draw axis strokes onto underlay\")"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.ok(underlay.drawing.of(\"fillText\").length > 0, \"idle XY chart must draw axis labels onto underlay\")"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(overlayNode.drawing.of(\"clearRect\").length, 0)"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(overlayGetContextCalls, 0, \"data updates, resize, and untouched contextrestored must not acquire overlay 2D context\")"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(overlayGetContextCalls, 1)"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(chart.getCursor().positioned, true)"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(clearsWithCursor, 1)"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(chart.getCursor().positioned, false)"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(overlayNode.drawing.of(\"clearRect\").length, clearsWithCursor + 1)"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(overlayNode.drawing.of(\"clearRect\").length, clearsAfterLeave, \"resize after leave must not clear clean overlay\")"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(nullCalls, 0, \"empty legend must not attempt overlay getContext(2d)\")"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(nullCalls, 1, \"null overlay getContext(2d) must only be attempted once\")"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.deepEqual(events, [0], \"disabled structured cursor must dispatch empty event even when overlay context was never acquired\")"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.ok(injectedDraws.includes(\"clearRect\"), \"underlay===null must fall back to externally injected overlayContext\")"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(interactiveOverlayCalls, 0, \"idle chart before zoom drag must not touch overlay\")"
+        },
+        {
+          "file": "tests/stage2-perf.test.ts",
+          "expression": "assert.equal(interactiveOverlayCalls, 1, \"zoom drag must lazily acquire overlay 2D context on first drag frame\")"
         }
       ]
     },
