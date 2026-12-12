@@ -68,7 +68,7 @@ import {layoutAxis3DTicks,type Axis3DTickRequest} from './axis3d-label-layout.js
 import {computePolarLayout,polarPosition,polarInverseNormalized,type PolarLayout,type PolarInsets} from './polar-layout.js';
 import {PublicEventAdapter,getChartAxes,getChartSizePixels,type AxisPosition,type PublicEventListener,type ChartEventListenerOptions} from './chart-events.js';
 import {beginAnnotationDrag,updateAnnotationDrag,finishAnnotationDrag,updateAnnotationHover,type AnnotationDrag} from './annotation-interaction.js';
-import {resolveInteractionPolicy,getDragInteraction,getWheelInteraction,getDoubleClickInteraction,wheelAnchorFraction,axisAcceptsChartInteraction,type InteractionDecisionBase,type ChartInteractionKind} from './interaction-policy.js';
+import {resolveInteractionPolicy,getDragInteraction,getWheelInteraction,getDoubleClickInteraction,policyAllowsWheelZoom,registerChartWheelSyncHook,registerPublicEventListenerHook,axisHasPublicWheelListeners,wheelAnchorFraction,axisAcceptsChartInteraction,type InteractionDecisionBase,type ChartInteractionKind} from './interaction-policy.js';
 
 import {WorldZoomInput,WorldZoomInstantInput,type WorldZoomStep} from './zoom-clock.js';
 import {DEFAULT_WORLD_ORBIT,createWorldCameraFrame,clampManualCamera3D,worldScale3D,normalizedToWorld3D,worldToNormalized3D,projectWorldNormalized3D,clipWorldSegment3D,orbitWorldCamera3D,zoomWorldCameraStep3D,type WorldCameraFrame,type Projection3D,type Vec3} from './world-camera.js';
@@ -119,6 +119,12 @@ export interface ChartXYLayoutChangedEvent extends ChartXYLayoutInfo {userChange
 export class ChartXY {
   readonly events = new EventHub();
   private readonly publicEvents=new PublicEventAdapter(this.events,{kind:'chart',getSize:()=>({width:this.width,height:this.height})});
+  private wheelListeners?:readonly ((event:WheelEvent)=>void)[];
+  private wheelListenerPassive?:boolean;
+  private wheelSyncDeferred=false;
+  private wheelSyncPending=false;
+  private hoveredAxis?:Axis;
+  private hoveredAnnotation?:unknown;
   readonly axesX: Axis[] = [];
   readonly axesY: Axis[] = [];
   readonly axesZ: Axis[] = [];
@@ -242,6 +248,10 @@ export class ChartXY {
   protected surfaceSeries: SurfaceGridSeries[] = [];
   protected createDefaultAxisX(options:any){return new Axis(this,'x',options);}
   constructor(options: ChartOptions = {}) {
+    registerChartWheelSyncHook(this, () => this.syncWheelListener());
+    registerPublicEventListenerHook(this.publicEvents, type => {
+      if (type === 'wheel') this.syncWheelListener();
+    });
     if(options.experimentalGpuClipPolicy!==undefined&&options.experimentalGpuClipPolicy!=='contained')throw new TypeError('Experimental GPU clip policy must be contained');
     this.gpuClipPolicy=options.experimentalGpuClipPolicy??'legacy';
     this.experimentalLineBlocks=options.experimentalLineBlocks===true;
@@ -383,6 +393,7 @@ export class ChartXY {
     if(options.iParallel===undefined&&options.iStack===undefined)options={...options,iParallel:Math.max(-1,...this.axesX.filter(axis=>!axis.disposed&&axis.opposite===!!options.opposite).map(axis=>axis.iParallel))+1};
     const a = new Axis(this, "x", options);
     this.axesX.push(a);
+    this.syncWheelListener();
     this.invalidate();
     return a;
   }
@@ -390,6 +401,7 @@ export class ChartXY {
     if(options.iParallel===undefined&&options.iStack===undefined)options={...options,iParallel:Math.max(-1,...this.axesY.filter(axis=>!axis.disposed&&axis.opposite===!!options.opposite).map(axis=>axis.iParallel))+1};
     const a = new Axis(this, "y", options);
     this.axesY.push(a);
+    this.syncWheelListener();
     this.invalidate();
     return a;
   }
@@ -806,6 +818,7 @@ export class ChartXY {
   setUserInteractions(value: any) {
     if(this.kind==='xy')resolveInteractionPolicy(value);
     this.interaction = value;
+    this.syncWheelListener();
     return this;
   }
   validateAxisInteractions(axis:Axis,value:any){
@@ -2303,8 +2316,55 @@ export class ChartXY {
     return (lane?[lane]:this.axesAtPoint(point)).filter(axis=>
       (axis.direction==='x'?decision.x:decision.y)&&(!!lane||axisAcceptsChartInteraction(axis.getUserInteractions(),kind)));
   }
-  private updateAxisPointerHover(axis?:Axis):void{
+  private updateAxisPointerHover(axis?:Axis):boolean{
+    const changed=this.hoveredAxis!==axis;
+    this.hoveredAxis=axis;
     for(const candidate of [...this.axesX,...this.axesY])candidate.setPointerHover(candidate===axis);
+    return changed;
+  }
+  private wantsNonPassiveWheel():boolean{
+    if(this.publicEvents.listenerCount('wheel')>0)return true;
+    for(const axis of [...this.axesX,...this.axesY,...this.axesZ]){
+      if(axisHasPublicWheelListeners(axis))return true;
+    }
+    if(this.interaction===false)return false;
+    if(this.kind==='3d')return true;
+    if(this.kind!=='xy')return true;
+    if(policyAllowsWheelZoom(resolveInteractionPolicy(this.interaction)))return true;
+    for(const axis of [...this.axesX,...this.axesY]){
+      if(axis.disposed)continue;
+      if(policyAllowsWheelZoom(resolveInteractionPolicy(this.interaction,{axis:axis.direction as 'x'|'y',axisConfig:axis.getUserInteractions()})))return true;
+    }
+    return false;
+  }
+  private syncWheelListener():void{
+    const el=this.overlay,listeners=this.wheelListeners;
+    if(!el||!listeners||this.disposed)return;
+    if(this.wheelSyncDeferred){
+      this.wheelSyncPending=true;
+      return;
+    }
+    const passive=!this.wantsNonPassiveWheel();
+    if(this.wheelListenerPassive===passive)return;
+    if(this.wheelListenerPassive!==undefined){
+      for(const handler of listeners)el.removeEventListener('wheel',handler);
+    }
+    for(const handler of listeners)el.addEventListener('wheel',handler,{passive});
+    this.wheelListenerPassive=passive;
+  }
+  private deferWheelSyncDuringDispatch():void{
+    if(this.wheelSyncDeferred)return;
+    this.wheelSyncDeferred=true;
+    queueMicrotask(()=>{
+      this.wheelSyncDeferred=false;
+      if(this.wheelSyncPending){
+        this.wheelSyncPending=false;
+        this.syncWheelListener();
+      }
+    });
+  }
+  private needsPointerVisualUpdate():boolean{
+    return Boolean(this.drag||this.annotationDrag||this.autoCursorMode!==AutoCursorModes.disabled||this.customCursor);
   }
   protected attachInteractions() {
     const el = this.overlay!;
@@ -2324,11 +2384,11 @@ export class ChartXY {
       if(this.annotationDrag)finishAnnotationDrag(this.annotationDrag);
       this.annotationDrag=undefined;
       this.updateAxisPointerHover();
-      updateAnnotationHover([...this.axesX,...this.axesY],undefined,this.plot);
+      this.hoveredAnnotation=updateAnnotationHover([...this.axesX,...this.axesY],undefined,this.plot);
       this.invalidate();
     };
-    this.publicEvents.bindDOM(el,['pointerdown','pointermove','pointerup','pointerenter','pointerleave','pointercancel','wheel']);
-    for(const type of ['pointerdown','pointermove','pointerup','click','dblclick','wheel'])on(type,(event:PointerEvent)=>this.axisAtPixel(point(event))?.emitPublicInteraction(type,event));
+    this.publicEvents.bindDOM(el,['pointerdown','pointermove','pointerup','pointerenter','pointerleave','pointercancel']);
+    for(const type of ['pointerdown','pointermove','pointerup','click','dblclick'])on(type,(event:PointerEvent)=>this.axisAtPixel(point(event))?.emitPublicInteraction(type,event));
     on('pointerenter',(event:PointerEvent)=>this.updateAxisPointerHover(this.axisAtPixel(point(event))));
     on("pointerdown", (e: PointerEvent) => {
       const p = point(e);
@@ -2381,10 +2441,12 @@ export class ChartXY {
       // activates, so the overlay may receive neither pointerup nor lostcapture.
       if(e.buttons===0&&(this.drag||this.annotationDrag))cancelGesture(e);
       if(!this.annotationDrag)this.customCursorAnnotationHold=false;
-      if(!this.drag&&!this.annotationDrag&&this.legend.handlePointer('pointermove',p,e)){this.updateAxisPointerHover();updateAnnotationHover([...this.axesX,...this.axesY],undefined,this.plot);this.pointer=undefined;this.invalidate();return;}
-      this.updateAxisPointerHover(this.axisAtPixel(p));
+      if(!this.drag&&!this.annotationDrag&&this.legend.handlePointer('pointermove',p,e)){this.updateAxisPointerHover();this.hoveredAnnotation=updateAnnotationHover([...this.axesX,...this.axesY],undefined,this.plot);this.pointer=undefined;this.invalidate();return;}
+      const axisHoverChanged=this.updateAxisPointerHover(this.axisAtPixel(p));
       this.pointer = p;
-      if(this.kind==='xy')updateAnnotationHover([...this.axesX,...this.axesY],p,this.plot);
+      const nextAnnotationHover=this.kind==='xy'?updateAnnotationHover([...this.axesX,...this.axesY],p,this.plot):undefined;
+      const annotationHoverChanged=nextAnnotationHover!==this.hoveredAnnotation;
+      this.hoveredAnnotation=nextAnnotationHover;
       if(this.annotationDrag){const dragged=this.annotationDrag;if(!updateAnnotationDrag(dragged,p,this.plot)){finishAnnotationDrag(dragged);this.annotationDrag=undefined;try{el.releasePointerCapture?.(e.pointerId);}catch{}}this.invalidate();return;}
       if (this.drag) {
         if (this.kind === "3d") {
@@ -2420,7 +2482,7 @@ export class ChartXY {
         location: p,
         ...this.translatePoint(p, this.coordsPixel, this.coordsAxis),
       });
-      this.invalidateDataOnly();
+      if(axisHoverChanged||annotationHoverChanged||this.needsPointerVisualUpdate())this.invalidateDataOnly();
     });
     on("pointerup", (e: PointerEvent) => {
       if(activePointerId!==undefined&&e.pointerId!==undefined&&e.pointerId!==activePointerId)return;
@@ -2452,12 +2514,15 @@ export class ChartXY {
     });
     on('click',(e:PointerEvent)=>{this.legend.handlePointer('click',point(e),e);});
     on("pointerleave", (e:PointerEvent) => {
-      this.updateAxisPointerHover();
-      updateAnnotationHover([...this.axesX,...this.axesY],undefined,this.plot);
-      this.legend.handlePointer('pointerleave',point(e),e);
+      const axisHoverChanged=this.updateAxisPointerHover();
+      const nextAnnotationHover=updateAnnotationHover([...this.axesX,...this.axesY],undefined,this.plot);
+      const annotationHoverChanged=nextAnnotationHover!==this.hoveredAnnotation;
+      this.hoveredAnnotation=nextAnnotationHover;
+      const legendChanged=Boolean(this.legend.handlePointer('pointerleave',point(e),e));
+      const hadPointer=this.pointer!==undefined;
       if (!this.drag&&!this.annotationDrag) this.pointer = undefined;
       if(!this.drag&&!this.annotationDrag)this.dispatchCustomCursor([],{clientX:e.clientX,clientY:e.clientY});
-      this.invalidateDataOnly();
+      if(axisHoverChanged||annotationHoverChanged||legendChanged||(hadPointer&&this.needsPointerVisualUpdate()))this.invalidateDataOnly();
     });
     on("pointercancel", cancelGesture);
     on("lostpointercapture", cancelGesture);
@@ -2465,57 +2530,76 @@ export class ChartXY {
       event.preventDefault();
       this.axisAtPixel(point(event))?.emitPublicInteraction('contextmenu',event);
     });
-    on(
-      "wheel",
-      (e: WheelEvent) => {
-        if (this.interaction === false||e.defaultPrevented) return;
-        if (this.kind === "3d") {
-          if(this.zoom3DCamera(e.deltaY,e)!==false){e.preventDefault();this.invalidate();}
-          return;
-        }
-        if(this.kind==='xy'){
-          const p=point(e as unknown as PointerEvent),context=this.xyInteractionAt(p);if(!context)return;
-          const decision=getWheelInteraction(context.policy,e,this.plot.height);if(decision.kind==='none')return;
-          const axes=this.interactionAxes(p,context.axis,decision,'zoom');if(!axes.length)return;
-          e.preventDefault();
-          for(const axis of axes){
-            const r=axis.getScreenRange(),screen=axis.direction==='x'?(p.x-this.plot.left)/this.plot.width:1-(p.y-this.plot.top)/this.plot.height;
-            const paneFraction=(screen-r.start)/(r.end-r.start),dataFraction=axis.inverted?1-paneFraction:paneFraction;
-            const f=wheelAnchorFraction(decision.mode,dataFraction),iv=axis.getInterval(),factor=axis.limitIntervalZoomFactor(decision.factor);
-            if(factor===1){axis.setInterval({...iv,stopAxisAfter:decision.stopScroll});continue;}
-            const anchor=axis.type==='logarithmic'?iv.start*(iv.end/iv.start)**f:iv.start+(iv.end-iv.start)*f;
-            axis.setInterval(axis.type==='logarithmic'
-              ?{start:anchor*(iv.start/anchor)**factor,end:anchor*(iv.end/anchor)**factor,stopAxisAfter:decision.stopScroll}
-              :{start:anchor+(iv.start-anchor)*factor,end:anchor+(iv.end-anchor)*factor,stopAxisAfter:decision.stopScroll});
-          }
-          return;
-        }
+    const chartPublicWheelHandler = (e: WheelEvent) => {
+      this.deferWheelSyncDuringDispatch();
+      if (!this.disposed) this.publicEvents.emitInteraction('wheel', e);
+    };
+    const axisPublicWheelHandler = (e: WheelEvent) => {
+      this.deferWheelSyncDuringDispatch();
+      this.axisAtPixel(point(e))?.emitPublicInteraction('wheel', e);
+    };
+    const builtinWheelHandler = (e: WheelEvent) => {
+      if (this.interaction === false || e.defaultPrevented) return;
+      if (this.kind === "3d") {
+        if (this.zoom3DCamera(e.deltaY, e) !== false) { e.preventDefault(); this.invalidate(); }
+        return;
+      }
+      if (this.kind === 'xy') {
+        const p = point(e as unknown as PointerEvent), context = this.xyInteractionAt(p);
+        if (!context) return;
+        const decision = getWheelInteraction(context.policy, e, this.plot.height);
+        if (decision.kind === 'none') return;
+        const axes = this.interactionAxes(p, context.axis, decision, 'zoom');
+        if (!axes.length) return;
         e.preventDefault();
-        const b = el.getBoundingClientRect(),
-          p = { x: e.clientX - b.left, y: e.clientY - b.top },
-          factor = Math.exp(Math.max(-1, Math.min(1, e.deltaY * 0.001)));
-        for (const axis of this.axesAtPoint(p)) {
-          const f =
-              axis.direction === "x"
-                ? (p.x - this.plot.left) / this.plot.width
-                : 1 - (p.y - this.plot.top) / this.plot.height,
-            anchor = axis.screenFractionToValue(f),
-            iv = axis.getInterval();
-          axis.setInterval(
-            axis.type === "logarithmic"
-              ? {
-                  start: anchor * (iv.start / anchor) ** factor,
-                  end: anchor * (iv.end / anchor) ** factor,
-                }
-              : {
-                  start: anchor + (iv.start - anchor) * factor,
-                  end: anchor + (iv.end - anchor) * factor,
-                },
-          );
+        for (const axis of axes) {
+          const r = axis.getScreenRange(), screen = axis.direction === 'x' ? (p.x - this.plot.left) / this.plot.width : 1 - (p.y - this.plot.top) / this.plot.height;
+          const paneFraction = (screen - r.start) / (r.end - r.start), dataFraction = axis.inverted ? 1 - paneFraction : paneFraction;
+          const f = wheelAnchorFraction(decision.mode, dataFraction), iv = axis.getInterval(), factor = axis.limitIntervalZoomFactor(decision.factor);
+          if (factor === 1) { axis.setInterval({ ...iv, stopAxisAfter: decision.stopScroll }); continue; }
+          const anchor = axis.type === 'logarithmic' ? iv.start * (iv.end / iv.start) ** f : iv.start + (iv.end - iv.start) * f;
+          axis.setInterval(axis.type === 'logarithmic'
+            ? { start: anchor * (iv.start / anchor) ** factor, end: anchor * (iv.end / anchor) ** factor, stopAxisAfter: decision.stopScroll }
+            : { start: anchor + (iv.start - anchor) * factor, end: anchor + (iv.end - anchor) * factor, stopAxisAfter: decision.stopScroll });
         }
-      },
-      { passive: false },
-    );
+        return;
+      }
+      e.preventDefault();
+      const b = el.getBoundingClientRect(),
+        p = { x: e.clientX - b.left, y: e.clientY - b.top },
+        factor = Math.exp(Math.max(-1, Math.min(1, e.deltaY * 0.001)));
+      for (const axis of this.axesAtPoint(p)) {
+        const f =
+            axis.direction === "x"
+              ? (p.x - this.plot.left) / this.plot.width
+              : 1 - (p.y - this.plot.top) / this.plot.height,
+          anchor = axis.screenFractionToValue(f),
+          iv = axis.getInterval();
+        axis.setInterval(
+          axis.type === "logarithmic"
+            ? {
+                start: anchor * (iv.start / anchor) ** factor,
+                end: anchor * (iv.end / anchor) ** factor,
+              }
+            : {
+                start: anchor + (iv.start - anchor) * factor,
+                end: anchor + (iv.end - anchor) * factor,
+              },
+        );
+      }
+    };
+    this.wheelListeners = [chartPublicWheelHandler, axisPublicWheelHandler, builtinWheelHandler];
+    this.wheelListenerPassive = undefined;
+    this.syncWheelListener();
+    this.cleanups.push(() => {
+      if (this.wheelListeners && this.wheelListenerPassive !== undefined) {
+        for (const handler of this.wheelListeners) el.removeEventListener('wheel', handler);
+      }
+      this.wheelListeners = undefined;
+      this.wheelListenerPassive = undefined;
+      this.wheelSyncDeferred = false;
+      this.wheelSyncPending = false;
+    });
     on("dblclick", (e: MouseEvent) => {
       this.events.emit("dblclick", { chart: this, event: e });
       if(e.defaultPrevented||this.interaction===false)return;

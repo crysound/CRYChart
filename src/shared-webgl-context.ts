@@ -108,6 +108,7 @@ function resetSharedBaseline(
 export class SharedContextCore {
   readonly canvas: HTMLCanvasElement | undefined;
   readonly cullOffscreen: boolean;
+  readonly rootMargin: string;
   private readonly antialias: boolean;
   private readonly ownsCanvas: boolean;
   private readonly clients = new Set<SharedChartClient>();
@@ -170,6 +171,7 @@ export class SharedContextCore {
     }
     this.antialias = options?.antialias === true;
     this.cullOffscreen = options?.cullOffscreen !== false;
+    this.rootMargin = "120px 0px";
   }
 
   acquire(): WebGL2RenderingContext | null {
@@ -257,7 +259,7 @@ export class SharedContextCore {
               targetClient.setOffscreen?.(offscreen);
             }
           },
-          { threshold: 0 },
+          { threshold: 0, rootMargin: this.rootMargin },
         );
       }
       this.observedRoots.set(client.root, client);

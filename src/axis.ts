@@ -12,6 +12,7 @@ import {
 } from "./core/styles.js";
 import {UnsupportedFeatureError, type Interval, type Mutator} from "./contracts.js";
 import {PublicEventAdapter,type PublicEventListener,type ChartEventListenerOptions} from './chart-events.js';
+import {notifyChartWheelSync,registerAxisWheelListenerQuery,registerPublicEventListenerHook} from './interaction-policy.js';
 import {numericTickPositions,logarithmicTickPositions,steppedTickPositions} from './grid-layout.js';
 import {timeTickPositions} from './time-grid.js';
 import {formatNumeric} from './formatting-functions.js';
@@ -618,6 +619,8 @@ export class Axis {
     if (this.type === "logarithmic") this.interval = { start: 1, end: 10 };
     const initial=chart.getAxisInitialInterval?.(this);
     if(initial){this.interval={...initial};this.defaultInterval={...initial};}
+    registerPublicEventListenerHook(this.publicEvents,type=>{if(type==='wheel')notifyChartWheelSync(this.chart);});
+    registerAxisWheelListenerQuery(this,()=>!this.disposed&&this.publicEvents.listenerCount('wheel')>0);
   }
   setInterval(config: any, end?: number) {
     if (typeof config === "number") config = { start: config, end };
@@ -1003,6 +1006,7 @@ export class Axis {
   setUserInteractions(value: any) {
     this.chart.validateAxisInteractions?.(this,value);
     this.interaction = value;
+    notifyChartWheelSync(this.chart);
     return this;
   }
   getUserInteractions() {
@@ -1105,7 +1109,7 @@ export class Axis {
       this.cancelScrollAnimation();
       const failures:unknown[]=[],cleanup=(action:()=>unknown)=>{try{action();}catch(error){failures.push(error);}};
       for(const annotation of [...this.annotations])cleanup(()=>annotation.dispose());this.annotations.length=0;
-      cleanup(()=>this.events.emit('dispose',this));cleanup(()=>this.publicEvents.dispose());this.events.clear();this.chart.invalidate();
+      cleanup(()=>this.events.emit('dispose',this));cleanup(()=>this.publicEvents.dispose());this.events.clear();cleanup(()=>notifyChartWheelSync(this.chart));this.chart.invalidate();
       if(failures.length)throw new AggregateError(failures,'Axis disposal completed with consumer errors');
     }
     return this;

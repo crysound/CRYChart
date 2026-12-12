@@ -1,4 +1,5 @@
 import {EventHub, type EventToken} from './core/events.js';
+import {notifyPublicEventListenerChange} from './interaction-policy.js';
 
 /** Public callback-style subscriptions, independent of the token-style on/off API. */
 export interface ChartEventListenerOptions {once?: boolean;}
@@ -52,7 +53,10 @@ export class PublicEventAdapter {
       this.groups.set(type, group);
     }
     // A repeated callback registration is idempotent, independently for each type.
-    if (!group.subscriptions.has(listener)) group.subscriptions.set(listener, {listener, once});
+    if (!group.subscriptions.has(listener)) {
+      group.subscriptions.set(listener, {listener, once});
+      notifyPublicEventListenerChange(this, type);
+    }
   }
 
   removeEventListener(type: string, listener: PublicEventListener): void {
@@ -62,6 +66,7 @@ export class PublicEventAdapter {
       this.events.off(group.token);
       this.groups.delete(type);
     }
+    notifyPublicEventListenerChange(this, type);
   }
 
   /** Route an already hit-tested native event. Do not also emit the same event on
