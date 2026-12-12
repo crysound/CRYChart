@@ -545,6 +545,7 @@ export interface AxisHost {
   /** Optional constant style geometry for automatic XY fitting only. */
   getAxisDefaultGeometryMargins?(axis:Axis):{start:number;end:number}|undefined;
   validateAxisInteractions?(axis:Axis,value:any):void;
+  onAxisInteractionsChanged?():void;
   readonly theme?: Partial<Theme>;
   /** Internal seed for style mutators; drawing still resolves explicit overrides. */
   getAxisTickFont?(): FontSettings | undefined;
@@ -553,10 +554,12 @@ export interface AxisHost {
 }
 export class Axis {
   readonly events = new EventHub();
-  private readonly publicEvents=new PublicEventAdapter(this.events,{kind:'axis'});
+  private readonly publicEvents=new PublicEventAdapter(this.events,{kind:'axis',onListenerChange:type=>{if(type==='wheel')this.chart?.onAxisInteractionsChanged?.();}});
   addEventListener(type:string,listener:PublicEventListener,options?:ChartEventListenerOptions){this.publicEvents.addEventListener(type,listener,options);}
   removeEventListener(type:string,listener:PublicEventListener){this.publicEvents.removeEventListener(type,listener);}
   emitPublicInteraction(type:string,event:Event,info?:unknown){this.publicEvents.emitInteraction(type,event,info);}
+  /** @internal */
+  hasPublicWheelListeners():boolean{return !this.disposed&&this.publicEvents.listenerCount('wheel')>0;}
   readonly annotations: Annotation[] = [];
   readonly direction: "x" | "y" | "z";
   readonly chart: AxisHost;
@@ -1003,6 +1006,7 @@ export class Axis {
   setUserInteractions(value: any) {
     this.chart.validateAxisInteractions?.(this,value);
     this.interaction = value;
+    this.chart.onAxisInteractionsChanged?.();
     return this;
   }
   getUserInteractions() {
@@ -1105,7 +1109,7 @@ export class Axis {
       this.cancelScrollAnimation();
       const failures:unknown[]=[],cleanup=(action:()=>unknown)=>{try{action();}catch(error){failures.push(error);}};
       for(const annotation of [...this.annotations])cleanup(()=>annotation.dispose());this.annotations.length=0;
-      cleanup(()=>this.events.emit('dispose',this));cleanup(()=>this.publicEvents.dispose());this.events.clear();this.chart.invalidate();
+      cleanup(()=>this.events.emit('dispose',this));cleanup(()=>this.publicEvents.dispose());this.events.clear();cleanup(()=>this.chart?.onAxisInteractionsChanged?.());this.chart.invalidate();
       if(failures.length)throw new AggregateError(failures,'Axis disposal completed with consumer errors');
     }
     return this;

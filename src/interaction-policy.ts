@@ -166,6 +166,11 @@ export function getDragInteraction(policy: InteractionPolicy, event: PointerGest
   return {kind: 'none', ...none};
 }
 
+export function policyAllowsWheelZoom(policy: InteractionPolicy): boolean {
+  const selection = select(policy.config, 'zoom', 'wheel', undefined, true);
+  return effective(policy, selection) !== undefined;
+}
+
 export function getWheelInteraction(policy: InteractionPolicy, event: {deltaY: number; deltaMode?: number}, pagePixels = 800): WheelInteractionDecision {
   const selection = select(policy.config, 'zoom', 'wheel', undefined, true), rule = effective(policy, selection);
   const mode: ZoomAnchorMode = selection.settings.mode ?? 'toward-pointer';

@@ -9,6 +9,7 @@ export interface PublicEventAdapterOptions {
   kind: 'chart' | 'axis' | 'annotation';
   /** CSS-pixel sizes. Engine size can differ when a chart shares a dashboard. */
   getSize?: () => {width: number; height: number; engineWidth?: number; engineHeight?: number};
+  onListenerChange?: (type: string) => void;
 }
 export interface DOMEventRoutingOptions {
   /** The owner must perform actual hit testing, e.g. a particular axis lane. */
@@ -52,7 +53,10 @@ export class PublicEventAdapter {
       this.groups.set(type, group);
     }
     // A repeated callback registration is idempotent, independently for each type.
-    if (!group.subscriptions.has(listener)) group.subscriptions.set(listener, {listener, once});
+    if (!group.subscriptions.has(listener)) {
+      group.subscriptions.set(listener, {listener, once});
+      this.options.onListenerChange?.(type);
+    }
   }
 
   removeEventListener(type: string, listener: PublicEventListener): void {
@@ -62,6 +66,7 @@ export class PublicEventAdapter {
       this.events.off(group.token);
       this.groups.delete(type);
     }
+    this.options.onListenerChange?.(type);
   }
 
   /** Route an already hit-tested native event. Do not also emit the same event on
