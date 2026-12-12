@@ -11,8 +11,6 @@ export interface SharedContextOptions {
   antialias?: boolean;
   /** Pause scheduled redraws for charts outside the viewport. Defaults to true (implemented in WP5). */
   cullOffscreen?: boolean;
-  /** Optional IntersectionObserver rootMargin for pre-warming charts before entering the viewport. Defaults to '120px 0px'. */
-  rootMargin?: string;
 }
 
 export interface SharedWebGLContextStats {
@@ -173,7 +171,7 @@ export class SharedContextCore {
     }
     this.antialias = options?.antialias === true;
     this.cullOffscreen = options?.cullOffscreen !== false;
-    this.rootMargin = typeof options?.rootMargin === "string" ? options.rootMargin : "120px 0px";
+    this.rootMargin = "120px 0px";
   }
 
   acquire(): WebGL2RenderingContext | null {

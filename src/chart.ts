@@ -68,7 +68,7 @@ import {layoutAxis3DTicks,type Axis3DTickRequest} from './axis3d-label-layout.js
 import {computePolarLayout,polarPosition,polarInverseNormalized,type PolarLayout,type PolarInsets} from './polar-layout.js';
 import {PublicEventAdapter,getChartAxes,getChartSizePixels,type AxisPosition,type PublicEventListener,type ChartEventListenerOptions} from './chart-events.js';
 import {beginAnnotationDrag,updateAnnotationDrag,finishAnnotationDrag,updateAnnotationHover,type AnnotationDrag} from './annotation-interaction.js';
-import {resolveInteractionPolicy,getDragInteraction,getWheelInteraction,getDoubleClickInteraction,policyAllowsWheelZoom,wheelAnchorFraction,axisAcceptsChartInteraction,type InteractionDecisionBase,type ChartInteractionKind} from './interaction-policy.js';
+import {resolveInteractionPolicy,getDragInteraction,getWheelInteraction,getDoubleClickInteraction,policyAllowsWheelZoom,registerChartWheelSyncHook,registerPublicEventListenerHook,axisHasPublicWheelListeners,wheelAnchorFraction,axisAcceptsChartInteraction,type InteractionDecisionBase,type ChartInteractionKind} from './interaction-policy.js';
 
 import {WorldZoomInput,WorldZoomInstantInput,type WorldZoomStep} from './zoom-clock.js';
 import {DEFAULT_WORLD_ORBIT,createWorldCameraFrame,clampManualCamera3D,worldScale3D,normalizedToWorld3D,worldToNormalized3D,projectWorldNormalized3D,clipWorldSegment3D,orbitWorldCamera3D,zoomWorldCameraStep3D,type WorldCameraFrame,type Projection3D,type Vec3} from './world-camera.js';
@@ -118,7 +118,7 @@ export interface ChartXYLayoutChangedEvent extends ChartXYLayoutInfo {userChange
 
 export class ChartXY {
   readonly events = new EventHub();
-  private readonly publicEvents=new PublicEventAdapter(this.events,{kind:'chart',getSize:()=>({width:this.width,height:this.height}),onListenerChange:type=>{if(type==='wheel')this.syncWheelListener();}});
+  private readonly publicEvents=new PublicEventAdapter(this.events,{kind:'chart',getSize:()=>({width:this.width,height:this.height})});
   private wheelListeners?:readonly ((event:WheelEvent)=>void)[];
   private wheelListenerPassive?:boolean;
   private wheelSyncDeferred=false;
@@ -248,6 +248,10 @@ export class ChartXY {
   protected surfaceSeries: SurfaceGridSeries[] = [];
   protected createDefaultAxisX(options:any){return new Axis(this,'x',options);}
   constructor(options: ChartOptions = {}) {
+    registerChartWheelSyncHook(this, () => this.syncWheelListener());
+    registerPublicEventListenerHook(this.publicEvents, type => {
+      if (type === 'wheel') this.syncWheelListener();
+    });
     if(options.experimentalGpuClipPolicy!==undefined&&options.experimentalGpuClipPolicy!=='contained')throw new TypeError('Experimental GPU clip policy must be contained');
     this.gpuClipPolicy=options.experimentalGpuClipPolicy??'legacy';
     this.experimentalLineBlocks=options.experimentalLineBlocks===true;
@@ -819,9 +823,6 @@ export class ChartXY {
   }
   validateAxisInteractions(axis:Axis,value:any){
     if(this.kind==='xy')resolveInteractionPolicy(this.interaction,{axis:axis.direction as 'x'|'y',axisConfig:value});
-  }
-  onAxisInteractionsChanged(){
-    this.syncWheelListener();
   }
   getUserInteractions() {
     return this.interaction;
@@ -2324,7 +2325,7 @@ export class ChartXY {
   private wantsNonPassiveWheel():boolean{
     if(this.publicEvents.listenerCount('wheel')>0)return true;
     for(const axis of [...this.axesX,...this.axesY,...this.axesZ]){
-      if(axis.hasPublicWheelListeners())return true;
+      if(axisHasPublicWheelListeners(axis))return true;
     }
     if(this.interaction===false)return false;
     if(this.kind==='3d')return true;

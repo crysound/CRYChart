@@ -1,4 +1,5 @@
 import {EventHub, type EventToken} from './core/events.js';
+import {notifyPublicEventListenerChange} from './interaction-policy.js';
 
 /** Public callback-style subscriptions, independent of the token-style on/off API. */
 export interface ChartEventListenerOptions {once?: boolean;}
@@ -9,7 +10,6 @@ export interface PublicEventAdapterOptions {
   kind: 'chart' | 'axis' | 'annotation';
   /** CSS-pixel sizes. Engine size can differ when a chart shares a dashboard. */
   getSize?: () => {width: number; height: number; engineWidth?: number; engineHeight?: number};
-  onListenerChange?: (type: string) => void;
 }
 export interface DOMEventRoutingOptions {
   /** The owner must perform actual hit testing, e.g. a particular axis lane. */
@@ -55,7 +55,7 @@ export class PublicEventAdapter {
     // A repeated callback registration is idempotent, independently for each type.
     if (!group.subscriptions.has(listener)) {
       group.subscriptions.set(listener, {listener, once});
-      this.options.onListenerChange?.(type);
+      notifyPublicEventListenerChange(this, type);
     }
   }
 
@@ -66,7 +66,7 @@ export class PublicEventAdapter {
       this.events.off(group.token);
       this.groups.delete(type);
     }
-    this.options.onListenerChange?.(type);
+    notifyPublicEventListenerChange(this, type);
   }
 
   /** Route an already hit-tested native event. Do not also emit the same event on

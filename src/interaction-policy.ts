@@ -171,6 +171,34 @@ export function policyAllowsWheelZoom(policy: InteractionPolicy): boolean {
   return effective(policy, selection) !== undefined;
 }
 
+const chartWheelSyncHooks = new WeakMap<object, () => void>();
+const publicEventListenerHooks = new WeakMap<object, (type: string) => void>();
+const axisWheelListenerQueries = new WeakMap<object, () => boolean>();
+
+export function registerChartWheelSyncHook(chart: object, sync: () => void): void {
+  chartWheelSyncHooks.set(chart, sync);
+}
+
+export function notifyChartWheelSync(chart: object | undefined): void {
+  if (chart) chartWheelSyncHooks.get(chart)?.();
+}
+
+export function registerPublicEventListenerHook(adapter: object, hook: (type: string) => void): void {
+  publicEventListenerHooks.set(adapter, hook);
+}
+
+export function notifyPublicEventListenerChange(adapter: object, type: string): void {
+  publicEventListenerHooks.get(adapter)?.(type);
+}
+
+export function registerAxisWheelListenerQuery(axis: object, query: () => boolean): void {
+  axisWheelListenerQueries.set(axis, query);
+}
+
+export function axisHasPublicWheelListeners(axis: object): boolean {
+  return axisWheelListenerQueries.get(axis)?.() ?? false;
+}
+
 export function getWheelInteraction(policy: InteractionPolicy, event: {deltaY: number; deltaMode?: number}, pagePixels = 800): WheelInteractionDecision {
   const selection = select(policy.config, 'zoom', 'wheel', undefined, true), rule = effective(policy, selection);
   const mode: ZoomAnchorMode = selection.settings.mode ?? 'toward-pointer';

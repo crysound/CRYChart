@@ -304,7 +304,7 @@ test('ChartXY skips redundant redraws on pointermove when cursor is disabled and
   }
 });
 
-test('SharedWebGLContext configures IntersectionObserver with default and custom rootMargin', (t) => {
+test('SharedWebGLContext configures IntersectionObserver with default pre-warm rootMargin', (t) => {
   const dom = sharedChartDocument(t, { dpr: 1 });
   const prevIO = Object.getOwnPropertyDescriptor(globalThis, 'IntersectionObserver');
   const seenOptions: Array<IntersectionObserverInit | undefined> = [];
@@ -330,16 +330,9 @@ test('SharedWebGLContext configures IntersectionObserver with default and custom
   const ctx1 = new SharedWebGLContext({ canvas: fake1.canvas, cullOffscreen: true });
   const chart1 = new ChartXY({ container: dom.makeContainer(400, 300), sharedContext: ctx1 });
 
-  const fake2 = createFakeWebGLCanvas();
-  const ctx2 = new SharedWebGLContext({ canvas: fake2.canvas, cullOffscreen: true, rootMargin: '200px 0px' });
-  const chart2 = new ChartXY({ container: dom.makeContainer(400, 300), sharedContext: ctx2 });
-
-  assert.equal(seenOptions.length, 2);
+  assert.equal(seenOptions.length, 1);
   assert.deepEqual(seenOptions[0], { threshold: 0, rootMargin: '120px 0px' });
-  assert.deepEqual(seenOptions[1], { threshold: 0, rootMargin: '200px 0px' });
 
   chart1.dispose();
-  chart2.dispose();
   ctx1.dispose();
-  ctx2.dispose();
 });
