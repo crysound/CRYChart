@@ -1005,7 +1005,8 @@
         "tests/axis-contextmenu.test.ts::parallel and stacked axis menus retain their exact runtime axis identity",
         "tests/axis-public-api.test.ts::public axis event removal and disposal detach listeners",
         "tests/chart-public-events.test.ts::Waterfall public resize and history-axis interval callbacks use exact payloads and same-function removal",
-        "tests/chart-public-events.test.ts::public pointer events retain native identity and axis double-click reaches only the actual axis lane"
+        "tests/chart-public-events.test.ts::public pointer events retain native identity and axis double-click reaches only the actual axis lane",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY switches wheel listeners between passive and non-passive based on wheel zoom policy"
       ]
     },
     {
@@ -1163,7 +1164,8 @@
         "tests/chart-public-events.test.ts::Waterfall public resize and history-axis interval callbacks use exact payloads and same-function removal",
         "tests/chart-public-events.test.ts::annotation public value changes and repeated dispose detach both subscription and axis-owned references",
         "tests/chart3d-fit-margin.test.ts::${name} keeps the original default 5 percent fit policy",
-        "tests/chart3d-fit-margin.test.ts::inverted axes and auxiliary world axes fit raw bounds without changing manual reversed intervals"
+        "tests/chart3d-fit-margin.test.ts::inverted axes and auxiliary world axes fit raw bounds without changing manual reversed intervals",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY switches wheel listeners between passive and non-passive based on wheel zoom policy"
       ]
     },
     {
@@ -1553,6 +1555,7 @@
         "tests/reference-xy-interactions.test.ts::empty object explicitly restores default chart routing after disable",
         "tests/reference-xy-interactions.test.ts::public chart undefined prevents fallback rectangle zoom beneath ${kind}",
         "tests/reference-xy-interactions.test.ts::undefined disables chart wheel and restore without disabling independently enabled annotation drag",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY preserves separate DOM wheel listeners so stopImmediatePropagation halts built-in wheel zoom",
         "tests/time-minor-integration.test.ts::48分钟完整默认minor坐标与原时间文本，原始数据区间不变",
         "tests/xy-default-raw-fit.test.ts::Legacy compatibility: explicit XY fit margins retain padding instead of using the new default policy",
         "tests/xy-default-raw-fit.test.ts::default XY Y-fit matches observed Native TimeWave ${observed.channel} raw extrema and stays stable",
@@ -2040,7 +2043,8 @@
       "scenarios": [
         "tests/axis-contextmenu.test.ts::axis subscriptions remove by identity without creating a second contextmenu dispatch",
         "tests/axis-public-api.test.ts::public axis event removal and disposal detach listeners",
-        "tests/chart-public-events.test.ts::Waterfall public resize and history-axis interval callbacks use exact payloads and same-function removal"
+        "tests/chart-public-events.test.ts::Waterfall public resize and history-axis interval callbacks use exact payloads and same-function removal",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY switches wheel listeners between passive and non-passive based on wheel zoom policy"
       ]
     },
     {
@@ -2495,6 +2499,7 @@
         "tests/rolling-line-render.test.ts::external clear/refill, remap, source replacement and disposal invalidate default block/GPU caches without owning caller data",
         "tests/rolling-line-render.test.ts::external retention shrink or expansion exits default blocks and releases stale projection caches on the normal line path",
         "tests/rolling-line-render.test.ts::small, not-full and non-WebGL lines keep the normal draw packet path",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY preserves separate DOM wheel listeners so stopImmediatePropagation halts built-in wheel zoom",
         "tests/series-attributes.test.ts::point LUT values and style buffers are cached during viewport changes",
         "tests/series-draw-order.test.ts::actual overlapping rectangles paint by numeric draw order with stable insertion ties",
         "tests/series-draw-order.test.ts::default series counters survive disposal and share the original chart creation sequence",
@@ -3204,7 +3209,8 @@
       "scenarios": [
         "tests/axis-public-values.test.ts::public axis fields reflect applied range policies layout units and hover state without altering source samples",
         "tests/chart-gestures.test.ts::axis lane anchors respect inversion/logarithms and invalid active settings leave old config intact",
-        "tests/chart-gestures.test.ts::plot wheel and axis-lane wheel have separate policies, axis opt-out and stopScroll semantics"
+        "tests/chart-gestures.test.ts::plot wheel and axis-lane wheel have separate policies, axis opt-out and stopScroll semantics",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY switches wheel listeners between passive and non-passive based on wheel zoom policy"
       ]
     },
     {
@@ -4794,7 +4800,8 @@
         "tests/empty-coordinate-axis-layout.test.ts::right Empty coordinate axis removes the 60px lane and 22px blank margin without losing identity or binding",
         "tests/opentest-production-theme.test.ts::empty numeric XY defaults match the native public observations while explicit intervals and other chart kinds stay independent",
         "tests/opentest-production-theme.test.ts::production custom-theme canonical title fonts and fills are consumed by actual chart and both axis directions",
-        "tests/reference-grid-contract.test.ts::custom callbacks use the pre-label content extent while automatic ticks retain the plot extent"
+        "tests/reference-grid-contract.test.ts::custom callbacks use the pre-label content extent while automatic ticks retain the plot extent",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY switches wheel listeners between passive and non-passive based on wheel zoom policy"
       ]
     },
     {
@@ -4853,7 +4860,8 @@
         "tests/chart3d-camera-change-event.test.ts::actual rotate and wheel camera paths publish view changes while disabled gestures do not",
         "tests/chart3d-camera-change-event.test.ts::camera changes publish the actual copied cameraLocation after effective rendering, not on unchanged setters",
         "tests/chart3d-camera-change-event.test.ts::removed camera listeners and disposed charts no longer publish",
-        "tests/chart3d-camera-change-event.test.ts::viewport and coordinate-domain changes publish once without looping on the page mesh updates or pure data changes"
+        "tests/chart3d-camera-change-event.test.ts::viewport and coordinate-domain changes publish once without looping on the page mesh updates or pure data changes",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY preserves separate DOM wheel listeners so stopImmediatePropagation halts built-in wheel zoom"
       ]
     },
     {
@@ -6277,6 +6285,10 @@
         "tests/rolling-line-render.test.ts::external clear/refill, remap, source replacement and disposal invalidate default block/GPU caches without owning caller data",
         "tests/rolling-line-render.test.ts::external retention shrink or expansion exits default blocks and releases stale projection caches on the normal line path",
         "tests/rolling-line-render.test.ts::small, not-full and non-WebGL lines keep the normal draw packet path",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY preserves separate DOM wheel listeners so stopImmediatePropagation halts built-in wheel zoom",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY skips redundant redraws on pointermove when cursor is disabled and hover is unchanged",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY switches wheel listeners between passive and non-passive based on wheel zoom policy",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::SharedWebGLContext configures IntersectionObserver with default pre-warm rootMargin",
         "tests/series-attributes.test.ts::IndividualPointFill uses each point color and immutable fallback when color is missing",
         "tests/series-attributes.test.ts::palette-split line geometry leaves original data and point marker storage intact",
         "tests/series-attributes.test.ts::point LUT values and style buffers are cached during viewport changes",
@@ -6733,6 +6745,10 @@
         "tests/rolling-line-render.test.ts::external clear/refill, remap, source replacement and disposal invalidate default block/GPU caches without owning caller data",
         "tests/rolling-line-render.test.ts::external retention shrink or expansion exits default blocks and releases stale projection caches on the normal line path",
         "tests/rolling-line-render.test.ts::small, not-full and non-WebGL lines keep the normal draw packet path",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY preserves separate DOM wheel listeners so stopImmediatePropagation halts built-in wheel zoom",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY skips redundant redraws on pointermove when cursor is disabled and hover is unchanged",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY switches wheel listeners between passive and non-passive based on wheel zoom policy",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::SharedWebGLContext configures IntersectionObserver with default pre-warm rootMargin",
         "tests/series-attributes.test.ts::IndividualPointFill uses each point color and immutable fallback when color is missing",
         "tests/series-attributes.test.ts::palette-split line geometry leaves original data and point marker storage intact",
         "tests/series-attributes.test.ts::point LUT values and style buffers are cached during viewport changes",
@@ -7377,6 +7393,8 @@
         "tests/rolling-line-render.test.ts::external clear/refill, remap, source replacement and disposal invalidate default block/GPU caches without owning caller data",
         "tests/rolling-line-render.test.ts::external retention shrink or expansion exits default blocks and releases stale projection caches on the normal line path",
         "tests/rolling-line-render.test.ts::small, not-full and non-WebGL lines keep the normal draw packet path",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY preserves separate DOM wheel listeners so stopImmediatePropagation halts built-in wheel zoom",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY switches wheel listeners between passive and non-passive based on wheel zoom policy",
         "tests/series-attributes.test.ts::point LUT values and style buffers are cached during viewport changes",
         "tests/series-line-blocks.test.ts::experimental series blocks fall back for unsupported styles and cannot trust hidden invalid X",
         "tests/series-line-blocks.test.ts::explicit block preparation releases whole-history projection, preserves every source row and advances only the tail",
@@ -7858,7 +7876,8 @@
       "signature": "e5e5c10bf55887b288fec684f8cc781f45cdfc57014457e64d593a320eb487fb",
       "status": "mapped",
       "scenarios": [
-        "tests/chart-public-api-map.test.ts::chart aliases update title backgrounds cursor visibility events and series ordering"
+        "tests/chart-public-api-map.test.ts::chart aliases update title backgrounds cursor visibility events and series ordering",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY skips redundant redraws on pointermove when cursor is disabled and hover is unchanged"
       ]
     },
     {
@@ -8097,6 +8116,9 @@
         "tests/rolling-line-render.test.ts::external clear/refill, remap, source replacement and disposal invalidate default block/GPU caches without owning caller data",
         "tests/rolling-line-render.test.ts::external retention shrink or expansion exits default blocks and releases stale projection caches on the normal line path",
         "tests/rolling-line-render.test.ts::small, not-full and non-WebGL lines keep the normal draw packet path",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY preserves separate DOM wheel listeners so stopImmediatePropagation halts built-in wheel zoom",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY skips redundant redraws on pointermove when cursor is disabled and hover is unchanged",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY switches wheel listeners between passive and non-passive based on wheel zoom policy",
         "tests/series-draw-order.test.ts::actual overlapping rectangles paint by numeric draw order with stable insertion ties",
         "tests/series-draw-order.test.ts::default series counters survive disposal and share the original chart creation sequence",
         "tests/series-draw-order.test.ts::invalid draw order is rejected before changing the actual paint sequence",
@@ -8317,7 +8339,8 @@
         "tests/axis-units.test.ts::legacy cursor displays series-axis units even when the original default Y axis is disposed",
         "tests/chart-native-default-cursor.test.ts::explicit legacy onHover retains its distance filter and native mode can subsequently restore all positions",
         "tests/chart-public-api-map.test.ts::chart aliases update title backgrounds cursor visibility events and series ordering",
-        "tests/cursor-mode-export-restore.test.ts::legacy auto cursor disable keeps its existing explicit position-reset behavior"
+        "tests/cursor-mode-export-restore.test.ts::legacy auto cursor disable keeps its existing explicit position-reset behavior",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY skips redundant redraws on pointermove when cursor is disabled and hover is unchanged"
       ]
     },
     {
@@ -8660,7 +8683,8 @@
         "tests/chart3d-camera-change-event.test.ts::actual rotate and wheel camera paths publish view changes while disabled gestures do not",
         "tests/reference-xy-interactions.test.ts::empty object explicitly restores default chart routing after disable",
         "tests/reference-xy-interactions.test.ts::public chart undefined prevents fallback rectangle zoom beneath ${kind}",
-        "tests/reference-xy-interactions.test.ts::undefined disables chart wheel and restore without disabling independently enabled annotation drag"
+        "tests/reference-xy-interactions.test.ts::undefined disables chart wheel and restore without disabling independently enabled annotation drag",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY switches wheel listeners between passive and non-passive based on wheel zoom policy"
       ]
     },
     {
@@ -26343,6 +26367,7 @@
       "status": "mapped",
       "scenarios": [
         "tests/monitor-20ch-perf.test.ts::WP1: shared WebGL2 monotonic line draws avoid getParameter and isEnabled IPCs for both non-union and union renderers",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::SharedWebGLContext configures IntersectionObserver with default pre-warm rootMargin",
         "tests/shared-webgl-chart.test.ts::Chart3D rejects sharedContext with UnsupportedFeatureError and keeps default behavior unchanged",
         "tests/shared-webgl-chart.test.ts::Polar chart shares the same WebGL2 context and presents to its 2D data canvas",
         "tests/shared-webgl-chart.test.ts::captureFrame composites underlay, data canvas, and overlay in shared mode",
@@ -26394,6 +26419,7 @@
       "status": "mapped",
       "scenarios": [
         "tests/monitor-20ch-perf.test.ts::WP1: shared WebGL2 monotonic line draws avoid getParameter and isEnabled IPCs for both non-union and union renderers",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::SharedWebGLContext configures IntersectionObserver with default pre-warm rootMargin",
         "tests/shared-webgl-chart.test.ts::Chart3D rejects sharedContext with UnsupportedFeatureError and keeps default behavior unchanged",
         "tests/shared-webgl-chart.test.ts::Polar chart shares the same WebGL2 context and presents to its 2D data canvas",
         "tests/shared-webgl-chart.test.ts::captureFrame composites underlay, data canvas, and overlay in shared mode",
@@ -34739,7 +34765,8 @@
       "scenarios": [
         "tests/axis-units.test.ts::legacy cursor displays series-axis units even when the original default Y axis is disposed",
         "tests/chart-native-default-cursor.test.ts::explicit legacy onHover retains its distance filter and native mode can subsequently restore all positions",
-        "tests/cursor-mode-export-restore.test.ts::legacy auto cursor disable keeps its existing explicit position-reset behavior"
+        "tests/cursor-mode-export-restore.test.ts::legacy auto cursor disable keeps its existing explicit position-reset behavior",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY skips redundant redraws on pointermove when cursor is disabled and hover is unchanged"
       ]
     },
     {
@@ -34752,7 +34779,8 @@
       "signature": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
       "status": "mapped",
       "scenarios": [
-        "tests/cursor-mode-export-restore.test.ts::legacy auto cursor disable keeps its existing explicit position-reset behavior"
+        "tests/cursor-mode-export-restore.test.ts::legacy auto cursor disable keeps its existing explicit position-reset behavior",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY skips redundant redraws on pointermove when cursor is disabled and hover is unchanged"
       ]
     },
     {
@@ -34778,7 +34806,8 @@
       "signature": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
       "status": "mapped",
       "scenarios": [
-        "tests/axis-units.test.ts::legacy cursor displays series-axis units even when the original default Y axis is disposed"
+        "tests/axis-units.test.ts::legacy cursor displays series-axis units even when the original default Y axis is disposed",
+        "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY skips redundant redraws on pointermove when cursor is disabled and hover is unchanged"
       ]
     },
     {
@@ -42401,7 +42430,7 @@
       "paths": [
         "crychart:version"
       ],
-      "signature": "674d52b9a48ae98fccd169fab1f2fe2edbaa941e6aa62728d60d9eaacc36df25",
+      "signature": "65ed202ae82823d019df597d04dee637c67c063369fd59441992b8c9589f8a38",
       "status": "mapped",
       "scenarios": [
         "tests/gallery-catalog.test.ts::gallery identity follows the native package and points to its local entry"
@@ -71927,6 +71956,78 @@
         {
           "file": "tests/rolling-line-render.test.ts",
           "expression": "assert.ok(Object.is(back.y![i],raw(first+i)),`raw Y index${first+i}`)"
+        }
+      ]
+    },
+    "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY preserves separate DOM wheel listeners so stopImmediatePropagation halts built-in wheel zoom": {
+      "file": "tests/scroll-passive-wheel-and-pointermove.test.ts",
+      "name": "ChartXY preserves separate DOM wheel listeners so stopImmediatePropagation halts built-in wheel zoom",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/scroll-passive-wheel-and-pointermove.test.ts",
+          "expression": "assert.deepEqual(after, before)"
+        }
+      ]
+    },
+    "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY skips redundant redraws on pointermove when cursor is disabled and hover is unchanged": {
+      "file": "tests/scroll-passive-wheel-and-pointermove.test.ts",
+      "name": "ChartXY skips redundant redraws on pointermove when cursor is disabled and hover is unchanged",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/scroll-passive-wheel-and-pointermove.test.ts",
+          "expression": "assert.equal(mouseMoveEvents, 2)"
+        },
+        {
+          "file": "tests/scroll-passive-wheel-and-pointermove.test.ts",
+          "expression": "assert.equal(dom.getRafCalls(), 0)"
+        },
+        {
+          "file": "tests/scroll-passive-wheel-and-pointermove.test.ts",
+          "expression": "assert.equal(dom.getRafCalls(), 1)"
+        }
+      ]
+    },
+    "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY switches wheel listeners between passive and non-passive based on wheel zoom policy": {
+      "file": "tests/scroll-passive-wheel-and-pointermove.test.ts",
+      "name": "ChartXY switches wheel listeners between passive and non-passive based on wheel zoom policy",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/scroll-passive-wheel-and-pointermove.test.ts",
+          "expression": "assert.equal(entries.length, 3)"
+        },
+        {
+          "file": "tests/scroll-passive-wheel-and-pointermove.test.ts",
+          "expression": "assert.equal(entry.options?.passive, expectedPassive)"
+        }
+      ]
+    },
+    "tests/scroll-passive-wheel-and-pointermove.test.ts::SharedWebGLContext configures IntersectionObserver with default pre-warm rootMargin": {
+      "file": "tests/scroll-passive-wheel-and-pointermove.test.ts",
+      "name": "SharedWebGLContext configures IntersectionObserver with default pre-warm rootMargin",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/scroll-passive-wheel-and-pointermove.test.ts",
+          "expression": "assert.equal(seenOptions.length, 1)"
+        },
+        {
+          "file": "tests/scroll-passive-wheel-and-pointermove.test.ts",
+          "expression": "assert.deepEqual(seenOptions[0], { threshold: 0, rootMargin: '120px 0px' })"
         }
       ]
     },
