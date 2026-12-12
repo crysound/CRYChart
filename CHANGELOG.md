@@ -2,6 +2,19 @@
 
 All notable changes to `@crysound/crychart` are documented in this file.
 
+## [1.0.12] - 2026-12-12
+
+### Fixes & Interaction
+- **Dynamic `{ passive }` wheel listeners (`ChartXY`, `Axis`)**: Keeps overlay and axis `wheel` listeners `{ passive: true }` by default when wheel zoom is inactive and no public `wheel` listeners are registered, switching dynamically to `{ passive: false }` only while chart/axis wheel zoom or custom wheel handlers are active so page scrolling over multi-chart grids stays compositor-driven without scroll jitter.
+- **Idle `pointermove` fast-skip (`ChartXY`)**: Skips redundant hover cursor geometry work and repaints when idle pointer movement targets a chart without active interactive hover work.
+- **Offscreen pre-warming (`SharedWebGLContext`)**: Uses `rootMargin: "120px 0px"` on the shared-context `IntersectionObserver` to pre-warm chart cards approaching the viewport during rapid scrolling.
+
+### Performance
+- **192k streaming LongTask elimination**: Added dense display hysteresis, compact 8-byte VBOs, lazy overlay 2D context allocation, and a linear projection fast path.
+
+### Testing & Tooling
+- **High-load & UI interaction browser suites (`test:browser:highload`, `test:browser:interactions`)**: Added real-browser high-load edge cases, UI interaction verification, and CI AST coverage gate enforcement (`test:browser:coverage:ci`).
+
 ## [1.0.11] - 2026-12-07
 
 ### Performance
