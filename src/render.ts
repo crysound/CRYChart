@@ -3,6 +3,7 @@ import type { DrawPacket, Rect } from "./contracts.js";
 import { dashDistances } from "./stroke-geometry.js";
 import { visibleSampleRange } from './viewport.js';
 import {LineStripRenderer} from './render-line-strip.js';
+import {isCoverageLinePacket} from './render-line-coverage.js';
 import {containedRasterClip, requireRasterTarget, type GpuClipPolicy, type RasterTarget} from './raster-clip.js';
 import {Icon} from './custom-icon.js';
 import {sharedContextCore, type SharedWebGLContext} from './shared-webgl-context.js';
@@ -47,32 +48,55 @@ in vec4 a_colorStart;in vec4 a_colorEnd;in float a_pointSize;in float a_pointRot
 uniform vec4 u_domain; uniform vec2 u_size; uniform float u_width; uniform float u_pointSize; uniform float u_pointStrokeWidth; uniform float u_pointStrokeEnabled;
 uniform int u_points;uniform int u_shape;uniform bool u_hasColors;uniform bool u_hasSizes;uniform bool u_hasRotations;uniform float u_dpr;uniform float u_rotation;uniform vec4 u_color;out vec4 v_color;out float v_rotation;out float v_valid;out float v_distance;out float v_pointSize;out float v_pointExtent;flat out float v_pointStrokeEnabled;
 flat out vec2 v_lineStart;flat out vec2 v_lineEnd;flat out vec2 v_dashPhase;flat out vec4 v_lineColorStart;flat out vec4 v_lineColorEnd;
+bool finiteVec(vec2 v){return !any(isnan(v))&&!any(isinf(v));}
 vec2 project(vec2 p){return (p-u_domain.xy)/u_domain.zw*2.0-1.0;}
 void main(){
-  v_valid=any(isnan(a_start))||any(isinf(a_start))?0.0:1.0;
+  v_valid=finiteVec(a_start)?1.0:0.0;
   vec2 p=project(a_start);
   v_distance=0.0;
   v_color=u_hasColors?a_colorStart:u_color;v_rotation=u_hasRotations?a_pointRotation*0.0174532925199:u_rotation;
   v_lineStart=vec2(0.);v_lineEnd=vec2(0.);v_dashPhase=a_dash;v_lineColorStart=v_color;v_lineColorEnd=u_hasColors?a_colorEnd:u_color;
   if(u_points==0){
-    if(any(isnan(a_end))||any(isinf(a_end))) v_valid=0.0;
-    vec2 q=project(a_end);vec2 delta=(q-p)*u_size;float len=length(delta);
-    if(len<=0.00001)v_valid=0.0;
-    vec2 normal=len>0.00001?vec2(-delta.y,delta.x)/len:vec2(0.0,1.0);
-    vec2 tangent=len>0.00001?delta/len:vec2(1.,0.);
+    vec2 q=project(a_end);
+    vec2 pixelDelta=(q-p)*.5*u_size;
+    float scale=max(abs(pixelDelta.x),abs(pixelDelta.y));
+    if(!finiteVec(a_end)||!finiteVec(p)||!finiteVec(q)||!finiteVec(pixelDelta)||scale<=0.00001)v_valid=0.0;
+    vec2 scaledDelta=scale>0.00001?pixelDelta/scale:vec2(1.,0.);
+    float scaledLen=length(scaledDelta);
+    vec2 tangent=scaledDelta/scaledLen;
+    vec2 normal=vec2(-tangent.y,tangent.x);
+    float segLen=scale*scaledLen;
+    float radius=(u_width+2.)*.5;
+    vec2 adjPrev=(p-project(a_previous))*.5*u_size;
+    float prevScale=max(abs(adjPrev.x),abs(adjPrev.y));
+    bool hasPrev=finiteVec(a_previous)&&finiteVec(adjPrev)&&prevScale>0.00001;
+    vec2 prevTangent=hasPrev?normalize(adjPrev/prevScale):tangent;
+    vec2 prevSum=normal+vec2(-prevTangent.y,prevTangent.x);
+    float prevSumLen=length(prevSum);
+    vec2 prevMiterDir=prevSumLen>0.00001?prevSum/prevSumLen:normal;
+    float prevDot=dot(prevMiterDir,normal);
+    bool prevMiterOk=hasPrev&&prevSumLen>0.00001&&prevDot>=0.7071;
+    vec2 prevMiter=prevMiterOk?prevMiterDir/prevDot:normal;
+    float prevShift=prevMiterOk?dot(prevMiter,tangent)*radius:0.;
+    vec2 adjNext=(project(a_next)-q)*.5*u_size;
+    float nextScale=max(abs(adjNext.x),abs(adjNext.y));
+    bool hasNext=finiteVec(a_next)&&finiteVec(adjNext)&&nextScale>0.00001;
+    vec2 nextTangent=hasNext?normalize(adjNext/nextScale):tangent;
+    vec2 nextSum=normal+vec2(-nextTangent.y,nextTangent.x);
+    float nextSumLen=length(nextSum);
+    vec2 nextMiterDir=nextSumLen>0.00001?nextSum/nextSumLen:normal;
+    float nextDot=dot(nextMiterDir,normal);
+    bool nextMiterOk=hasNext&&nextSumLen>0.00001&&nextDot>=0.7071;
+    vec2 nextMiter=nextMiterOk?nextMiterDir/nextDot:normal;
+    float nextShift=nextMiterOk?dot(nextMiter,tangent)*radius:0.;
+    if(prevMiterOk&&nextMiterOk&&abs(nextShift-prevShift)>=segLen){prevMiterOk=false;nextMiterOk=false;}
     int i=gl_VertexID;float side=i<2?-1.0:1.0;bool ending=i%2==1;
-    vec2 neighbor=ending?a_next:a_previous;
-    vec2 adjacent=(ending?project(neighbor)-q:p-project(neighbor))*u_size;
-    bool hasNeighbor=!any(isnan(neighbor))&&!any(isinf(neighbor))&&length(adjacent)>0.00001;
-    vec2 adjacentNormal=hasNeighbor?vec2(-adjacent.y,adjacent.x)/length(adjacent):normal;
-    vec2 sum=normal+adjacentNormal;
-    vec2 miter=length(sum)>.00001?normalize(sum):normal;
-    miter/=max(.25,dot(miter,normal));
+    bool useMiter=ending?nextMiterOk:prevMiterOk;
+    vec2 miter=ending?nextMiter:prevMiter;
     v_lineStart=(p+1.)*.5*u_size;v_lineEnd=(q+1.)*.5*u_size;
     v_distance=ending?a_dash.y:a_dash.x;
     if(u_hasColors)v_color=ending?a_colorEnd:a_colorStart;
-    vec2 edge=miter*side;
-    if(!hasNeighbor)edge+=tangent*(ending?1.:-1.);
+    vec2 edge=useMiter?miter*side:(normal*side+tangent*(ending?1.:-1.));
     p=(ending?q:p)+edge*(u_width+2.)/u_size;
   }
   gl_Position=v_valid>0.5?vec4(p,0.0,1.0):vec4(2.0,2.0,2.0,1.0);
@@ -137,14 +161,18 @@ void main(){
     if(layerAlpha<=0.)discard;color=vec4(u_pointStrokeColor.rgb,layerAlpha);
   }else{if(inside<=0.)discard;color.a*=inside;}
  }else{
-  vec2 pixel=gl_FragCoord.xy-u_plotOrigin,delta=v_lineEnd-v_lineStart;float squared=dot(delta,delta);
-  float rawT=squared>0.000001?dot(pixel-v_lineStart,delta)/squared:0.,t=clamp(rawT,0.,1.);
+  vec2 pixel=gl_FragCoord.xy-u_plotOrigin,delta=v_lineEnd-v_lineStart;
+  float scale=max(abs(delta.x),abs(delta.y)),rawT=0.,t=0.;
+  if(scale>0.){vec2 direction=delta/scale;rawT=dot((pixel-v_lineStart)/scale,direction)/dot(direction,direction);t=clamp(rawT,0.,1.);}
   float distance=length(pixel-mix(v_lineStart,v_lineEnd,t)),coverage=clamp(u_width*.5+.5-distance,0.,1.);
   if(coverage<=0.)discard;
   color=mix(v_lineColorStart,v_lineColorEnd,t);color.a*=coverage;
   if(u_dashCount>0){float phase=mod(mix(v_dashPhase.x,v_dashPhase.y,rawT),u_dashPeriod);for(int i=0;i<16;i++){if(i>=u_dashCount)break;if(phase<u_dash[i]){if(i%2==1)discard;break;}phase-=u_dash[i];}}
  }
 }`;
+const isDataRendererCoverageLine = (p: DrawPacket): boolean =>
+  isCoverageLinePacket(p) && !p.pointSizes && !p.pointRotations;
+
 type BufferEntry = {
   buffer: WebGLBuffer;
   revision: number;
@@ -392,7 +420,7 @@ export class DataRenderer {
     if(nonDefaultTarget)return reject('non-default-raster-target');
     if(!this.lineCoverageUnion||this.lineCoverageStateScope!=='frame'||!clear||!packets.length)return reject('not-exclusive-coverage-frame');
     // Prepared packet metadata only: no new raw-data/order/readback scan.
-    if(!packets.every(p=>p.strictlyMonotonicX===true&&p.mode==='line'&&p.dimensions===2&&Number.isSafeInteger(p.count)&&p.count>=2&&p.positions.length>=p.count*2&&Number.isFinite(p.thickness)&&p.thickness>0&&!p.colors&&!p.dashPattern?.length&&!p.pointSizes&&!p.pointRotations))return reject('mixed-or-incompatible-packets');
+    if(!packets.every(isDataRendererCoverageLine))return reject('mixed-or-incompatible-packets');
     this.ownedFrameAdmission.enabled=true;this.ownedFrameAdmission.reason='owned-default-target';return true;
   }
 
@@ -437,11 +465,7 @@ export class DataRenderer {
       ?sharedContextCore(this.sharedContext).consumeCleanBaseline()
       :false;
     const sharedCleanBaseline=!owned&&!rasterTarget&&clear&&sharedBaselineWasClean;
-    const compatibleCoveragePackets=!owned&&!rasterTarget&&packets.length>0&&packets.every(p=>
-      p.strictlyMonotonicX===true&&
-      p.mode==='line'&&p.dimensions===2&&Number.isSafeInteger(p.count)&&p.count>=2&&
-      p.positions.length>=p.count*2&&Number.isFinite(p.thickness)&&p.thickness>0&&
-      !p.colors&&!p.dashPattern?.length&&!p.pointSizes&&!p.pointRotations);
+    const compatibleCoveragePackets=!owned&&!rasterTarget&&packets.length>0&&packets.every(isDataRendererCoverageLine);
     const sharedKnownCoverageBatch=sharedCleanBaseline&&compatibleCoveragePackets;
     const coverageBatch=!sharedKnownCoverageBatch&&compatibleCoveragePackets&&
       gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING)===null;
@@ -495,7 +519,7 @@ export class DataRenderer {
       if(cw>0&&ch>0&&(cx!==clipX||cy!==clipY||cw!==clipW||ch!==clipH)){gl.scissor(cx,cy,cw,ch);clipX=cx;clipY=cy;clipW=cw;clipH=ch;}
       const range=visibleSampleRange(p,rect.width),first=range.first,drawCount=range.count;
       if(drawCount<(p.mode==='line'?2:1))continue;
-      if(p.strictlyMonotonicX&&p.mode==='line'&&!p.colors&&!p.dashPattern?.length){
+      if(isCoverageLinePacket(p)){
         if(!this.lineStrip){this.lineStrip=new LineStripRenderer(gl,{coverageUnion:this.lineCoverageUnion,coverageStateScope:this.lineCoverageStateScope,clipPolicy:this.gpuClipPolicy,compactPositions:true});this.lineStrip.beginFrame();}
         let groupEnd=packetIndex+1;
         if(p.strokeGroup!==undefined)while(groupEnd<packets.length&&packets[groupEnd]!.strokeGroup===p.strokeGroup&&this.lineStrip.canDraw(packets[groupEnd]!))groupEnd++;

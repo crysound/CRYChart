@@ -24,8 +24,8 @@ void main(){
   vec2 a=(a_start-u_domain.xy)/u_domain.zw*u_size;
   vec2 b=(a_end-u_domain.xy)/u_domain.zw*u_size;
   vec2 delta=b-a;
-  bool valid=finite(a_start)&&finite(a_end)&&finite(a)&&finite(b)&&finite(delta);
   float scale=max(abs(delta.x),abs(delta.y));
+  bool valid=finite(a_start)&&finite(a_end)&&finite(a)&&finite(b)&&finite(delta)&&scale>0.;
   vec2 tangent=scale>0.?normalize(delta/scale):vec2(1.,0.);
   vec2 normal=vec2(-tangent.y,tangent.x);
   bool ending=gl_VertexID%2==1;

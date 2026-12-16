@@ -56,6 +56,13 @@ void main(){
   color=vec4(u_color.rgb,u_color.a*coverage);
 }`;
 
+/** Pure geometric and style admission predicate shared by LineCoverageRenderer and DataRenderer. */
+export function isCoverageLinePacket(packet: DrawPacket): boolean {
+  return packet.mode === 'line' && packet.dimensions === 2 &&
+    Number.isSafeInteger(packet.count) && packet.count >= 2 && packet.positions.length >= packet.count * 2 &&
+    Number.isFinite(packet.thickness) && packet.thickness > 0 && !packet.colors && !packet.dashPattern?.length;
+}
+
 /** Explicit candidate: conservative capsule bounds, a per-stroke coverage
  * union, and exactly one color/alpha composite. One lazily grown R8 scratch
  * texture is reused across every line and clipped to its visible ROI. Source
@@ -97,9 +104,7 @@ export class LineCoverageRenderer {
   }
 
   canDraw(packet: DrawPacket): boolean {
-    return !this.disposed && packet.strictlyMonotonicX === true && packet.mode === 'line' && packet.dimensions === 2 &&
-      Number.isSafeInteger(packet.count) && packet.count >= 2 && packet.positions.length >= packet.count * 2 &&
-      Number.isFinite(packet.thickness) && packet.thickness > 0 && !packet.colors && !packet.dashPattern?.length;
+    return !this.disposed && isCoverageLinePacket(packet);
   }
 
   /** Retain ordinary line buffers across a 1-frame hide/show toggle. Arena buffers key by storage id and release immediately. */

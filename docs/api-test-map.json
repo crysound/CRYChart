@@ -2427,6 +2427,7 @@
         "tests/interval-max.test.ts::restriction setter is deferred; manual interval caps around the requested midpoint",
         "tests/interval-max.test.ts::reversed manual interval preserves direction and center",
         "tests/interval-max.test.ts::wheel policy caps scale before anchor arithmetic and repeated cap stays exact",
+        "tests/line-coverage.test.ts::DataRenderer routes log-axis DC spectrum through coverage, merges same-strokeGroup lines, and gates owned-frame admission on point attributes",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
         "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
         "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
@@ -5136,6 +5137,7 @@
         "tests/legend-disposed-hover.test.ts::chart disposal while a real series legend is hovered skips disposed highlight restoration and emits departure once",
         "tests/legend-disposed-hover.test.ts::disposing a legend with a living hovered series still restores its exact previous highlight",
         "tests/legend-disposed-hover.test.ts::disposing only the hovered real series removes its entry and subscriptions without destroying its chart or sibling",
+        "tests/line-coverage.test.ts::DataRenderer routes log-axis DC spectrum through coverage, merges same-strokeGroup lines, and gates owned-frame admission on point attributes",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
         "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
         "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
@@ -6216,6 +6218,7 @@
         "tests/legend-disposed-hover.test.ts::chart disposal while a real series legend is hovered skips disposed highlight restoration and emits departure once",
         "tests/legend-disposed-hover.test.ts::disposing a legend with a living hovered series still restores its exact previous highlight",
         "tests/legend-disposed-hover.test.ts::disposing only the hovered real series removes its entry and subscriptions without destroying its chart or sibling",
+        "tests/line-coverage.test.ts::DataRenderer routes log-axis DC spectrum through coverage, merges same-strokeGroup lines, and gates owned-frame admission on point attributes",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
         "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
         "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
@@ -6670,6 +6673,7 @@
         "tests/legend-disposed-hover.test.ts::chart disposal while a real series legend is hovered skips disposed highlight restoration and emits departure once",
         "tests/legend-disposed-hover.test.ts::disposing a legend with a living hovered series still restores its exact previous highlight",
         "tests/legend-disposed-hover.test.ts::disposing only the hovered real series removes its entry and subscriptions without destroying its chart or sibling",
+        "tests/line-coverage.test.ts::DataRenderer routes log-axis DC spectrum through coverage, merges same-strokeGroup lines, and gates owned-frame admission on point attributes",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
         "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
         "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
@@ -7364,6 +7368,7 @@
         "tests/interval-max.test.ts::restriction setter is deferred; manual interval caps around the requested midpoint",
         "tests/interval-max.test.ts::reversed manual interval preserves direction and center",
         "tests/interval-max.test.ts::wheel policy caps scale before anchor arithmetic and repeated cap stays exact",
+        "tests/line-coverage.test.ts::DataRenderer routes log-axis DC spectrum through coverage, merges same-strokeGroup lines, and gates owned-frame admission on point attributes",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
         "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
         "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
@@ -7473,6 +7478,7 @@
         "tests/heatmap-solve-boundary.test.ts::public heatmap boundary clamping does not extend native pointed cursor coverage",
         "tests/heatmap-solve-boundary.test.ts::scrolling negative-step public endpoints retain their observed direction",
         "tests/heatmap-solve-boundary.test.ts::scrolling public queries clamp the first retained sample and transverse edge but never invent future samples",
+        "tests/line-coverage.test.ts::DataRenderer routes log-axis DC spectrum through coverage, merges same-strokeGroup lines, and gates owned-frame admission on point attributes",
         "tests/line-display-integration.test.ts::192kHz 60-second rolling waveform keeps display reduction across Float32 origin drift",
         "tests/line-display-integration.test.ts::192kHz >131s (34.56M samples) paged waveform switches to per-page local origins without falling back to raw LineBlockCache",
         "tests/line-display-integration.test.ts::192kHz >70s paged waveform promotes LineDisplayCache tier without falling back to raw LineBlockCache and downgrades on zoom",
@@ -20724,6 +20730,7 @@
         "tests/cursor-order.test.ts::cursor refuses nonfinite targets and all-invalid X, while reversed finite data remains searchable",
         "tests/engine-public-api.test.ts::scroll strategy configuration factories preserve options and drive expansion progressive regressive and legacy scrolling",
         "tests/incremental-render.test.ts::sequential appends project only the tail and preserve GPU origin and storage",
+        "tests/line-coverage.test.ts::DataRenderer routes log-axis DC spectrum through coverage, merges same-strokeGroup lines, and gates owned-frame admission on point attributes",
         "tests/line-display-integration.test.ts::display options reject invalid pixel limits and sparse source falls back without fabricated reduction",
         "tests/series-line-blocks.test.ts::experimental series blocks fall back for unsupported styles and cannot trust hidden invalid X",
         "tests/series-public-api.test.ts::series array aliases retain samples and binding revisions track mappings rather than appended data",
@@ -21112,6 +21119,7 @@
         "tests/incremental-render.test.ts::capacity growth preserves projected history and logical counts",
         "tests/incremental-render.test.ts::clear/replay, wrapped retention and equal-revision dataset rebinding force complete projection",
         "tests/incremental-render.test.ts::sequential appends project only the tail and preserve GPU origin and storage",
+        "tests/line-coverage.test.ts::DataRenderer routes log-axis DC spectrum through coverage, merges same-strokeGroup lines, and gates owned-frame admission on point attributes",
         "tests/point-stroke-bounds.test.ts::Arrow45-degree corner has an analytic miter beyond two strokes and remains inside both culling layers",
         "tests/point-stroke-bounds.test.ts::individual point sizes bypass uniform culling and line packet selection is unchanged",
         "tests/point-stroke-bounds.test.ts::round Star keeps a real edge at fixed60px and excludes the preserved128px miter-only location",
@@ -61519,6 +61527,54 @@
         }
       ]
     },
+    "tests/line-coverage.test.ts::DataRenderer routes log-axis DC spectrum through coverage, merges same-strokeGroup lines, and gates owned-frame admission on point attributes": {
+      "file": "tests/line-coverage.test.ts",
+      "name": "DataRenderer routes log-axis DC spectrum through coverage, merges same-strokeGroup lines, and gates owned-frame admission on point attributes",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/line-coverage.test.ts",
+          "expression": "assert.equal(logPacket.strictlyMonotonicX,false)"
+        },
+        {
+          "file": "tests/line-coverage.test.ts",
+          "expression": "assert.equal(logPacket.monotonicX,false)"
+        },
+        {
+          "file": "tests/line-coverage.test.ts",
+          "expression": "assert.equal(isCoverageLinePacket(logPacket),true)"
+        },
+        {
+          "file": "tests/line-coverage.test.ts",
+          "expression": "assert.equal(dataRenderer.ownedFrameAdmission.enabled,true)"
+        },
+        {
+          "file": "tests/line-coverage.test.ts",
+          "expression": "assert.equal(dataRenderer.ownedFrameAdmission.reason,'owned-default-target')"
+        },
+        {
+          "file": "tests/line-coverage.test.ts",
+          "expression": "assert.equal(covStats().maskPasses,1)"
+        },
+        {
+          "file": "tests/line-coverage.test.ts",
+          "expression": "assert.equal(covStats().compositePasses,1)"
+        },
+        {
+          "file": "tests/line-coverage.test.ts",
+          "expression": "assert.equal(dataRenderer.ownedFrameAdmission.enabled,false)"
+        },
+        {
+          "file": "tests/line-coverage.test.ts",
+          "expression": "assert.equal(dataRenderer.ownedFrameAdmission.reason,'mixed-or-incompatible-packets')"
+        },
+        {
+          "file": "tests/line-coverage.test.ts",
+          "expression": "assert.equal(gl.calls.filter(c=>c.name==='drawArraysInstanced').length-instancedBefore,2)"
+        }
+      ]
+    },
     "tests/line-display-cache.test.ts::${mode} projection recovery retains summaries, peaks and gaps and resumes incremental updates": {
       "file": "tests/line-display-cache.test.ts",
       "name": "${mode} projection recovery retains summaries, peaks and gaps and resumes incremental updates",
@@ -75307,7 +75363,7 @@
         },
         {
           "file": "tests/shared-webgl-renderer.test.ts",
-          "expression": "assert.equal(gl.createdPrograms, programsBeforeRestore + 2)"
+          "expression": "assert.equal(gl.createdPrograms, programsBeforeRestore + 6)"
         },
         {
           "file": "tests/shared-webgl-renderer.test.ts",
