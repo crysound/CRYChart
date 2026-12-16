@@ -134,7 +134,8 @@ test("shared canvas webglcontextlost and webglcontextrestored notify all attache
 
   const programsBeforeRestore = gl.createdPrograms;
   sharedFake.canvas.dispatchEvent(new Event("webglcontextrestored"));
-  assert.equal(gl.createdPrograms, programsBeforeRestore + 2);
+  // Each active DataRenderer rebuilds its main program plus its 2 LineCoverageRenderer programs (mask + composite).
+  assert.equal(gl.createdPrograms, programsBeforeRestore + 6);
   assert.equal(restoredA, 1);
   assert.equal(restoredB, 1);
 

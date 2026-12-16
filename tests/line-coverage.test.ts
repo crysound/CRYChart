@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {capsuleQuad, segmentCoverage, strokeCoverage, strokeRegion, type StrokePixel} from '../src/line-coverage-geometry.js';
-import {LineCoverageRenderer} from '../src/render-line-coverage.js';
+import {LineCoverageRenderer, isCoverageLinePacket} from '../src/render-line-coverage.js';
 import {LineStripRenderer} from '../src/render-line-strip.js';
+import {DataRenderer} from '../src/render.js';
+import {ChartXY} from '../src/chart.js';
+import {createFakeWebGLCanvas} from './helpers/fake-shared-webgl.js';
 import type {DrawPacket} from '../src/contracts.js';
 import {containedRasterClip, rasterTargetForRect} from '../src/raster-clip.js';
 
@@ -205,4 +208,60 @@ test('default strip groups one logical stroke into one coverage union while sepa
 test('default strip failed draw restores caller GL state and releases the retained upload on disposal',()=>{
   const gl=new GL(),renderer=new LineStripRenderer(gl as unknown as WebGL2RenderingContext),before=gl.snapshot();gl.failDraw=true;renderer.beginFrame();
   assert.throws(()=>renderer.draw(packet(),rect,1),/injected draw failure/);assert.equal(gl.snapshot(),before);renderer.dispose();assert.equal([...gl.deleted].filter(v=>v.type==='buffer').length,1);assert.equal(renderer.getCoverageStats()?.scratchBytes,0);
+});
+
+test('coverage admission accepts logarithmic DC-0Hz and non-monotonic solid lines while legacy strip keeps strict X',()=>{
+  const {gl,renderer}=setup();
+  const nonMonotonic=packet({monotonicX:false,strictlyMonotonicX:false,positions:new Float32Array([-Infinity,0,0,1,2,0,1,1,3,0])});
+  assert.equal(isCoverageLinePacket(nonMonotonic),true);
+  assert.equal(renderer.canDraw(nonMonotonic),true);
+  assert.equal(isCoverageLinePacket(packet({dashPattern:[2,2]})),false);
+  assert.equal(isCoverageLinePacket(packet({colors:new Float32Array(20)})),false);
+  assert.equal(isCoverageLinePacket(packet({dimensions:3})),false);
+  renderer.beginFrame();
+  assert.equal(renderer.draw(nonMonotonic,rect,1),true);
+  assert.equal(renderer.stats.maskPasses,1);
+  assert.equal(renderer.stats.compositePasses,1);
+  renderer.endFrame();
+  renderer.dispose();
+  const legacyStrip=new LineStripRenderer(gl as unknown as WebGL2RenderingContext,{directionMode:'projected'});
+  assert.equal(legacyStrip.canDraw(nonMonotonic),false);
+  assert.equal(legacyStrip.canDraw(packet()),true);
+  legacyStrip.dispose();
+});
+
+test('DataRenderer routes log-axis DC spectrum through coverage, merges same-strokeGroup lines, and gates owned-frame admission on point attributes',()=>{
+  const chart=new ChartXY({defaultAxisX:{type:'logarithmic'}});
+  const series=chart.addLineSeries();
+  series.addArraysXY([0,1.5625,3.125,4.6875,6.25],[-120,-80,-150,-80,-150]);
+  chart.getDefaultAxisX().setInterval({start:1,end:10});
+  chart.getDefaultAxisY().setInterval({start:-160,end:-20});
+  const logPacket=series.drawPacket('line');
+  assert.equal(logPacket.strictlyMonotonicX,false);
+  assert.equal(logPacket.monotonicX,false);
+  assert.equal(isCoverageLinePacket(logPacket),true);
+  chart.dispose();
+
+  const fake=createFakeWebGLCanvas();
+  const dataRenderer=new DataRenderer(fake.canvas,{lineCoverageUnion:true,ownedCoverageFrame:true});
+  dataRenderer.render([logPacket],rect,1);
+  assert.equal(dataRenderer.ownedFrameAdmission.enabled,true);
+  assert.equal(dataRenderer.ownedFrameAdmission.reason,'owned-default-target');
+  const covStats=()=>((dataRenderer as any).lineStrip.getCoverageStats());
+  assert.equal(covStats().maskPasses,1);
+  assert.equal(covStats().compositePasses,1);
+
+  // Per-stroke coverage and strokeGroup batching follow isCoverageLinePacket (consistent with rolling-line-coverage.test.ts),
+  // while frame-level ownedFrameAdmission conservatively rejects packets carrying point-only attributes.
+  const first=packet({id:10,strokeGroup:99,monotonicX:false,strictlyMonotonicX:false});
+  const peerWithPointSizes=packet({id:11,strokeGroup:99,monotonicX:false,strictlyMonotonicX:false,pointSizes:new Float32Array([4,4,4,4,4])});
+  const gl=fake.getGL()!;
+  const instancedBefore=gl.calls.filter(c=>c.name==='drawArraysInstanced').length;
+  dataRenderer.render([first,peerWithPointSizes],rect,1);
+  assert.equal(dataRenderer.ownedFrameAdmission.enabled,false);
+  assert.equal(dataRenderer.ownedFrameAdmission.reason,'mixed-or-incompatible-packets');
+  assert.equal(covStats().maskPasses,1);
+  assert.equal(covStats().compositePasses,1);
+  assert.equal(gl.calls.filter(c=>c.name==='drawArraysInstanced').length-instancedBefore,2);
+  dataRenderer.dispose();
 });
