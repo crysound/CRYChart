@@ -362,21 +362,26 @@ export class DataRenderer3D {
   private disposed = false;
 
   constructor(readonly gl: WebGL2RenderingContext, readonly canvas: HTMLCanvasElement) {
-    this.initialize();
+    this.lost = !this.initialize();
     canvas.addEventListener('webglcontextlost', this.contextLost);
     canvas.addEventListener('webglcontextrestored', this.contextRestored);
   }
 
   private contextLost = (event: Event): void => { event.preventDefault(); this.lost = true; };
   private contextRestored = (): void => {
-    if (this.disposed) return;
+    if (this.disposed || this.gl.isContextLost()) return;
     this.buffers.clear(); this.program = undefined;this.legacyProgram=undefined;this.worldProgram=undefined; this.stats.cachedBuffers = 0; this.stats.cacheBytes = 0;
-    this.initialize(); this.lost = false; this.stats.contextRestores++;
-    this.canvas.dispatchEvent(new Event('crychartcontextrestored'));
+    if (this.initialize()) {
+      this.lost = false; this.stats.contextRestores++;
+      this.canvas.dispatchEvent(new Event('crychartcontextrestored'));
+    } else {
+      this.lost = true;
+    }
   };
 
-  private initialize(world=false): void {
+  private initialize(world=false): boolean {
     const gl = this.gl;
+    if (gl.isContextLost()) return false;
     const compile = (type: number, source: string) => {
       const shader = gl.createShader(type); if (!shader) throw new Error('Unable to allocate a 3D shader');
       gl.shaderSource(shader, source); gl.compileShader(shader);
@@ -394,7 +399,8 @@ export class DataRenderer3D {
       if(world)this.worldProgram={program,uniforms:this.uniforms};else this.legacyProgram={program,uniforms:this.uniforms};
       const range = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) as Float32Array | number[] | null;
       this.maximumPointSize = range?.[1] ?? 64;
-    } catch (error) { if (program) gl.deleteProgram(program); throw error; }
+      return true;
+    } catch (error) { if (program) gl.deleteProgram(program); if (gl.isContextLost()) return false; throw error; }
     finally { if (vertex) gl.deleteShader(vertex); if (fragment) gl.deleteShader(fragment); }
   }
 
@@ -405,8 +411,10 @@ export class DataRenderer3D {
     if (!Number.isFinite(dpr) || dpr <= 0 || !Number.isFinite(rect.left) || !Number.isFinite(rect.top)) throw new RangeError('3D viewport coordinates and DPR must be finite');
     const frame=camera.worldFrame;
     this.worldStyleScale=frame?NORMALIZED_WORLD_STYLE_UNIT*(frame.projection==='perspective'?frame.focal:frame.viewport.width/frame.radius):0;
-    if(frame&&!this.worldProgram)this.initialize(true);
-    const selected=frame?this.worldProgram!:this.legacyProgram!;this.program=selected.program;this.uniforms=selected.uniforms;
+    if(frame&&!this.worldProgram&&!this.initialize(true)){this.lost=true;this.stats.renderTimeMs=performance.now()-started;return;}
+    const selected=frame?this.worldProgram:this.legacyProgram;
+    if(!selected){this.lost=true;this.stats.renderTimeMs=performance.now()-started;return;}
+    this.program=selected.program;this.uniforms=selected.uniforms;
     const rotation = frame?.rotation??cameraRotationMatrix(camera), scale = cameraProjectionScales(camera, rect), volume=frame?.scale??cameraVolumeScale(camera), gl = this.gl;
     const x = Math.round(rect.left * dpr), y = Math.round(this.canvas.height - (rect.top + rect.height) * dpr), width = Math.max(1, Math.round(rect.width * dpr)), height = Math.max(1, Math.round(rect.height * dpr));
     gl.bindVertexArray(null); gl.disable(gl.SCISSOR_TEST); gl.colorMask(true, true, true, true); gl.depthMask(true);

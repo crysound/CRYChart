@@ -4236,7 +4236,9 @@
         "tests/shared-webgl-chart.test.ts::Chart3D rejects sharedContext with UnsupportedFeatureError and keeps default behavior unchanged",
         "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/spline-default-points.test.ts::unmeasured inherited factories preserve old point defaults",
-        "tests/style-public-values.test.ts::all exported point shape constants and public 3D point style fields survive packet preparation without data replacement"
+        "tests/style-public-values.test.ts::all exported point shape constants and public 3D point style fields survive packet preparation without data replacement",
+        "tests/webgl-context-lifecycle.test.ts::Chart3D constructor rolls back standalone WebGL2 context and preserves original error when DataRenderer3D fails",
+        "tests/webgl-context-lifecycle.test.ts::standalone ChartXY and Chart3D call WEBGL_lose_context.loseContext on dispose while shared ChartXY does not"
       ]
     },
     {
@@ -4328,7 +4330,8 @@
         "tests/shared-webgl-chart.test.ts::Chart3D rejects sharedContext with UnsupportedFeatureError and keeps default behavior unchanged",
         "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
         "tests/spline-default-points.test.ts::unmeasured inherited factories preserve old point defaults",
-        "tests/style-public-values.test.ts::all exported point shape constants and public 3D point style fields survive packet preparation without data replacement"
+        "tests/style-public-values.test.ts::all exported point shape constants and public 3D point style fields survive packet preparation without data replacement",
+        "tests/webgl-context-lifecycle.test.ts::standalone ChartXY and Chart3D call WEBGL_lose_context.loseContext on dispose while shared ChartXY does not"
       ]
     },
     {
@@ -5209,6 +5212,7 @@
         "tests/viewport-culling.test.ts::offscreen precision blocks retain data but avoid projection until entering the viewport",
         "tests/viewport-culling.test.ts::unordered trajectories and unknown point radii keep all geometry; sorted append remains cullable",
         "tests/viewport-culling.test.ts::visible line range keeps both crossing neighbors, raw counts, and inverse-axis equivalence",
+        "tests/webgl-context-lifecycle.test.ts::standalone ChartXY swaps locked lost-WebGL2 canvas for a fresh Canvas2D canvas and throws cleanly if 2D fallback is also unavailable",
         "tests/xy-default-raw-fit.test.ts::Legacy compatibility: explicit XY fit margins retain padding instead of using the new default policy",
         "tests/xy-default-raw-fit.test.ts::default XY Y-fit matches observed Native TimeWave ${observed.channel} raw extrema and stays stable",
         "tests/xy-default-raw-fit.test.ts::default XY multiple points keep raw data bounds through automatic frames and fit requests",
@@ -6375,6 +6379,11 @@
         "tests/viewport-culling.test.ts::offscreen precision blocks retain data but avoid projection until entering the viewport",
         "tests/viewport-culling.test.ts::unordered trajectories and unknown point radii keep all geometry; sorted append remains cullable",
         "tests/viewport-culling.test.ts::visible line range keeps both crossing neighbors, raw counts, and inverse-axis equivalence",
+        "tests/webgl-context-lifecycle.test.ts::ChartXY disposes borrowing sub-renderers before standalone DataRenderer calls loseContext and zeroes offscreen caches",
+        "tests/webgl-context-lifecycle.test.ts::SharedWebGLContext lost on initial and cached acquire degrades ChartXY to canvas2d without Shader compilation failed and restores capabilities",
+        "tests/webgl-context-lifecycle.test.ts::owned SharedWebGLContext shrinks backing canvas to 1x1 when last client unregisters while external canvas preserves size",
+        "tests/webgl-context-lifecycle.test.ts::standalone ChartXY and Chart3D call WEBGL_lose_context.loseContext on dispose while shared ChartXY does not",
+        "tests/webgl-context-lifecycle.test.ts::standalone ChartXY swaps locked lost-WebGL2 canvas for a fresh Canvas2D canvas and throws cleanly if 2D fallback is also unavailable",
         "tests/xy-default-raw-fit.test.ts::Legacy compatibility: explicit XY fit margins retain padding instead of using the new default policy",
         "tests/xy-default-raw-fit.test.ts::default XY Y-fit matches observed Native TimeWave ${observed.channel} raw extrema and stays stable",
         "tests/xy-default-raw-fit.test.ts::default XY multiple points keep raw data bounds through automatic frames and fit requests",
@@ -6836,6 +6845,11 @@
         "tests/viewport-culling.test.ts::offscreen precision blocks retain data but avoid projection until entering the viewport",
         "tests/viewport-culling.test.ts::unordered trajectories and unknown point radii keep all geometry; sorted append remains cullable",
         "tests/viewport-culling.test.ts::visible line range keeps both crossing neighbors, raw counts, and inverse-axis equivalence",
+        "tests/webgl-context-lifecycle.test.ts::ChartXY disposes borrowing sub-renderers before standalone DataRenderer calls loseContext and zeroes offscreen caches",
+        "tests/webgl-context-lifecycle.test.ts::SharedWebGLContext lost on initial and cached acquire degrades ChartXY to canvas2d without Shader compilation failed and restores capabilities",
+        "tests/webgl-context-lifecycle.test.ts::owned SharedWebGLContext shrinks backing canvas to 1x1 when last client unregisters while external canvas preserves size",
+        "tests/webgl-context-lifecycle.test.ts::standalone ChartXY and Chart3D call WEBGL_lose_context.loseContext on dispose while shared ChartXY does not",
+        "tests/webgl-context-lifecycle.test.ts::standalone ChartXY swaps locked lost-WebGL2 canvas for a fresh Canvas2D canvas and throws cleanly if 2D fallback is also unavailable",
         "tests/xy-default-raw-fit.test.ts::Legacy compatibility: explicit XY fit margins retain padding instead of using the new default policy",
         "tests/xy-default-raw-fit.test.ts::default XY Y-fit matches observed Native TimeWave ${observed.channel} raw extrema and stays stable",
         "tests/xy-default-raw-fit.test.ts::default XY multiple points keep raw data bounds through automatic frames and fit requests",
@@ -7598,7 +7612,9 @@
         "tests/shared-webgl-entry.test.ts::charts created under shared cryChart can opt out via sharedContext: null or renderer: canvas2d",
         "tests/shared-webgl-entry.test.ts::createCRYChartAdapter forwards sharedContext to its underlying ChartXY",
         "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D",
-        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats"
+        "tests/spectrogram-series.test.ts::ChartXY WebGL2 standalone spectrogram builds packets, renders dual layers, and reports stats",
+        "tests/webgl-context-lifecycle.test.ts::SharedWebGLContext lost on initial and cached acquire degrades ChartXY to canvas2d without Shader compilation failed and restores capabilities",
+        "tests/webgl-context-lifecycle.test.ts::standalone ChartXY swaps locked lost-WebGL2 canvas for a fresh Canvas2D canvas and throws cleanly if 2D fallback is also unavailable"
       ]
     },
     {
@@ -7976,7 +7992,8 @@
       "signature": "c5b5d1247ff1705e74c21ad45bd312e043165115893fe15c23c20d897ef54f25",
       "status": "mapped",
       "scenarios": [
-        "tests/chart-public-api-map.test.ts::chart aliases update title backgrounds cursor visibility events and series ordering"
+        "tests/chart-public-api-map.test.ts::chart aliases update title backgrounds cursor visibility events and series ordering",
+        "tests/webgl-context-lifecycle.test.ts::Polar removeSeries releases only removed series cache while PolarHeatmapSeries redraw reuses its cached canvas"
       ]
     },
     {
@@ -8155,6 +8172,11 @@
         "tests/tdf-cursor-format.test.ts::zero is a finite color and NaN keeps its raw identity without a misleading maximum-color marker",
         "tests/viewport-culling.test.ts::culling keeps thick markers at the boundary and lines crossing a viewport",
         "tests/viewport-culling.test.ts::offscreen precision blocks retain data but avoid projection until entering the viewport",
+        "tests/webgl-context-lifecycle.test.ts::Polar removeSeries releases only removed series cache while PolarHeatmapSeries redraw reuses its cached canvas",
+        "tests/webgl-context-lifecycle.test.ts::SharedWebGLContext lost on initial and cached acquire degrades ChartXY to canvas2d without Shader compilation failed and restores capabilities",
+        "tests/webgl-context-lifecycle.test.ts::owned SharedWebGLContext shrinks backing canvas to 1x1 when last client unregisters while external canvas preserves size",
+        "tests/webgl-context-lifecycle.test.ts::standalone ChartXY and Chart3D call WEBGL_lose_context.loseContext on dispose while shared ChartXY does not",
+        "tests/webgl-context-lifecycle.test.ts::standalone ChartXY swaps locked lost-WebGL2 canvas for a fresh Canvas2D canvas and throws cleanly if 2D fallback is also unavailable",
         "tests/xy-default-raw-fit.test.ts::Legacy compatibility: explicit XY fit margins retain padding instead of using the new default policy",
         "tests/xy-default-raw-fit.test.ts::default XY Y-fit matches observed Native TimeWave ${observed.channel} raw extrema and stays stable",
         "tests/xy-default-raw-fit.test.ts::default XY multiple points keep raw data bounds through automatic frames and fit requests",
@@ -20894,6 +20916,7 @@
         "tests/shared-webgl-chart.test.ts::two differently sized shared charts use high-water-mark backing without thrashing across A, B, A and A, A",
         "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
         "tests/stage2-perf.test.ts::WP3: idle ChartXY lazily defers overlay getContext(2d), still draws underlay axes, and handles hover/leave/resize/null/structuredCursor",
+        "tests/webgl-context-lifecycle.test.ts::standalone ChartXY swaps locked lost-WebGL2 canvas for a fresh Canvas2D canvas and throws cleanly if 2D fallback is also unavailable",
         "tests/xy-default-raw-fit.test.ts::Legacy compatibility: explicit XY fit margins retain padding instead of using the new default policy",
         "tests/xy-default-raw-fit.test.ts::default XY Y-fit matches observed Native TimeWave ${observed.channel} raw extrema and stays stable",
         "tests/xy-default-raw-fit.test.ts::default XY multiple points keep raw data bounds through automatic frames and fit requests"
@@ -23299,7 +23322,8 @@
         "tests/polar-layout-integration.test.ts::Polar heatmap CPU hit and GPU packet use the same data circle",
         "tests/reference-specialty-contract.test.ts::Polar heatmap public hit uses angular/radial nearest nodes and returns valid zero and NaN distinctly",
         "tests/series-public-api.test.ts::polar heatmap exposes palette and cursor policies independently from source intensities",
-        "tests/series-public-values.test.ts::public polar fields preserve chart ownership dimensions data orientation and angular intensity addressing"
+        "tests/series-public-values.test.ts::public polar fields preserve chart ownership dimensions data orientation and angular intensity addressing",
+        "tests/webgl-context-lifecycle.test.ts::Polar removeSeries releases only removed series cache while PolarHeatmapSeries redraw reuses its cached canvas"
       ]
     },
     {
@@ -23431,7 +23455,8 @@
         "tests/series-public-values.test.ts::public polar fields preserve chart ownership dimensions data orientation and angular intensity addressing",
         "tests/shared-webgl-chart.test.ts::Polar chart shares the same WebGL2 context and presents to its 2D data canvas",
         "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
-        "tests/spline-default-points.test.ts::unmeasured inherited factories preserve old point defaults"
+        "tests/spline-default-points.test.ts::unmeasured inherited factories preserve old point defaults",
+        "tests/webgl-context-lifecycle.test.ts::Polar removeSeries releases only removed series cache while PolarHeatmapSeries redraw reuses its cached canvas"
       ]
     },
     {
@@ -23494,7 +23519,8 @@
         "tests/series-public-values.test.ts::public polar fields preserve chart ownership dimensions data orientation and angular intensity addressing",
         "tests/shared-webgl-chart.test.ts::Polar chart shares the same WebGL2 context and presents to its 2D data canvas",
         "tests/spectrogram-series.test.ts::SpectrogramSeries validation guards, setters, Polar/Chart3D rejection, and Canvas2D fallback branches",
-        "tests/spline-default-points.test.ts::unmeasured inherited factories preserve old point defaults"
+        "tests/spline-default-points.test.ts::unmeasured inherited factories preserve old point defaults",
+        "tests/webgl-context-lifecycle.test.ts::Polar removeSeries releases only removed series cache while PolarHeatmapSeries redraw reuses its cached canvas"
       ]
     },
     {
@@ -24154,7 +24180,8 @@
         "tests/polar-layout-integration.test.ts::Polar heatmap CPU hit and GPU packet use the same data circle",
         "tests/reference-specialty-contract.test.ts::Polar heatmap public hit uses angular/radial nearest nodes and returns valid zero and NaN distinctly",
         "tests/series-public-api.test.ts::polar heatmap exposes palette and cursor policies independently from source intensities",
-        "tests/series-public-values.test.ts::public polar fields preserve chart ownership dimensions data orientation and angular intensity addressing"
+        "tests/series-public-values.test.ts::public polar fields preserve chart ownership dimensions data orientation and angular intensity addressing",
+        "tests/webgl-context-lifecycle.test.ts::Polar removeSeries releases only removed series cache while PolarHeatmapSeries redraw reuses its cached canvas"
       ]
     },
     {
@@ -26413,7 +26440,10 @@
         "tests/shared-webgl-renderer.test.ts::DataRenderer with sharedContext never calls webgl2 on data canvas",
         "tests/shared-webgl-renderer.test.ts::disposed DataRenderer unsubscribes from shared canvas restore events while siblings stay active",
         "tests/shared-webgl-renderer.test.ts::shared canvas webglcontextlost and webglcontextrestored notify all attached DataRenderers",
-        "tests/shared-webgl-renderer.test.ts::two DataRenderers share one WebGL2 context and compile independent programs"
+        "tests/shared-webgl-renderer.test.ts::two DataRenderers share one WebGL2 context and compile independent programs",
+        "tests/webgl-context-lifecycle.test.ts::SharedWebGLContext lost on initial and cached acquire degrades ChartXY to canvas2d without Shader compilation failed and restores capabilities",
+        "tests/webgl-context-lifecycle.test.ts::owned SharedWebGLContext shrinks backing canvas to 1x1 when last client unregisters while external canvas preserves size",
+        "tests/webgl-context-lifecycle.test.ts::standalone ChartXY and Chart3D call WEBGL_lose_context.loseContext on dispose while shared ChartXY does not"
       ]
     },
     {
@@ -26464,7 +26494,10 @@
         "tests/shared-webgl-renderer.test.ts::DataRenderer with sharedContext never calls webgl2 on data canvas",
         "tests/shared-webgl-renderer.test.ts::disposed DataRenderer unsubscribes from shared canvas restore events while siblings stay active",
         "tests/shared-webgl-renderer.test.ts::shared canvas webglcontextlost and webglcontextrestored notify all attached DataRenderers",
-        "tests/shared-webgl-renderer.test.ts::two DataRenderers share one WebGL2 context and compile independent programs"
+        "tests/shared-webgl-renderer.test.ts::two DataRenderers share one WebGL2 context and compile independent programs",
+        "tests/webgl-context-lifecycle.test.ts::SharedWebGLContext lost on initial and cached acquire degrades ChartXY to canvas2d without Shader compilation failed and restores capabilities",
+        "tests/webgl-context-lifecycle.test.ts::owned SharedWebGLContext shrinks backing canvas to 1x1 when last client unregisters while external canvas preserves size",
+        "tests/webgl-context-lifecycle.test.ts::standalone ChartXY and Chart3D call WEBGL_lose_context.loseContext on dispose while shared ChartXY does not"
       ]
     },
     {
@@ -26486,7 +26519,9 @@
         "tests/shared-webgl-entry.test.ts::cryChart disposes internally created sharedContext on dispose() but leaves externally passed one alive",
         "tests/shared-webgl-entry.test.ts::cryChart does not inject sharedContext into Chart3D",
         "tests/shared-webgl-entry.test.ts::cryChart with sharedContextOptions shares 1 WebGL2 context across 24 ChartXY, Polar, and Dashboard charts",
-        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D"
+        "tests/shared-webgl-entry.test.ts::direct Dashboard with sharedContext shares across ChartXY/Polar and skips Pie and Chart3D",
+        "tests/webgl-context-lifecycle.test.ts::SharedWebGLContext lost on initial and cached acquire degrades ChartXY to canvas2d without Shader compilation failed and restores capabilities",
+        "tests/webgl-context-lifecycle.test.ts::owned SharedWebGLContext shrinks backing canvas to 1x1 when last client unregisters while external canvas preserves size"
       ]
     },
     {
@@ -26512,7 +26547,9 @@
         "tests/shared-webgl-context.test.ts::SharedWebGLContext.getStats returns the exact documented key set",
         "tests/shared-webgl-offscreen.test.ts::explicit renderNow and captureFrame continue working while chart is offscreen",
         "tests/shared-webgl-offscreen.test.ts::missing global IntersectionObserver works without error as if culling is disabled",
-        "tests/shared-webgl-offscreen.test.ts::offscreenCharts stats and observer unobserve/disconnect lifecycle are cleaned up properly"
+        "tests/shared-webgl-offscreen.test.ts::offscreenCharts stats and observer unobserve/disconnect lifecycle are cleaned up properly",
+        "tests/webgl-context-lifecycle.test.ts::SharedWebGLContext lost on initial and cached acquire degrades ChartXY to canvas2d without Shader compilation failed and restores capabilities",
+        "tests/webgl-context-lifecycle.test.ts::owned SharedWebGLContext shrinks backing canvas to 1x1 when last client unregisters while external canvas preserves size"
       ]
     },
     {
@@ -26529,7 +26566,8 @@
         "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose preserves externally owned canvas and enforces exclusive active binding",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext dispose releases internal canvas, rejects further registration, and is idempotent",
         "tests/shared-webgl-context.test.ts::SharedWebGLContext handles unavailable WebGL2, throwing getContext, and missing document",
-        "tests/shared-webgl-context.test.ts::SharedWebGLContext tracks webglcontextlost and webglcontextrestored events"
+        "tests/shared-webgl-context.test.ts::SharedWebGLContext tracks webglcontextlost and webglcontextrestored events",
+        "tests/webgl-context-lifecycle.test.ts::SharedWebGLContext lost on initial and cached acquire degrades ChartXY to canvas2d without Shader compilation failed and restores capabilities"
       ]
     },
     {
@@ -35683,7 +35721,10 @@
         "tests/shared-webgl-chart.test.ts::captureFrame composites underlay, data canvas, and overlay in shared mode",
         "tests/shared-webgl-chart.test.ts::default ChartXY without sharedContext calls webgl2 on its own data canvas with zero shared presents",
         "tests/shared-webgl-chart.test.ts::shared ChartXY preserves previous 2D frame while lost (unchanged size) and redraws at new size if resized then restored",
-        "tests/shared-webgl-chart.test.ts::shared canvas webglcontextrestored triggers crychartcontextrestored and queues a rAF frame"
+        "tests/shared-webgl-chart.test.ts::shared canvas webglcontextrestored triggers crychartcontextrestored and queues a rAF frame",
+        "tests/webgl-context-lifecycle.test.ts::Polar removeSeries releases only removed series cache while PolarHeatmapSeries redraw reuses its cached canvas",
+        "tests/webgl-context-lifecycle.test.ts::SharedWebGLContext lost on initial and cached acquire degrades ChartXY to canvas2d without Shader compilation failed and restores capabilities",
+        "tests/webgl-context-lifecycle.test.ts::standalone ChartXY and Chart3D call WEBGL_lose_context.loseContext on dispose while shared ChartXY does not"
       ]
     },
     {
@@ -36059,7 +36100,8 @@
         "tests/chart-layer-caching.test.ts::overlay paints when SegmentSeries, onTop annotation, zoom drag, or UI element is active, and invalidateChartData falls back for custom hosts",
         "tests/chart-layer-caching.test.ts::structured cursor without pointer or when disabled still dispatches custom cursor without touching clean overlay",
         "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
-        "tests/chart-public-values.test.ts::public chart surfaces own their DOM layers backing dimensions engine aliases and visual lifecycle"
+        "tests/chart-public-values.test.ts::public chart surfaces own their DOM layers backing dimensions engine aliases and visual lifecycle",
+        "tests/webgl-context-lifecycle.test.ts::standalone ChartXY and Chart3D call WEBGL_lose_context.loseContext on dispose while shared ChartXY does not"
       ]
     },
     {
@@ -36160,7 +36202,9 @@
       "signature": "c39c14d824f2dd823fb84902ba2bd3260b775ec23621445e23afe93bf8629786",
       "status": "mapped",
       "scenarios": [
-        "tests/chart-public-values.test.ts::public chart surfaces own their DOM layers backing dimensions engine aliases and visual lifecycle"
+        "tests/chart-public-values.test.ts::public chart surfaces own their DOM layers backing dimensions engine aliases and visual lifecycle",
+        "tests/webgl-context-lifecycle.test.ts::SharedWebGLContext lost on initial and cached acquire degrades ChartXY to canvas2d without Shader compilation failed and restores capabilities",
+        "tests/webgl-context-lifecycle.test.ts::standalone ChartXY swaps locked lost-WebGL2 canvas for a fresh Canvas2D canvas and throws cleanly if 2D fallback is also unavailable"
       ]
     },
     {
@@ -36294,7 +36338,8 @@
         "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
         "tests/chart-layer-caching.test.ts::visual invalidation arriving while a data frame is queued still refreshes underlay",
         "tests/chart-public-values.test.ts::public chart surfaces own their DOM layers backing dimensions engine aliases and visual lifecycle",
-        "tests/stage2-perf.test.ts::WP3: idle ChartXY lazily defers overlay getContext(2d), still draws underlay axes, and handles hover/leave/resize/null/structuredCursor"
+        "tests/stage2-perf.test.ts::WP3: idle ChartXY lazily defers overlay getContext(2d), still draws underlay axes, and handles hover/leave/resize/null/structuredCursor",
+        "tests/webgl-context-lifecycle.test.ts::standalone ChartXY and Chart3D call WEBGL_lose_context.loseContext on dispose while shared ChartXY does not"
       ]
     },
     {
@@ -37603,7 +37648,8 @@
       "signature": "12886f9d00055adf24c40579e22d31b2b45f2023f892954ffd5567beb60825f8",
       "status": "mapped",
       "scenarios": [
-        "tests/render-heatmap.test.ts::acknowledged heatmap patches upload their union once while hidden and whole-grid changes stay safe"
+        "tests/render-heatmap.test.ts::acknowledged heatmap patches upload their union once while hidden and whole-grid changes stay safe",
+        "tests/webgl-context-lifecycle.test.ts::Polar removeSeries releases only removed series cache while PolarHeatmapSeries redraw reuses its cached canvas"
       ]
     },
     {
@@ -42438,7 +42484,7 @@
       "paths": [
         "crychart:version"
       ],
-      "signature": "65ed202ae82823d019df597d04dee637c67c063369fd59441992b8c9589f8a38",
+      "signature": "da19443367b83f00936a3f29a900390c1f06c18512167932bbee18daeb65b937",
       "status": "mapped",
       "scenarios": [
         "tests/gallery-catalog.test.ts::gallery identity follows the native package and points to its local entry"
@@ -80436,6 +80482,378 @@
         {
           "file": "tests/viewport-culling.test.ts",
           "expression": "assert.equal(panned.revision,packet.revision)"
+        }
+      ]
+    },
+    "tests/webgl-context-lifecycle.test.ts::Chart3D constructor rolls back standalone WebGL2 context and preserves original error when DataRenderer3D fails": {
+      "file": "tests/webgl-context-lifecycle.test.ts",
+      "name": "Chart3D constructor rolls back standalone WebGL2 context and preserves original error when DataRenderer3D fails",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.throws(() => new Chart3D({ container: host }), /3D shader compilation failed/)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(gls.length, 1)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(gls[0]!.loseContextCalls, 1, \"Chart3D rollback must release its standalone WebGL2 context\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal((host as any).children.length, 0)"
+        }
+      ]
+    },
+    "tests/webgl-context-lifecycle.test.ts::ChartXY disposes borrowing sub-renderers before standalone DataRenderer calls loseContext and zeroes offscreen caches": {
+      "file": "tests/webgl-context-lifecycle.test.ts",
+      "name": "ChartXY disposes borrowing sub-renderers before standalone DataRenderer calls loseContext and zeroes offscreen caches",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.deepEqual(order, [\"heatmap.dispose\", \"spectrogram.dispose\", \"loseContext\"])"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(heatCanvas.width, 0)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(heatCanvas.height, 0)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(specCanvas.width, 0)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(specCanvas.height, 0)"
+        }
+      ]
+    },
+    "tests/webgl-context-lifecycle.test.ts::owned SharedWebGLContext shrinks backing canvas to 1x1 when last client unregisters while external canvas preserves size": {
+      "file": "tests/webgl-context-lifecycle.test.ts",
+      "name": "owned SharedWebGLContext shrinks backing canvas to 1x1 when last client unregisters while external canvas preserves size",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.ok(ownedCtx.getStats().backingWidth >= 640)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.ok(ownedCtx.getStats().backingHeight >= 480)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(ownedCtx.getChartCount(), 1)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(ownedCtx.getChartCount(), 0)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(ownedCtx.getStats().backingWidth, 1)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(ownedCtx.getStats().backingHeight, 1)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.ok(ownedCtx.getStats().backingWidth >= 500)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.ok(ownedCtx.getStats().backingHeight >= 300)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(externalFake.canvas.width, peakW)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(externalFake.canvas.height, peakH)"
+        }
+      ]
+    },
+    "tests/webgl-context-lifecycle.test.ts::Polar removeSeries releases only removed series cache while PolarHeatmapSeries redraw reuses its cached canvas": {
+      "file": "tests/webgl-context-lifecycle.test.ts",
+      "name": "Polar removeSeries releases only removed series cache while PolarHeatmapSeries redraw reuses its cached canvas",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.ok(firstCachedCanvas, \"Polar heatmap redraw must populate polarHeatCache\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(secondCachedCanvas, firstCachedCanvas, \"Polar heatmap redraw must reuse cached canvas instead of leaking a new one\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(firstCachedCanvas.width, 0)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(firstCachedCanvas.height, 0)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.ok((chart.canvas?.width ?? 0) > 0, \"removeSeries must not shrink chart main canvas\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(chart.canvas?.width, 0)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(chart.canvas?.height, 0)"
+        }
+      ]
+    },
+    "tests/webgl-context-lifecycle.test.ts::SharedWebGLContext lost on initial and cached acquire degrades ChartXY to canvas2d without Shader compilation failed and restores capabilities": {
+      "file": "tests/webgl-context-lifecycle.test.ts",
+      "name": "SharedWebGLContext lost on initial and cached acquire degrades ChartXY to canvas2d without Shader compilation failed and restores capabilities",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(initialCore.acquire(), null)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(initialCtx.isAvailable(), false)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(fallbackChart1.getRenderStats().backend, \"canvas2d\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(fallbackChart1.renderer?.sharedContext, undefined)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(initialCtx.getChartCount(), 0)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.throws( () => new ChartXY({ container: dom.makeContainer(400, 300), sharedContext: initialCtx, renderer: \"webgl2\" }), /WebGL2 renderer is unavailable/, )"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(initialCtx.isAvailable(), true)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(initialCtx.getStats().contextRestores, 1)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(restoredChart.getRenderStats().backend, \"webgl2\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(restoredChart.renderer?.sharedContext, initialCtx)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(liveChart.getRenderStats().backend, \"webgl2\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(lostEvents, 1, \"DataRenderer.onLost must dispatch crychartcontextlost on the chart canvas\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(sharedContextCore(cachedCtx).acquire(), null)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(fallbackChart2.getRenderStats().backend, \"canvas2d\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(fallbackChart2.renderer?.sharedContext, undefined)"
+        }
+      ]
+    },
+    "tests/webgl-context-lifecycle.test.ts::standalone ChartXY and Chart3D call WEBGL_lose_context.loseContext on dispose while shared ChartXY does not": {
+      "file": "tests/webgl-context-lifecycle.test.ts",
+      "name": "standalone ChartXY and Chart3D call WEBGL_lose_context.loseContext on dispose while shared ChartXY does not",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(sharedFake.getGL()!.loseContextCalls, 0)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(sharedFake.getGL()!.loseContextCalls, 0, \"disposing a shared chart must not lose the shared WebGL2 context\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(sharedChart.canvas?.width, 0)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(sharedChart.canvas?.height, 0)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(sharedChart.underlay?.width, 0)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(sharedChart.underlay?.height, 0)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(sharedChart.overlay?.width, 0)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(sharedChart.overlay?.height, 0)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(standaloneGLs.length, 1)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(standaloneGLs[0]!.loseContextCalls, 0)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(standaloneGLs[0]!.loseContextCalls, 1, \"standalone ChartXY must release its WebGL2 context on dispose\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(standaloneXY.canvas?.width, 0)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(standaloneXY.canvas?.height, 0)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(standaloneGLs[0]!.loseContextCalls, 1)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(standaloneGLs.length, 2)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(standaloneGLs[1]!.loseContextCalls, 0)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(standaloneGLs[1]!.loseContextCalls, 1, \"Chart3D must release its standalone WebGL2 context on dispose\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(chart3d.canvas?.width, 0)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(chart3d.canvas?.height, 0)"
+        }
+      ]
+    },
+    "tests/webgl-context-lifecycle.test.ts::standalone ChartXY swaps locked lost-WebGL2 canvas for a fresh Canvas2D canvas and throws cleanly if 2D fallback is also unavailable": {
+      "file": "tests/webgl-context-lifecycle.test.ts",
+      "name": "standalone ChartXY swaps locked lost-WebGL2 canvas for a fresh Canvas2D canvas and throws cleanly if 2D fallback is also unavailable",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(chart.getRenderStats().backend, \"canvas2d\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(chart.renderer?.hasCanvas2DContext, true)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(chart.renderer?.standaloneWebglLost, false)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.throws(() => new ChartXY({ container: host }), /Canvas2D fallback context is unavailable/)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal((host as any).children.length, 0)"
         }
       ]
     },

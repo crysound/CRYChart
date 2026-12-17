@@ -405,7 +405,7 @@ export class DataRendererSpectrogram {
       onContextRestored?: () => void;
     } = {},
   ) {
-    this.initialize();
+    this.lost = !this.initialize();
     const events = this.options.contextEvents ?? this.canvas;
     events.addEventListener("webglcontextlost", this.contextLost);
     events.addEventListener("webglcontextrestored", this.contextRestored);
@@ -446,21 +446,25 @@ export class DataRendererSpectrogram {
   };
 
   private contextRestored = (): void => {
-    if (this.disposed) return;
+    if (this.disposed || this.gl.isContextLost()) return;
     this.entries.clear();
     this.program = undefined;
     this.vao = undefined;
     this.stats.cachedTextures = 0;
     this.stats.cacheBytes = 0;
-    this.initialize();
-    this.lost = false;
-    this.stats.contextRestores += 1;
-    this.options.onContextRestored?.();
-    this.canvas.dispatchEvent(new Event("crychartcontextrestored"));
+    if (this.initialize()) {
+      this.lost = false;
+      this.stats.contextRestores += 1;
+      this.options.onContextRestored?.();
+      this.canvas.dispatchEvent(new Event("crychartcontextrestored"));
+    } else {
+      this.lost = true;
+    }
   };
 
-  private initialize(): void {
+  private initialize(): boolean {
     const gl = this.gl;
+    if (gl.isContextLost()) return false;
     const shaders: WebGLShader[] = [];
     let program: WebGLProgram | null = null;
     let vao: WebGLVertexArrayObject | null = null;
@@ -522,9 +526,11 @@ export class DataRendererSpectrogram {
       );
       this.program = program;
       this.vao = vao;
+      return true;
     } catch (error) {
       if (program) gl.deleteProgram(program);
       if (vao) gl.deleteVertexArray(vao);
+      if (gl.isContextLost()) return false;
       throw error;
     } finally {
       shaders.forEach((s) => gl.deleteShader(s));
@@ -561,7 +567,7 @@ export class DataRendererSpectrogram {
     this.stats.visibleTiles = 0;
     this.stats.lodDraws = 0;
     this.stats.skippedOversized = 0;
-    if (this.lost || this.gl.isContextLost()) {
+    if (this.lost || this.gl.isContextLost() || !this.program || !this.vao) {
       this.stats.renderTimeMs = performance.now() - started;
       return;
     }

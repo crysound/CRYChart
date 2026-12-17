@@ -142,7 +142,24 @@ export class SharedContextCore {
   private readonly onRestore = (): void => {
     this.baselineClean = false;
     this.contextRestores++;
+    if (this.gl && !this.gl.isContextLost()) {
+      this.readCapabilities(this.gl);
+    }
   };
+
+  private readCapabilities(gl: WebGL2RenderingContext): void {
+    const maxAttribs = gl.getParameter(gl.MAX_VERTEX_ATTRIBS);
+    this.maxVertexAttribs = typeof maxAttribs === "number" && maxAttribs > 0 ? maxAttribs : 0;
+    const maxRb = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
+    const maxVp = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
+    const rbLimit = typeof maxRb === "number" && maxRb > 0 ? maxRb : 0;
+    const vpLimit =
+      maxVp && typeof maxVp[0] === "number" && typeof maxVp[1] === "number" && maxVp[0] > 0 && maxVp[1] > 0
+        ? Math.min(maxVp[0], maxVp[1])
+        : 0;
+    this.maxBackingDimension =
+      rbLimit > 0 && vpLimit > 0 ? Math.min(rbLimit, vpLimit) : Math.max(rbLimit, vpLimit);
+  }
 
   constructor(options: SharedContextOptions | undefined) {
     if (options !== undefined && (typeof options !== "object" || options === null)) {
@@ -177,39 +194,32 @@ export class SharedContextCore {
   acquire(): WebGL2RenderingContext | null {
     this.baselineClean = false;
     if (this.disposed) return null;
-    if (this.attempted) return this.gl;
-    this.attempted = true;
-    if (!this.canvas) return null;
-    let gl: WebGL2RenderingContext | null = null;
-    try {
-      gl = this.canvas.getContext("webgl2", {
-        alpha: true,
-        antialias: this.antialias,
-        depth: false,
-        stencil: false,
-        premultipliedAlpha: true,
-        preserveDrawingBuffer: false,
-      });
-    } catch {
-      gl = null;
+    if (!this.attempted) {
+      this.attempted = true;
+      if (!this.canvas) return null;
+      let gl: WebGL2RenderingContext | null = null;
+      try {
+        gl = this.canvas.getContext("webgl2", {
+          alpha: true,
+          antialias: this.antialias,
+          depth: false,
+          stencil: false,
+          premultipliedAlpha: true,
+          preserveDrawingBuffer: false,
+        });
+      } catch {
+        gl = null;
+      }
+      if (gl) {
+        this.gl = gl;
+        if (!gl.isContextLost()) {
+          this.readCapabilities(gl);
+        }
+        this.canvas.addEventListener("webglcontextlost", this.onLost);
+        this.canvas.addEventListener("webglcontextrestored", this.onRestore);
+      }
     }
-    if (gl) {
-      this.gl = gl;
-      const maxAttribs = gl.getParameter(gl.MAX_VERTEX_ATTRIBS);
-      this.maxVertexAttribs = typeof maxAttribs === "number" && maxAttribs > 0 ? maxAttribs : 0;
-      const maxRb = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
-      const maxVp = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
-      const rbLimit = typeof maxRb === "number" && maxRb > 0 ? maxRb : 0;
-      const vpLimit =
-        maxVp && typeof maxVp[0] === "number" && typeof maxVp[1] === "number" && maxVp[0] > 0 && maxVp[1] > 0
-          ? Math.min(maxVp[0], maxVp[1])
-          : 0;
-      this.maxBackingDimension =
-        rbLimit > 0 && vpLimit > 0 ? Math.min(rbLimit, vpLimit) : Math.max(rbLimit, vpLimit);
-      this.canvas.addEventListener("webglcontextlost", this.onLost);
-      this.canvas.addEventListener("webglcontextrestored", this.onRestore);
-    }
-    return this.gl;
+    return this.gl && !this.gl.isContextLost() ? this.gl : null;
   }
 
   isAvailable(): boolean {
@@ -272,6 +282,12 @@ export class SharedContextCore {
     this.offscreenClients.delete(client);
     if (this.observedRoots.delete(client.root)) {
       this.observer?.unobserve(client.root);
+    }
+    if (this.clients.size === 0 && !this.disposed && this.ownsCanvas && this.canvas) {
+      this.pendingPresent = undefined;
+      this.baselineClean = false;
+      if (this.canvas.width > 1) this.canvas.width = 1;
+      if (this.canvas.height > 1) this.canvas.height = 1;
     }
   }
 

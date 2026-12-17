@@ -2,6 +2,14 @@
 
 All notable changes to `@crysound/crychart` are documented in this file.
 
+## [1.0.13] - 2026-12-17
+
+### Fixes & WebGL2 Resource Lifecycle
+- **Explicit standalone WebGL2 release (`DataRenderer`, `Chart3D`)**: Calls `WEBGL_lose_context.loseContext()` on owned (non-shared) WebGL2 contexts during `DataRenderer.dispose()` after sub-renderers dispose, and rolls back `Chart3D` constructor failures so standalone contexts do not accumulate and evict `SharedWebGLContext`.
+- **Synchronous canvas backing release (`ChartXY`, `Polar`, `SharedWebGLContext`)**: Resets `underlay`, `canvas`, `overlay`, and cached offscreen canvases (`heatCache`, `spectrogramCache`, `polarHeatCache`) to `0x0` on disposal/series removal, reuses `polarHeatCache` canvases across redraws, and shrinks owned `SharedWebGLContext` backing canvases to `1x1` when `getChartCount()` reaches `0`.
+- **Lost-context resilience without `"Shader compilation failed"` crashes (`SharedWebGLContext`, `DataRenderer`, `DataRendererHeatmap`, `DataRendererSpectrogram`, `DataRenderer3D`)**: Unifies lost-context checks across initial and cached `acquire()`, re-reads capabilities on `webglcontextrestored`, swaps locked lost-WebGL2 standalone canvases for a fresh Canvas2D canvas on `'auto'` mode, dispatches `crychartcontextlost` symmetrically with `crychartcontextrestored`, and guards sub-renderer construction/restore/3D lazy initialization against lost contexts.
+- **Line rendering fidelity**: Includes sharp-peak line collapse prevention and log-axis solid line coverage admission.
+
 ## [1.0.12] - 2026-12-12
 
 ### Fixes & Interaction
