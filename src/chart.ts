@@ -298,9 +298,13 @@ export class ChartXY {
         this.cssTextFonts=new CssTextFonts(root,()=>this.invalidate());
         this.cleanups.push(()=>this.cssTextFonts?.dispose());
       }
-      const underlay = document.createElement("canvas"),
-        data = document.createElement("canvas"),
-        overlay = document.createElement("canvas");
+      const releaseCanvasBacking = (canvas?: HTMLCanvasElement) => {
+        if (!canvas) return;
+        try { canvas.width = 0; canvas.height = 0; } catch {}
+      };
+      const underlay = document.createElement("canvas");
+      let data = document.createElement("canvas");
+      const overlay = document.createElement("canvas");
       for (const canvas of [underlay, data, overlay]) {
         canvas.style.cssText =
           "position:absolute;inset:0;width:100%;height:100%";
@@ -311,8 +315,33 @@ export class ChartXY {
       this.overlay = overlay;
       try {
         this.renderer = new DataRenderer(data, { antialias: options.antialias,renderer:options.renderer,lineCoverageUnion:options.experimentalLineCoverage===true,ownedCoverageFrame:options.experimentalOwnedCoverageFrame===true,gpuClipPolicy:this.gpuClipPolicy,sharedContext:options.sharedContext??undefined });
+        if (this.renderer.standaloneWebglLost) {
+          this.renderer.dispose();
+          const freshData = document.createElement("canvas");
+          freshData.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
+          data.replaceWith(freshData);
+          releaseCanvasBacking(data);
+          data = freshData;
+          this.canvas = freshData;
+          this.renderer = new DataRenderer(freshData, { antialias: options.antialias,renderer:'canvas2d',lineCoverageUnion:options.experimentalLineCoverage===true,ownedCoverageFrame:options.experimentalOwnedCoverageFrame===true,gpuClipPolicy:this.gpuClipPolicy });
+          if (!this.renderer.hasCanvas2DContext) {
+            throw new Error('CRYChart Canvas2D fallback context is unavailable');
+          }
+        } else if (
+          options.sharedContext &&
+          options.renderer !== "canvas2d" &&
+          this.renderer.backend === "canvas2d" &&
+          !this.renderer.hasCanvas2DContext
+        ) {
+          this.renderer.dispose();
+          throw new Error('CRYChart Canvas2D fallback context is unavailable');
+        }
       } catch (error) {
+        this.renderer?.dispose();
         this.cssTextFonts?.dispose();
+        releaseCanvasBacking(underlay);
+        releaseCanvasBacking(data);
+        releaseCanvasBacking(overlay);
         root.remove();
         throw error;
       }
@@ -565,16 +594,26 @@ export class ChartXY {
   getSeries() {
     return this.series.filter((s) => !s.disposed);
   }
+  protected onSeriesRemoved(_series: any): void {}
   removeSeries(series: any) {
     try {this.legend.removeSeries(series);} finally {
       const i = this.series.indexOf(series);
       if (i >= 0) this.series.splice(i, 1);
       const j = this.surfaceSeries.indexOf(series);
       if (j >= 0) this.surfaceSeries.splice(j, 1);
-      this.heatCache.delete(series.id);
-      this.spectrogramCache.delete(series.id);
+      const cachedHeat = this.heatCache.get(series.id);
+      if (cachedHeat) {
+        try { cachedHeat.canvas.width = 0; cachedHeat.canvas.height = 0; } catch {}
+        this.heatCache.delete(series.id);
+      }
+      const cachedSpectrogram = this.spectrogramCache.get(series.id);
+      if (cachedSpectrogram) {
+        try { cachedSpectrogram.canvas.width = 0; cachedSpectrogram.canvas.height = 0; } catch {}
+        this.spectrogramCache.delete(series.id);
+      }
       this.heatmapPalettes.delete(series.id);
       this.spectrogramRenderer?.releaseSeries(series.id);
+      this.onSeriesRemoved(series);
       this.invalidate();
     }
   }
@@ -2714,12 +2753,17 @@ export class ChartXY {
     this.customCursor=undefined;this.cursorFormatting=undefined;
     this.lastCursorClient=undefined;this.lastEmptyCursorClient=undefined;
     if(this.annotationDrag)finishAnnotationDrag(this.annotationDrag);this.annotationDrag=undefined;
-    cleanup(()=>this.renderer?.dispose());
     cleanup(()=>this.heatmapRenderer?.dispose());
     cleanup(()=>this.spectrogramRenderer?.dispose());
+    cleanup(()=>this.renderer?.dispose());
     this.heatmapPalettes.clear();
+    for (const cached of this.heatCache.values()) cleanup(() => { cached.canvas.width = 0; cached.canvas.height = 0; });
     this.heatCache.clear();
+    for (const cached of this.spectrogramCache.values()) cleanup(() => { cached.canvas.width = 0; cached.canvas.height = 0; });
     this.spectrogramCache.clear();
+    for (const canvas of [this.underlay, this.canvas, this.overlay]) {
+      if (canvas) cleanup(() => { canvas.width = 0; canvas.height = 0; });
+    }
     cleanup(()=>this.root?.remove());
     cleanup(()=>this.events.emit("dispose", { chart: this }));this.events.clear();
     cleanup(()=>this.publicEvents.dispose());
@@ -3034,7 +3078,7 @@ export class Polar extends ChartXY {
     const layout=this.getPolarLayout(),r=layout.plot,width=Math.ceil(r.width*this.dpr),height=Math.ceil(r.height*this.dpr),radius=r.width>0?layout.dataRadius*width/r.width:0,range=s.getRadialNodeRange(),inner=s.axisY.valueToFraction(range.start),outer=s.axisY.valueToFraction(range.end);
     if(!(radius>0)||width<1||height<1)return;
     const key=[s.revision,width,height,inner,outer,this.polarAngleOrigin,this.polarClockwise].join(':');let cached=this.polarHeatCache.get(s.id);
-    if(cached?.key!==key){const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const context=canvas.getContext('2d')!,image=context.createImageData(width,height),lut=s.palette?.getLUT?.();
+    if(cached?.key!==key){const canvas=cached?.canvas??document.createElement('canvas');canvas.width=width;canvas.height=height;const context=canvas.getContext('2d')!,image=context.createImageData(width,height),lut=s.palette?.getLUT?.();
       for(let y=0;y<height;y++)for(let x=0;x<width;x++){
         const dx=(x+.5-width/2)/radius,dy=(height/2-y-.5)/radius,length=Math.hypot(dx,dy);if(length>1)continue;
         const raw=(Math.atan2(dy,dx)-this.polarAngleOrigin*Math.PI/180)*(this.polarClockwise?-1:1),angular=((raw%(2*Math.PI)+2*Math.PI)%(2*Math.PI))/(2*Math.PI),value=s.sampleRenderedIntensity(angular*360,s.axisY.fractionToValue(length));if(!Number.isFinite(value))continue;
@@ -3042,7 +3086,14 @@ export class Polar extends ChartXY {
       }context.putImageData(image,0,0);cached={key,canvas};this.polarHeatCache.set(s.id,cached);
     }ctx.drawImage(cached.canvas,r.left,r.top,r.width,r.height);
   }
-  override dispose(){this.polarHeatCache?.clear();return super.dispose();}
+  protected override onSeriesRemoved(series: any): void {
+    const cached = this.polarHeatCache.get(series.id);
+    if (cached) {
+      try { cached.canvas.width = 0; cached.canvas.height = 0; } catch {}
+      this.polarHeatCache.delete(series.id);
+    }
+  }
+  override dispose(){for(const cached of this.polarHeatCache?.values()??[]){try{cached.canvas.width=0;cached.canvas.height=0;}catch{}}this.polarHeatCache?.clear();return super.dispose();}
 }
 export class Chart3D extends ChartXY {
   protected override usesWholeControl3DLayout(){return this.kind==='3d'&&this.cameraModel!=='legacy';}
@@ -3232,13 +3283,18 @@ export class Chart3D extends ChartXY {
   constructor(options: ChartOptions = {}) {
     if (options.sharedContext) throw new UnsupportedFeatureError('shared WebGL contexts for Chart3D');
     super({ ...options, sharedContext: null, antialias: options.antialias ?? true });
-    this.cameraModel=options.experimental3DCameraModel==='legacy'?'legacy':'world';
-    this.axesZ.push(new Axis(this, "z", options.defaultAxisZ));
-    this.coordsAxis.z=this.axesZ[0];
-    if (this.renderer?.gl && this.canvas)
-      this.gpu3d = new DataRenderer3D(this.renderer.gl, this.canvas);
-    this.layout();
-    this.invalidate();
+    try {
+      this.cameraModel=options.experimental3DCameraModel==='legacy'?'legacy':'world';
+      this.axesZ.push(new Axis(this, "z", options.defaultAxisZ));
+      this.coordsAxis.z=this.axesZ[0];
+      if (this.renderer?.gl && this.canvas)
+        this.gpu3d = new DataRenderer3D(this.renderer.gl, this.canvas);
+      this.layout();
+      this.invalidate();
+    } catch (error) {
+      try { super.dispose(); } catch {}
+      throw error;
+    }
   }
   /** Project full XYZ axis coordinates with the existing original GPU camera
    * model. This API-only repair does not change any draw or camera defaults. */

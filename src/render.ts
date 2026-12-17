@@ -208,6 +208,9 @@ export class DataRenderer {
     { buffer: WebGLBuffer; source: Float32Array; revision: number }
   >();
   private lost = false;
+  private disposed = false;
+  readonly standaloneWebglLost: boolean = false;
+  readonly hasCanvas2DContext: boolean = false;
   private iconPipeline?:{program:WebGLProgram;vao:WebGLVertexArrayObject;uniforms:Record<string,WebGLUniformLocation|null>};
   private readonly iconTextures=new Map<Icon,{texture:WebGLTexture;unsubscribe:()=>void}>();
   readonly sharedContext?: SharedWebGLContext;
@@ -228,35 +231,76 @@ export class DataRenderer {
     this.gpuClipPolicy=options.gpuClipPolicy??'legacy';
     let gl: WebGL2RenderingContext | null = null;
     let contextEvents: EventTarget = canvas;
+    let standaloneWebglLost = false;
     if(options.renderer!=='canvas2d'&&options.sharedContext){
       const core=sharedContextCore(options.sharedContext);
       gl=core.acquire();
-      if(gl&&core.canvas){this.sharedContext=options.sharedContext;contextEvents=core.canvas;}
+      if(gl&&!gl.isContextLost()&&core.canvas){this.sharedContext=options.sharedContext;contextEvents=core.canvas;}
+      else gl=null;
     }else try {
-      if(options.renderer!=='canvas2d')gl = canvas.getContext("webgl2", {
-        alpha: true,
-        antialias: options.antialias ?? false,
-        preserveDrawingBuffer: true,
-        premultipliedAlpha: true,
-      });
+      if(options.renderer!=='canvas2d'){
+        const candidate = canvas.getContext("webgl2", {
+          alpha: true,
+          antialias: options.antialias ?? false,
+          preserveDrawingBuffer: true,
+          premultipliedAlpha: true,
+        });
+        if (candidate?.isContextLost?.()) {
+          standaloneWebglLost = true;
+          gl = null;
+        } else {
+          gl = candidate;
+        }
+      }
     } catch {}
     if(options.renderer==='webgl2'&&!gl)throw new Error('CRYChart WebGL2 renderer is unavailable');
+    this.standaloneWebglLost = standaloneWebglLost;
     this.gl = gl;
     this.contextEvents = contextEvents;
     this.backend = gl ? "webgl2" : "canvas2d";
     if (gl) {
-      this.init(gl);
-      this.contextEvents.addEventListener("webglcontextlost", this.onLost);
-      this.contextEvents.addEventListener("webglcontextrestored", this.onRestore);
-    } else
+      let initDegraded = false;
+      try {
+        this.init(gl);
+      } catch (error) {
+        const lostDuringInit = Boolean(gl.isContextLost?.());
+        if (!this.sharedContext) {
+          try {
+            if (!lostDuringInit) gl.getExtension("WEBGL_lose_context")?.loseContext();
+          } catch {}
+        }
+        if (options.renderer !== "webgl2" && lostDuringInit) {
+          initDegraded = true;
+          this.gl = null;
+          this.backend = "canvas2d";
+          this.contextEvents = canvas;
+          if (this.sharedContext) {
+            this.sharedContext = undefined;
+            try {
+              this.ctx = canvas.getContext("2d");
+            } catch {}
+          } else {
+            this.standaloneWebglLost = true;
+          }
+        } else {
+          throw error;
+        }
+      }
+      if (!initDegraded) {
+        this.contextEvents.addEventListener("webglcontextlost", this.onLost);
+        this.contextEvents.addEventListener("webglcontextrestored", this.onRestore);
+      }
+    } else if (!standaloneWebglLost)
       try {
         this.ctx = canvas.getContext("2d");
       } catch {}
+    this.hasCanvas2DContext = this.ctx !== null;
   }
   private onLost = (e: Event) => {
     e.preventDefault();
     this.lost = true;
     this.clearIcons(false);
+    this.canvas.dispatchEvent(new Event("crychartcontextlost"));
   };
   private clearIcons(remove:boolean):void {
     const gl=this.gl;
@@ -322,14 +366,21 @@ export class DataRenderer {
     }finally{gl.bindVertexArray(oldVAO);gl.bindBuffer(gl.ARRAY_BUFFER,oldBuffer);gl.useProgram(oldProgram);gl.bindTexture(gl.TEXTURE_2D,oldTexture);gl.bindSampler(0,oldSampler);gl.activeTexture(oldActive);}
   }
   private onRestore = () => {
-    if (this.gl) {
-      this.buffers.clear();
-      this.attributeBuffers.clear();
+    if (this.disposed || !this.gl || this.gl.isContextLost()) return;
+    this.buffers.clear();
+    this.attributeBuffers.clear();
+    try {
       this.init(this.gl);
       this.lineStrip?.restoreContext();
-      this.lost = false;
-      this.canvas.dispatchEvent(new Event("crychartcontextrestored"));
+    } catch (error) {
+      if (this.gl.isContextLost()) {
+        this.lost = true;
+        return;
+      }
+      throw error;
     }
+    this.lost = false;
+    this.canvas.dispatchEvent(new Event("crychartcontextrestored"));
   };
   private init(gl: WebGL2RenderingContext) {
     const allocated: WebGLShader[] = [];
@@ -872,6 +923,8 @@ export class DataRenderer {
     ctx.restore();
   }
   dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
     this.clearIcons(true);
     this.lineStrip?.dispose();
     if (this.gl) {
@@ -887,6 +940,13 @@ export class DataRenderer {
     }
     this.contextEvents.removeEventListener("webglcontextlost", this.onLost);
     this.contextEvents.removeEventListener("webglcontextrestored", this.onRestore);
+    if (this.gl && !this.sharedContext) {
+      try {
+        if (!this.gl.isContextLost()) {
+          this.gl.getExtension("WEBGL_lose_context")?.loseContext();
+        }
+      } catch {}
+    }
   }
 }
 

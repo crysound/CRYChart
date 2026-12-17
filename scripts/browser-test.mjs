@@ -837,6 +837,77 @@ try {
       });
       scrollLc.dispose();
 
+      // Lost-context Canvas2D fallback regression in real browser:
+      // 1) Shared context lost -> new ChartXY degrades cleanly to canvas2d with real non-transparent pixels (no Shader compilation failed).
+      root.replaceChildren();
+      const lostSharedCanvas = document.createElement("canvas");
+      const lostSharedCtx = new lib.SharedWebGLContext({ canvas: lostSharedCanvas });
+      const lostSharedGl = origGetContext.call(lostSharedCanvas, "webgl2");
+      const lostSharedExt = lostSharedGl.getExtension("WEBGL_lose_context");
+      lostSharedCtx.isAvailable();
+      lostSharedExt.loseContext();
+      await waitUntil(() => !lostSharedCtx.isAvailable());
+      const sharedFallbackBox = document.createElement("div");
+      sharedFallbackBox.style.cssText = "width:320px;height:180px;";
+      root.append(sharedFallbackBox);
+      const sharedFallbackChart = new lib.ChartXY({ container: sharedFallbackBox, sharedContext: lostSharedCtx });
+      sharedFallbackChart.getDefaultAxisX().setInterval({ start: 0, end: 10, stopAxisAfter: true });
+      sharedFallbackChart.getDefaultAxisY().setInterval({ start: 0, end: 10, stopAxisAfter: true });
+      const sharedFallbackSeries = sharedFallbackChart.addLineSeries();
+      sharedFallbackSeries.setStrokeStyle(
+        new lib.SolidLine({ fillStyle: new lib.SolidFill({ color: RED }), thickness: 6 }),
+      );
+      sharedFallbackSeries.appendSamples({ x: [0, 5, 10], y: [5, 5, 5] });
+      sharedFallbackChart.renderNow();
+      const sharedFallbackResult = {
+        backend: sharedFallbackChart.getRenderStats().backend,
+        registeredCharts: lostSharedCtx.getChartCount(),
+        redPixels: sampleMatches(sharedFallbackChart, isRed),
+      };
+      sharedFallbackChart.dispose();
+      lostSharedCtx.dispose();
+
+      // 2) Standalone locked lost-WebGL2 canvas -> ChartXY swaps in a mounted fresh canvas and paints non-transparent Canvas2D pixels.
+      const standaloneBox = document.createElement("div");
+      standaloneBox.style.cssText = "width:320px;height:180px;";
+      root.append(standaloneBox);
+      let firstLockedCanvas = null;
+      HTMLCanvasElement.prototype.getContext = function (type, attrs) {
+        if (type === "webgl2" && !firstLockedCanvas) {
+          firstLockedCanvas = this;
+          const glCtx = origGetContext.call(this, type, attrs);
+          if (glCtx) {
+            const origLost = glCtx.isContextLost.bind(glCtx);
+            glCtx.isContextLost = () => true;
+            void origLost;
+          }
+          return glCtx;
+        }
+        return origGetContext.call(this, type, attrs);
+      };
+      let standaloneFallbackChart;
+      try {
+        standaloneFallbackChart = new lib.ChartXY({ container: standaloneBox });
+      } finally {
+        HTMLCanvasElement.prototype.getContext = origGetContext;
+      }
+      standaloneFallbackChart.getDefaultAxisX().setInterval({ start: 0, end: 10, stopAxisAfter: true });
+      standaloneFallbackChart.getDefaultAxisY().setInterval({ start: 0, end: 10, stopAxisAfter: true });
+      const standaloneFallbackSeries = standaloneFallbackChart.addLineSeries();
+      standaloneFallbackSeries.setStrokeStyle(
+        new lib.SolidLine({ fillStyle: new lib.SolidFill({ color: RED }), thickness: 6 }),
+      );
+      standaloneFallbackSeries.appendSamples({ x: [0, 5, 10], y: [5, 5, 5] });
+      standaloneFallbackChart.renderNow();
+      const standaloneFallbackResult = {
+        backend: standaloneFallbackChart.getRenderStats().backend,
+        canvasReplaced: Boolean(firstLockedCanvas && standaloneFallbackChart.canvas !== firstLockedCanvas),
+        newCanvasMounted: Boolean(standaloneFallbackChart.canvas && standaloneBox.contains(standaloneFallbackChart.canvas)),
+        oldCanvasDetached: Boolean(firstLockedCanvas && !standaloneBox.contains(firstLockedCanvas)),
+        redPixels: sampleMatches(standaloneFallbackChart, isRed),
+      };
+      standaloneFallbackChart.dispose();
+
       return {
         webgl2CallsAfterCreate,
         initialRedMin: Math.min(...initialRedMatches.map((x) => x.matches)),
@@ -854,6 +925,8 @@ try {
         scrollRestoredObserved,
         topOffscreenRendersAfterRestore,
         topResumedInOneFrame,
+        sharedFallbackResult,
+        standaloneFallbackResult,
       };
     } finally {
       HTMLCanvasElement.prototype.getContext = origGetContext;
@@ -887,8 +960,16 @@ try {
   assert.equal(sharedResult.topResumedInOneFrame.resumed, true);
   assert.ok(sharedResult.topResumedInOneFrame.green0 > 0);
   assert.ok(sharedResult.topResumedInOneFrame.green1 > 0);
+  assert.equal(sharedResult.sharedFallbackResult.backend, "canvas2d");
+  assert.equal(sharedResult.sharedFallbackResult.registeredCharts, 0);
+  assert.ok(sharedResult.sharedFallbackResult.redPixels > 0, "lost sharedContext fallback chart must paint visible Canvas2D pixels");
+  assert.equal(sharedResult.standaloneFallbackResult.backend, "canvas2d");
+  assert.equal(sharedResult.standaloneFallbackResult.canvasReplaced, true);
+  assert.equal(sharedResult.standaloneFallbackResult.newCanvasMounted, true);
+  assert.equal(sharedResult.standaloneFallbackResult.oldCanvasDetached, true);
+  assert.ok(sharedResult.standaloneFallbackResult.redPixels > 0, "standalone locked lost-WebGL2 fallback chart must paint visible Canvas2D pixels");
   evidence.checks.push(
-    "SharedWebGLContext renders 50 mixed charts with 1 WebGL2 context, restores all 50 with fresh pixels, and culls offscreen charts",
+    "SharedWebGLContext renders 50 mixed charts with 1 WebGL2 context, restores all 50 with fresh pixels, culls offscreen charts, and degrades cleanly to visible Canvas2D pixels on lost shared or standalone WebGL2 contexts",
   );
   evidence.environment.sharedWebGL = sharedResult;
   await showStep(

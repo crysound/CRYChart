@@ -221,7 +221,7 @@ export class DataRendererHeatmap {
   private disposed = false;
 
   constructor(readonly gl: WebGL2RenderingContext, readonly canvas: HTMLCanvasElement, readonly options: {clipPolicy?: GpuClipPolicy; contextEvents?: EventTarget} = {}) {
-    this.initialize();
+    this.lost = !this.initialize();
     const events = this.options.contextEvents ?? this.canvas;
     events.addEventListener('webglcontextlost', this.contextLost);
     events.addEventListener('webglcontextrestored', this.contextRestored);
@@ -234,15 +234,21 @@ export class DataRendererHeatmap {
 
   private contextLost = (event: Event): void => {event.preventDefault(); this.lost = true;};
   private contextRestored = (): void => {
-    if (this.disposed) return;
+    if (this.disposed || this.gl.isContextLost()) return;
     this.entries.clear(); this.program = undefined; this.vao = undefined;
     this.stats.cachedTextures = 0; this.stats.cacheBytes = 0;
-    this.initialize(); this.lost = false; this.stats.contextRestores++;
-    this.canvas.dispatchEvent(new Event('crychartcontextrestored'));
+    if (this.initialize()) {
+      this.lost = false; this.stats.contextRestores++;
+      this.canvas.dispatchEvent(new Event('crychartcontextrestored'));
+    } else {
+      this.lost = true;
+    }
   };
 
-  private initialize(): void {
-    const gl = this.gl, shaders: WebGLShader[] = [];
+  private initialize(): boolean {
+    const gl = this.gl;
+    if (gl.isContextLost()) return false;
+    const shaders: WebGLShader[] = [];
     let program: WebGLProgram | null = null, vao: WebGLVertexArrayObject | null = null;
     try {
       const shader = (type: number, source: string) => {
@@ -259,15 +265,18 @@ export class DataRendererHeatmap {
       this.maxTextureSize = gl.getParameter(gl.MAX_TEXTURE_SIZE);
       this.uniforms = Object.fromEntries(['extent', 'values', 'palette','stops','exactPalette','paletteLinear','stopCount', 'dimensions', 'offset', 'range', 'paletteSize','bilinear','wireframeWidth','wireframeColor','polar','polarNodeSampling','polarCoordinates','polarScale'].map(name => [name, gl.getUniformLocation(program!, `u_${name}`)]));
       this.program = program; this.vao = vao;
+      return true;
     } catch (error) {
-      if (program) gl.deleteProgram(program); if (vao) gl.deleteVertexArray(vao); throw error;
+      if (program) gl.deleteProgram(program); if (vao) gl.deleteVertexArray(vao);
+      if (gl.isContextLost()) return false;
+      throw error;
     } finally {shaders.forEach(shader => gl.deleteShader(shader));}
   }
 
   render(packets: readonly DrawPacketHeatmap[], rect: Rect, dpr: number, options: HeatmapRenderOptions = {}): void {
     if (this.disposed) throw new Error('DataRendererHeatmap is disposed');
     const started = performance.now(); this.stats.frames++; this.stats.drawCalls = 0; this.stats.cells = 0;
-    if (this.lost || this.gl.isContextLost()) {this.stats.renderTimeMs = performance.now() - started; return;}
+    if (this.lost || this.gl.isContextLost() || !this.program || !this.vao) {this.stats.renderTimeMs = performance.now() - started; return;}
     if (![rect.left, rect.top, rect.width, rect.height, dpr].every(Number.isFinite) || rect.width <= 0 || rect.height <= 0 || dpr <= 0) throw new RangeError('Heatmap viewport and DPR must be positive and finite');
     // Validate before changing shared GL state or allocating any texture.
     packets.forEach(packet => this.validate(packet));
