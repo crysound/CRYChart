@@ -1,6 +1,6 @@
 import {DataSetXY, type DataColumnRuns} from './core/data.js';
 import type {Interval} from './contracts.js';
-import {boundsFromRuns} from './data-runs.js';
+import {boundsFromRuns, positiveBoundsFromRuns} from './data-runs.js';
 import {getColumnOrder} from './data-order.js';
 import {PagedColumnCursor} from './core/paged-columns.js';
 
@@ -66,7 +66,7 @@ interface State {
   affineEndpointReads: number; lastAffineEndpointReads: number;
   cacheHits: number; rebuilds: number; updates: number;
 }
-interface DataSetCache {columns: Map<string, State>; epoch: number;}
+interface DataSetCache {columns: Map<string, State>; positiveColumns?: Map<string, State>; epoch: number;}
 const caches = new WeakMap<DataSetXY, DataSetCache>();
 
 function clearComputed(state: State): void {
@@ -90,10 +90,11 @@ function dataSetCache(dataSet: DataSetXY): DataSetCache {
     const owned = cache;
     // No data arrays or data-set reference are captured. The weak key owns this cache.
     dataSet.onChange(current => {
-      if (current.isDisposed()) { owned.columns.clear(); caches.delete(current); return; }
+      if (current.isDisposed()) { owned.columns.clear(); owned.positiveColumns?.clear(); caches.delete(current); return; }
       const epoch = current.getContentEpoch();
       if (epoch !== owned.epoch) {
         for (const state of owned.columns.values()) clearComputed(state);
+        if (owned.positiveColumns) for (const state of owned.positiveColumns.values()) clearComputed(state);
         owned.epoch = epoch;
       }
     });
@@ -101,7 +102,7 @@ function dataSetCache(dataSet: DataSetXY): DataSetCache {
   return cache;
 }
 
-function readStoredRange(view: Extract<DataColumnRuns, {kind: 'dense'|'paged'}>, start: number, end: number, state: State, seed?: Summary): Summary {
+function readStoredRange(view: Extract<DataColumnRuns, {kind: 'dense'|'paged'}>, start: number, end: number, state: State, seed?: Summary, positiveOnly = false): Summary {
   const reuse = seed && seed.start === start && seed.end <= end;
   const scanStart = reuse ? seed.end : start;
   let min = reuse ? seed.min : Infinity, max = reuse ? seed.max : -Infinity;
@@ -111,7 +112,7 @@ function readStoredRange(view: Extract<DataColumnRuns, {kind: 'dense'|'paged'}>,
       const values = cursor.values, stop = cursor.offset + Math.min(cursor.length, end - cursor.absoluteIndex);
       for (let i = cursor.offset; i < stop; i++) {
         const value = values[i]!;
-        if (Number.isFinite(value)) {
+        if (Number.isFinite(value) && (!positiveOnly || value > 0)) {
           if (value < min || (value === 0 && min === 0 && Object.is(value, -0))) min = value;
           if (value > max || (value === 0 && max === 0 && Object.is(value, 0))) max = value;
         }
@@ -125,7 +126,7 @@ function readStoredRange(view: Extract<DataColumnRuns, {kind: 'dense'|'paged'}>,
       const from = Math.max(0, scanStart - absolute), to = Math.min(values.length, end - absolute);
       for (let i = from; i < to; i++) {
         const value = values[i]!;
-        if (Number.isFinite(value)) {
+        if (Number.isFinite(value) && (!positiveOnly || value > 0)) {
           // Match Math.min/max's signed-zero ties without doing both full
           // extrema operations for every ordinary, already bounded sample.
           if (value < min || (value === 0 && min === 0 && Object.is(value, -0))) min = value;
@@ -138,6 +139,35 @@ function readStoredRange(view: Extract<DataColumnRuns, {kind: 'dense'|'paged'}>,
   }
   state.scannedSamples += end - scanStart; state.lastScannedSamples += end - scanStart;
   return {start, end, min, max};
+}
+
+function updateStoredBounds(view: Extract<DataColumnRuns, {kind: 'dense'|'paged'}>, first: number, end: number, state: State, positiveOnly: boolean): void {
+  if (first === end) {
+    state.head = undefined; state.tail = undefined; state.result = undefined;
+    state.minima.clear(); state.maxima.clear(); state.processedFullEnd = Math.floor(end / DATA_BOUNDS_BLOCK_SIZE);
+    return;
+  }
+  const fullFirst = Math.ceil(first / DATA_BOUNDS_BLOCK_SIZE), fullEnd = Math.floor(end / DATA_BOUNDS_BLOCK_SIZE);
+  const previousHead = state.head, previousTail = state.tail;
+  state.minima.expire(fullFirst); state.maxima.expire(fullFirst);
+  for (let block = Math.max(fullFirst, state.processedFullEnd); block < fullEnd; block++) {
+    const start = block * DATA_BOUNDS_BLOCK_SIZE, stop = start + DATA_BOUNDS_BLOCK_SIZE;
+    const summary = readStoredRange(view, start, stop, state, previousTail, positiveOnly);
+    state.minima.add(block, summary.min); state.maxima.add(block, summary.max);
+    state.fullBlockBuilds++; state.lastFullBlockBuilds++;
+  }
+  state.processedFullEnd = fullEnd;
+  state.head = first % DATA_BOUNDS_BLOCK_SIZE
+    ? readStoredRange(view, first, Math.min(end, fullFirst * DATA_BOUNDS_BLOCK_SIZE), state,
+      previousHead?.start === first ? previousHead : previousTail, positiveOnly)
+    : undefined;
+  const tailStart = fullEnd * DATA_BOUNDS_BLOCK_SIZE;
+  state.tail = end % DATA_BOUNDS_BLOCK_SIZE && tailStart >= first && (!state.head || tailStart >= state.head.end)
+    ? readStoredRange(view, tailStart, end, state, previousTail?.start === tailStart ? previousTail : previousHead, positiveOnly)
+    : undefined;
+  const min = Math.min(state.minima.value, state.head?.min ?? Infinity, state.tail?.min ?? Infinity);
+  const max = Math.max(state.maxima.value, state.head?.max ?? -Infinity, state.tail?.max ?? -Infinity);
+  state.result = min === Infinity ? undefined : {start: min, end: max};
 }
 
 /** Exact finite bounds of retained samples. Dense columns scan each completed block
@@ -179,31 +209,63 @@ export function getColumnBounds(dataSet: DataSetXY, name: string): Interval | un
       state.lastAffineRunVisits = view.runs.length - view.runStart;
       state.affineRunVisits += state.lastAffineRunVisits;
     }
-  } else if (first === end) {
-    state.head = undefined; state.tail = undefined; state.result = undefined;
-    state.minima.clear(); state.maxima.clear(); state.processedFullEnd = Math.floor(end / DATA_BOUNDS_BLOCK_SIZE);
   } else {
-    const fullFirst = Math.ceil(first / DATA_BOUNDS_BLOCK_SIZE), fullEnd = Math.floor(end / DATA_BOUNDS_BLOCK_SIZE);
-    const previousHead = state.head, previousTail = state.tail;
-    state.minima.expire(fullFirst); state.maxima.expire(fullFirst);
-    for (let block = Math.max(fullFirst, state.processedFullEnd); block < fullEnd; block++) {
-      const start = block * DATA_BOUNDS_BLOCK_SIZE, stop = start + DATA_BOUNDS_BLOCK_SIZE;
-      const summary = readStoredRange(view, start, stop, state, previousTail);
-      state.minima.add(block, summary.min); state.maxima.add(block, summary.max);
-      state.fullBlockBuilds++; state.lastFullBlockBuilds++;
+    updateStoredBounds(view, first, end, state, false);
+  }
+  state.epoch = epoch; state.revision = dataSet.revision; state.first = first; state.end = end; state.kind = view.kind;
+  return state.result && {...state.result};
+}
+
+/** Exact finite strictly-positive (`> 0`) bounds of retained samples for logarithmic axes.
+ * Uses a lazy cache isolated from `getColumnBounds` so linear axes incur zero overhead.
+ */
+export function getColumnPositiveBounds(dataSet: DataSetXY, name: string): Interval | undefined {
+  if (!(dataSet.hasColumn?.(name) ?? Object.prototype.hasOwnProperty.call(dataSet.schema, name))) throw new RangeError(`Unknown data column: ${name}`);
+  if (dataSet.isDisposed()) return undefined;
+  const cache = dataSetCache(dataSet);
+  cache.positiveColumns ??= new Map();
+  let state = cache.positiveColumns.get(name);
+  if (!state) { state = createState(); cache.positiveColumns.set(name, state); }
+  state.lastScannedSamples = 0; state.lastFullBlockBuilds = 0; state.lastAffineRunVisits = 0; state.lastAffineEndpointReads = 0;
+  const epoch = dataSet.getContentEpoch(), end = dataSet.getNextSampleIndex(), first = end - dataSet.getSampleCount();
+  if (state.epoch === epoch && state.first === first && state.end === end) {
+    state.revision = dataSet.revision; state.cacheHits++;
+    return state.result && {...state.result};
+  }
+  const view = dataSet.getColumnRuns(name);
+  if (state.epoch !== epoch || state.kind !== view.kind || first < state.first || end < state.end) {
+    clearComputed(state); state.rebuilds++;
+  }
+  state.updates++;
+  if (view.kind === 'affine') {
+    const order = getColumnOrder(dataSet, name);
+    if (view.count === 0) {
+      state.result = undefined;
+    } else if (order.finite && order.monotonic) {
+      const start = dataSet.getValue(name, 0)!, stop = dataSet.getValue(name, view.count - 1)!;
+      state.affineEndpointReads += 2; state.lastAffineEndpointReads = 2;
+      if (start > 0) {
+        state.result = {start, end: stop};
+      } else if (!(stop > 0)) {
+        state.result = undefined;
+      } else {
+        let left = 0, right = view.count - 1;
+        while (left < right) {
+          const middle = left + Math.floor((right - left) / 2);
+          state.affineEndpointReads++; state.lastAffineEndpointReads++;
+          if (dataSet.getValue(name, middle)! > 0) right = middle;
+          else left = middle + 1;
+        }
+        state.affineEndpointReads++; state.lastAffineEndpointReads++;
+        state.result = {start: dataSet.getValue(name, left)!, end: stop};
+      }
+    } else {
+      state.result = positiveBoundsFromRuns(view);
+      state.lastAffineRunVisits = view.runs.length - view.runStart;
+      state.affineRunVisits += state.lastAffineRunVisits;
     }
-    state.processedFullEnd = fullEnd;
-    state.head = first % DATA_BOUNDS_BLOCK_SIZE
-      ? readStoredRange(view, first, Math.min(end, fullFirst * DATA_BOUNDS_BLOCK_SIZE), state,
-        previousHead?.start === first ? previousHead : previousTail)
-      : undefined;
-    const tailStart = fullEnd * DATA_BOUNDS_BLOCK_SIZE;
-    state.tail = end % DATA_BOUNDS_BLOCK_SIZE && tailStart >= first && (!state.head || tailStart >= state.head.end)
-      ? readStoredRange(view, tailStart, end, state, previousTail?.start === tailStart ? previousTail : previousHead)
-      : undefined;
-    const min = Math.min(state.minima.value, state.head?.min ?? Infinity, state.tail?.min ?? Infinity);
-    const max = Math.max(state.maxima.value, state.head?.max ?? -Infinity, state.tail?.max ?? -Infinity);
-    state.result = min === Infinity ? undefined : {start: min, end: max};
+  } else {
+    updateStoredBounds(view, first, end, state, true);
   }
   state.epoch = epoch; state.revision = dataSet.revision; state.first = first; state.end = end; state.kind = view.kind;
   return state.result && {...state.result};
@@ -223,4 +285,88 @@ export function getColumnBoundsStats(dataSet: DataSetXY, name: string): ColumnBo
     fullBlocksInWindow: state.kind === 'dense' || state.kind === 'paged' ? Math.max(0, Math.floor(state.end / DATA_BOUNDS_BLOCK_SIZE) - Math.ceil(state.first / DATA_BOUNDS_BLOCK_SIZE)) : 0,
     cachedExtremaEntries: state.minima.size + state.maxima.size,
     retainedExtremaEntries: state.minima.storedSize + state.maxima.storedSize};
+}
+
+interface VisibleFitCache {
+  data: DataSetXY; epoch: number; valueKey: string; filterKey: string; positiveOnly: boolean;
+  first: number; end: number; low: number; high: number; computed: boolean; result?: Interval;
+  blocks: Map<number, Interval | undefined>;
+}
+const visibleFitCaches = new WeakMap<object, VisibleFitCache>();
+
+export function invalidateVisibleFitCache(owner: object, currentEpoch?: number): void {
+  if (currentEpoch === undefined) { visibleFitCaches.delete(owner); return; }
+  const cache = visibleFitCaches.get(owner);
+  if (cache && cache.epoch !== currentEpoch) visibleFitCaches.delete(owner);
+}
+
+/** Internal sample-domain fit query for a series column constrained by the paired axis interval. */
+export function getColumnBoundsWithinOtherAxis(
+  owner: object,
+  data: DataSetXY,
+  valueKey: string | undefined,
+  filterKey: string | undefined,
+  range: Interval,
+  positiveOnly = false,
+): Interval | undefined {
+  const count = data.getSampleCount();
+  if (!count || !valueKey || !filterKey || !data.hasColumn(valueKey) || !data.hasColumn(filterKey)) return undefined;
+  const epoch = data.getContentEpoch(), end = data.getNextSampleIndex(), first = end - count;
+  const low = Math.min(range.start, range.end), high = Math.max(range.start, range.end);
+  let cache = visibleFitCaches.get(owner);
+  if (!cache || cache.data !== data || cache.epoch !== epoch || cache.valueKey !== valueKey || cache.filterKey !== filterKey || cache.positiveOnly !== positiveOnly) {
+    cache = {data, epoch, valueKey, filterKey, positiveOnly, first: -1, end: -1, low: NaN, high: NaN, computed: false, blocks: new Map()};
+    visibleFitCaches.set(owner, cache);
+  }
+  if (cache.computed && cache.first === first && cache.end === end && cache.low === low && cache.high === high) return cache.result && {...cache.result};
+  let min = Infinity, max = -Infinity;
+  const take = (value: number | undefined) => {
+    if (value !== undefined && Number.isFinite(value) && (!positiveOnly || value > 0)) {
+      min = Math.min(min, value); max = Math.max(max, value);
+    }
+  };
+  const order = getColumnOrder(data, filterKey);
+  if (order.finite && order.monotonic) {
+    const bound = (target: number, upper: boolean) => {
+      let a = 0, b = count;
+      while (a < b) {
+        const m = a + Math.floor((b - a) / 2), v = data.getValue(filterKey, m)!;
+        if (v < target || (upper && v === target)) a = m + 1;
+        else b = m;
+      }
+      return a;
+    };
+    let from = first + bound(low, false), to = first + bound(high, true);
+    const size = 1024, firstFull = Math.ceil(first / size);
+    for (const block of cache.blocks.keys()) if (block < firstFull) cache.blocks.delete(block);
+    while (from < to) {
+      const block = Math.floor(from / size), stop = Math.min(to, (block + 1) * size);
+      if (from === block * size && stop === (block + 1) * size) {
+        if (!cache.blocks.has(block)) {
+          let lo = Infinity, hi = -Infinity;
+          for (let i = from; i < stop; i++) {
+            const value = data.getValue(valueKey, i - first);
+            if (value !== undefined && Number.isFinite(value) && (!positiveOnly || value > 0)) {
+              lo = Math.min(lo, value); hi = Math.max(hi, value);
+            }
+          }
+          cache.blocks.set(block, lo === Infinity ? undefined : {start: lo, end: hi});
+        }
+        const bounds = cache.blocks.get(block);
+        if (bounds) { take(bounds.start); take(bounds.end); }
+      } else for (let i = from; i < stop; i++) take(data.getValue(valueKey, i - first));
+      from = stop;
+    }
+  } else {
+    // Unordered/NaN filters require the exact finite pair predicate. Unchanged
+    // data and range still reuse the result above; no sorted shadow source exists.
+    cache.blocks.clear();
+    for (let i = 0; i < count; i++) {
+      const value = data.getValue(filterKey, i);
+      if (value !== undefined && Number.isFinite(value) && value >= low && value <= high) take(data.getValue(valueKey, i));
+    }
+  }
+  cache.first = first; cache.end = end; cache.low = low; cache.high = high; cache.computed = true;
+  cache.result = min === Infinity ? undefined : {start: min, end: max};
+  return cache.result && {...cache.result};
 }

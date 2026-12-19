@@ -33,7 +33,7 @@ import { dashPattern, splinePositions } from "./stroke-geometry.js";
 import { colorMappedLine, writeColor } from "./series-attributes.js";
 import {domainForStack} from './axis-layout.js';
 import {firstRunValue,projectXYRuns} from './data-runs.js';
-import {getColumnBounds} from './data-bounds.js';
+import {getColumnBounds,getColumnBoundsWithinOtherAxis,invalidateVisibleFitCache} from './data-bounds.js';
 import {getColumnOrder} from './data-order.js';
 import {HeatmapStream,type HeatmapCleaning,type HeatmapStreamUpdate} from './heatmap-stream.js';
 import {LineBlockCache,type LineBlockResult} from './line-block-cache.js';
@@ -86,11 +86,6 @@ interface SeriesReadBackResult {
   rotations?: NumericArray;
   /** Legacy Core alias; nonenumerable so native consumers receive flat fields. */
   readonly data: Record<string, NumericArray>;
-}
-interface VisibleFitCache {
-  data:DataSetXY;epoch:number;valueKey:string;filterKey:string;
-  first:number;end:number;low:number;high:number;computed:boolean;result?:Interval;
-  blocks:Map<number,Interval|undefined>;
 }
 function retainDataSet(data:DataSetXY,owned=false){
   if(data.isDisposed())throw new Error('Cannot bind a disposed data set');
@@ -162,7 +157,6 @@ export class PointLineAreaSeries {
   pointShape: any = 1;
   pointRotation = 0;
   private colorShadingStyle: ColorShadingStyle | undefined;
-  private visibleFitCache:VisibleFitCache|undefined;
   private highlightOnHover=false;
   private curvePreprocessing:{type:'spline';resolution:0}|undefined;
   areaBaseline = 0;
@@ -250,7 +244,7 @@ export class PointLineAreaSeries {
     this.individualValue = !!options.individualPointValueEnabled;
   }
   protected changed() {
-    if(this.visibleFitCache&&this.visibleFitCache.epoch!==this.dataSet.getContentEpoch())this.visibleFitCache=undefined;
+    invalidateVisibleFitCache(this,this.dataSet.getContentEpoch());
     if(this.dataSet.getSampleCount()===0){
       this.resetLineDisplayCache();
       this.lineBlocks?.clear();this.lineBlockResult=undefined;
@@ -776,7 +770,7 @@ export class PointLineAreaSeries {
     if (!this.disposed) {
       this.disposed = true;this.componentHighlight.cancel();
       this.seriesCursorFormatting=undefined;this.cursorFormatter=undefined;
-      this.visibleFitCache=undefined;
+      invalidateVisibleFitCache(this);
       const failures:unknown[]=[],cleanup=(action:()=>unknown)=>{try{action();}catch(error){failures.push(error);}};
       cleanup(()=>this.dataSet.offChange(this.changeToken));
       cleanup(()=>this.events.clear());
@@ -804,42 +798,7 @@ export class PointLineAreaSeries {
   }
   /** Internal sample-domain fit query. No source columns or readBack copies are materialized. */
   boundsWithinOtherAxis(dimension:'x'|'y',range:Interval):Interval|undefined{
-    const data=this.dataSet,count=data.getSampleCount(),valueKey=this.mapping[dimension],filterKey=this.mapping[dimension==='x'?'y':'x'];
-    if(!count||!valueKey||!filterKey||!data.hasColumn(valueKey)||!data.hasColumn(filterKey))return undefined;
-    const epoch=data.getContentEpoch(),end=data.getNextSampleIndex(),first=end-count,low=Math.min(range.start,range.end),high=Math.max(range.start,range.end);
-    let cache=this.visibleFitCache;
-    if(!cache||cache.data!==data||cache.epoch!==epoch||cache.valueKey!==valueKey||cache.filterKey!==filterKey){
-      cache={data,epoch,valueKey,filterKey,first:-1,end:-1,low:NaN,high:NaN,computed:false,blocks:new Map()};this.visibleFitCache=cache;
-    }
-    if(cache.computed&&cache.first===first&&cache.end===end&&cache.low===low&&cache.high===high)return cache.result&&{...cache.result};
-    let min=Infinity,max=-Infinity;
-    const take=(value:number|undefined)=>{if(value!==undefined&&Number.isFinite(value)){min=Math.min(min,value);max=Math.max(max,value);}};
-    const order=getColumnOrder(data,filterKey);
-    if(order.finite&&order.monotonic){
-      const bound=(target:number,upper:boolean)=>{let a=0,b=count;while(a<b){const m=a+Math.floor((b-a)/2),v=data.getValue(filterKey,m)!;if(v<target||upper&&v===target)a=m+1;else b=m;}return a;};
-      let from=first+bound(low,false),to=first+bound(high,true);
-      const size=1024,firstFull=Math.ceil(first/size);
-      for(const block of cache.blocks.keys())if(block<firstFull)cache.blocks.delete(block);
-      while(from<to){
-        const block=Math.floor(from/size),stop=Math.min(to,(block+1)*size);
-        if(from===block*size&&stop===(block+1)*size){
-          if(!cache.blocks.has(block)){
-            let lo=Infinity,hi=-Infinity;
-            for(let i=from;i<stop;i++){const value=data.getValue(valueKey,i-first);if(value!==undefined&&Number.isFinite(value)){lo=Math.min(lo,value);hi=Math.max(hi,value);}}
-            cache.blocks.set(block,lo===Infinity?undefined:{start:lo,end:hi});
-          }
-          const bounds=cache.blocks.get(block);if(bounds){take(bounds.start);take(bounds.end);}
-        }else for(let i=from;i<stop;i++)take(data.getValue(valueKey,i-first));
-        from=stop;
-      }
-    }else{
-      // Unordered/NaN filters require the exact finite pair predicate. Unchanged
-      // data and range still reuse the result above; no sorted shadow source exists.
-      cache.blocks.clear();
-      for(let i=0;i<count;i++){const value=data.getValue(filterKey,i);if(value!==undefined&&Number.isFinite(value)&&value>=low&&value<=high)take(data.getValue(valueKey,i));}
-    }
-    cache.first=first;cache.end=end;cache.low=low;cache.high=high;cache.computed=true;cache.result=min===Infinity?undefined:{start:min,end:max};
-    return cache.result&&{...cache.result};
+    return getColumnBoundsWithinOtherAxis(this,this.dataSet,this.mapping[dimension],this.mapping[dimension==='x'?'y':'x'],range,false);
   }
   /** Experimental block preparation; ChartXY invokes it only when explicitly
    * configured and using WebGL. The compatibility drawPacket API stays intact.

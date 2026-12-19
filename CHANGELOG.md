@@ -2,6 +2,12 @@
 
 All notable changes to `@crysound/crychart` are documented in this file.
 
+## [1.0.14] - 2026-12-19
+
+### Fixes
+- **Logarithmic axis positive-bound auto-fit (`ChartXY`, `Axis`, `data-bounds`, `data-runs`)**: Excludes non-positive (`<= 0`, e.g. DC `0 Hz`) samples when computing `PointLineAreaSeries` bounds for logarithmic axes across full fitting, visible-range fitting, automatic pending/rolling updates, and X-axis viewport culling without mutating raw dataset values or altering linear `getColumnBoundsStats`.
+- **Precision & dynamic range on logarithmic fit**: Removes the artificial `b.end * 1e-6` clamp when `b.start > 0`, and preserves exact zero-margin endpoints in `Axis.fittedBounds` without `10 ** Math.log10(x)` floating-point round-trip drift.
+
 ## [1.0.13] - 2026-12-17
 
 ### Fixes & WebGL2 Resource Lifecycle

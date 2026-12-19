@@ -1210,6 +1210,12 @@
         "tests/axis-fit-visible-range.test.ts::monotonic histories reuse immutable extrema blocks without readBack or full-column copies on each append",
         "tests/axis-fit-visible-range.test.ts::unordered and NaN sources filter actual finite sample pairs; empty windows keep the previous interval",
         "tests/axis-fit-visible-range.test.ts::visible fitting honors actual per-series mappings, independent other axes and hidden series",
+        "tests/axis-log-positive-fit.test.ts::default logarithmic axis without scroll margins preserves decade minimum end policy",
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for affine auto-X spectra without dense materialization",
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for dense FFT spectra and preserves raw DC samples",
+        "tests/axis-log-positive-fit.test.ts::logarithmic pending fit and auto-update wait for first positive point and honor visibility and dynamic range",
+        "tests/axis-log-positive-fit.test.ts::visible-range fitting on logarithmic axis excludes non-positive samples and isolates cache from linear axes",
+        "tests/axis-log-positive-fit.test.ts::visible-range logarithmic fitting covers >1024-sample cached blocks, unordered filters and one-sided scroll margins",
         "tests/axis-opentest-styles.test.ts::asymmetric scroll margins are pixels and account for each stacked pane length",
         "tests/axis-opentest-styles.test.ts::automatic style margins and logarithmic axes use pixel distance, not additive raw data units",
         "tests/axis-opentest-styles.test.ts::disabled scroll margins really fit raw bounds rather than retaining the legacy five-percent expansion",
@@ -1478,6 +1484,12 @@
         "tests/axis-format-annotation-api.test.ts::documented axis annotation and tick placeholders accept compatibility calls without promising visual changes",
         "tests/axis-format-annotation-api.test.ts::radial axis constructor keeps angular orientation separate from the numeric interval",
         "tests/axis-hover-highlight.test.ts::hover has no effect on layout margins, tick output or axis data intervals",
+        "tests/axis-log-positive-fit.test.ts::default logarithmic axis without scroll margins preserves decade minimum end policy",
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for affine auto-X spectra without dense materialization",
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for dense FFT spectra and preserves raw DC samples",
+        "tests/axis-log-positive-fit.test.ts::logarithmic pending fit and auto-update wait for first positive point and honor visibility and dynamic range",
+        "tests/axis-log-positive-fit.test.ts::visible-range fitting on logarithmic axis excludes non-positive samples and isolates cache from linear axes",
+        "tests/axis-log-positive-fit.test.ts::visible-range logarithmic fitting covers >1024-sample cached blocks, unordered filters and one-sided scroll margins",
         "tests/axis-opentest-styles.test.ts::asymmetric scroll margins are pixels and account for each stacked pane length",
         "tests/axis-opentest-styles.test.ts::automatic style margins and logarithmic axes use pixel distance, not additive raw data units",
         "tests/axis-opentest-styles.test.ts::disabled scroll margins really fit raw bounds rather than retaining the legacy five-percent expansion",
@@ -1740,6 +1752,8 @@
         "tests/axis-fit-empty-stop.test.ts::fit explicit stop overrides a defaultInterval stop flag and omitted generic fit stops",
         "tests/axis-fit-empty-stop.test.ts::public fit with omitted stop on empty generic bound dimensions stops without changing interval",
         "tests/axis-fit-empty-stop.test.ts::the original empty Source schema observes transient Y stop then deferred auto following",
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for dense FFT spectra and preserves raw DC samples",
+        "tests/axis-log-positive-fit.test.ts::logarithmic pending fit and auto-update wait for first positive point and honor visibility and dynamic range",
         "tests/axis-pending-empty-fit.test.ts::a new explicit false empty fit replaces pending stop and continues real data following",
         "tests/axis-pending-empty-fit.test.ts::a newly configured default interval cancels the old deferred fit",
         "tests/axis-pending-empty-fit.test.ts::another fit with actual data replaces an old pending request and does not run twice",
@@ -1913,6 +1927,7 @@
       "signature": "55b00798214f7ca00db3cedeaa2e5b18478b4fa47291e459cfb4e415bc8061dc",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-log-positive-fit.test.ts::logarithmic pending fit and auto-update wait for first positive point and honor visibility and dynamic range",
         "tests/axis-pending-empty-fit.test.ts::a newly configured default interval cancels the old deferred fit",
         "tests/axis-pending-empty-fit.test.ts::another fit with actual data replaces an old pending request and does not run twice",
         "tests/axis-pending-empty-fit.test.ts::disposing an empty axis clears its pending request and leaves another chart independent",
@@ -2274,6 +2289,9 @@
         "tests/axis-format-annotation-api.test.ts::annotation position bounds and style aliases affect one annotation without changing the axis interval",
         "tests/axis-format-annotation-api.test.ts::documented axis annotation and tick placeholders accept compatibility calls without promising visual changes",
         "tests/axis-format-annotation-api.test.ts::radial axis constructor keeps angular orientation separate from the numeric interval",
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for dense FFT spectra and preserves raw DC samples",
+        "tests/axis-log-positive-fit.test.ts::logarithmic pending fit and auto-update wait for first positive point and honor visibility and dynamic range",
+        "tests/axis-log-positive-fit.test.ts::visible-range fitting on logarithmic axis excludes non-positive samples and isolates cache from linear axes",
         "tests/axis-opentest-styles.test.ts::OpenTest strategy-wide tick style updates actual tick fonts, formatters, and explicit grid visibility",
         "tests/axis-opentest-styles.test.ts::disabled zoom animation commits immediately while unimplemented enabled easing is explicit",
         "tests/axis-opentest-styles.test.ts::explicit default and explicit scrolling windows do not receive additional scroll margins",
@@ -2786,6 +2804,11 @@
         "tests/axis-consumer.test.ts::regressive auto-scrolling keeps the existing immediate target arithmetic",
         "tests/axis-consumer.test.ts::stop/resume follows the latest data in one render and disabled strategy remains stopped in place",
         "tests/axis-default-geometry-margins.test.ts::explicit interval/default and existing false/true/custom scroll margins never receive the new automatic geometry layer twice",
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for affine auto-X spectra without dense materialization",
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for dense FFT spectra and preserves raw DC samples",
+        "tests/axis-log-positive-fit.test.ts::logarithmic pending fit and auto-update wait for first positive point and honor visibility and dynamic range",
+        "tests/axis-log-positive-fit.test.ts::visible-range fitting on logarithmic axis excludes non-positive samples and isolates cache from linear axes",
+        "tests/axis-log-positive-fit.test.ts::visible-range logarithmic fitting covers >1024-sample cached blocks, unordered filters and one-sided scroll margins",
         "tests/axis-opentest-styles.test.ts::asymmetric scroll margins are pixels and account for each stacked pane length",
         "tests/axis-opentest-styles.test.ts::automatic style margins and logarithmic axes use pixel distance, not additive raw data units",
         "tests/axis-opentest-styles.test.ts::disabled scroll margins really fit raw bounds rather than retaining the legacy five-percent expansion",
@@ -2836,6 +2859,7 @@
         "tests/axis-fit-visible-range.test.ts::monotonic histories reuse immutable extrema blocks without readBack or full-column copies on each append",
         "tests/axis-fit-visible-range.test.ts::unordered and NaN sources filter actual finite sample pairs; empty windows keep the previous interval",
         "tests/axis-fit-visible-range.test.ts::visible fitting honors actual per-series mappings, independent other axes and hidden series",
+        "tests/axis-log-positive-fit.test.ts::visible-range fitting on logarithmic axis excludes non-positive samples and isolates cache from linear axes",
         "tests/axis-opentest-styles.test.ts::explicit default and explicit scrolling windows do not receive additional scroll margins",
         "tests/axis-opentest-styles.test.ts::progressive and regressive automatic windows preserve their span and reserve configured pixels",
         "tests/axis-public-api.test.ts::auto-fit state follows disabled strategies and resumed data following",
@@ -3394,6 +3418,7 @@
         "tests/axis-fit-visible-range.test.ts::monotonic histories reuse immutable extrema blocks without readBack or full-column copies on each append",
         "tests/axis-fit-visible-range.test.ts::unordered and NaN sources filter actual finite sample pairs; empty windows keep the previous interval",
         "tests/axis-fit-visible-range.test.ts::visible fitting honors actual per-series mappings, independent other axes and hidden series",
+        "tests/axis-log-positive-fit.test.ts::visible-range fitting on logarithmic axis excludes non-positive samples and isolates cache from linear axes",
         "tests/ui.test.ts::custom theme accepts transparent fill background and leaves editable consumer fields"
       ]
     },
@@ -4774,6 +4799,7 @@
         "tests/axis-contextmenu.test.ts::parallel and stacked axis menus retain their exact runtime axis identity",
         "tests/axis-empty-title-metrics.test.ts::two Empty titled stacks retain visible stroke, axis identity and unchanged physical stack allocation",
         "tests/axis-font-inheritance.test.ts::XY major and minor mutators receive the theme font before changing size",
+        "tests/axis-log-positive-fit.test.ts::visible-range fitting on logarithmic axis excludes non-positive samples and isolates cache from linear axes",
         "tests/axis-pixel-length.test.ts::relative and mixed groups still fill their own available space",
         "tests/axis-public-api.test.ts::ascending descending inverted and logarithmic ranges retain independent coordinate transforms",
         "tests/axis-public-values.test.ts::public axis fields reflect applied range policies layout units and hover state without altering source samples",
@@ -5022,6 +5048,12 @@
         "tests/axis-fit-visible-range.test.ts::monotonic histories reuse immutable extrema blocks without readBack or full-column copies on each append",
         "tests/axis-fit-visible-range.test.ts::unordered and NaN sources filter actual finite sample pairs; empty windows keep the previous interval",
         "tests/axis-fit-visible-range.test.ts::visible fitting honors actual per-series mappings, independent other axes and hidden series",
+        "tests/axis-log-positive-fit.test.ts::default logarithmic axis without scroll margins preserves decade minimum end policy",
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for affine auto-X spectra without dense materialization",
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for dense FFT spectra and preserves raw DC samples",
+        "tests/axis-log-positive-fit.test.ts::logarithmic pending fit and auto-update wait for first positive point and honor visibility and dynamic range",
+        "tests/axis-log-positive-fit.test.ts::visible-range fitting on logarithmic axis excludes non-positive samples and isolates cache from linear axes",
+        "tests/axis-log-positive-fit.test.ts::visible-range logarithmic fitting covers >1024-sample cached blocks, unordered filters and one-sided scroll margins",
         "tests/axis-pending-empty-fit.test.ts::a new explicit false empty fit replaces pending stop and continues real data following",
         "tests/axis-pending-empty-fit.test.ts::a newly configured default interval cancels the old deferred fit",
         "tests/axis-pending-empty-fit.test.ts::another fit with actual data replaces an old pending request and does not run twice",
@@ -5537,6 +5569,9 @@
         "tests/axis-format-annotation-api.test.ts::annotation interaction revisions disable stale drags and removed listeners cannot fire again",
         "tests/axis-format-annotation-api.test.ts::annotation position bounds and style aliases affect one annotation without changing the axis interval",
         "tests/axis-format-annotation-api.test.ts::documented axis annotation and tick placeholders accept compatibility calls without promising visual changes",
+        "tests/axis-log-positive-fit.test.ts::default logarithmic axis without scroll margins preserves decade minimum end policy",
+        "tests/axis-log-positive-fit.test.ts::visible-range fitting on logarithmic axis excludes non-positive samples and isolates cache from linear axes",
+        "tests/axis-log-positive-fit.test.ts::visible-range logarithmic fitting covers >1024-sample cached blocks, unordered filters and one-sided scroll margins",
         "tests/axis-public-api.test.ts::Axis numeric precision configures cursor and tick text without rounding source data",
         "tests/axis-public-api.test.ts::ascending descending inverted and logarithmic ranges retain independent coordinate transforms",
         "tests/axis-public-api.test.ts::default interval callbacks receive current data bounds and fit respects explicit stop requests",
@@ -5990,6 +6025,12 @@
         "tests/axis-format-annotation-api.test.ts::annotation interaction revisions disable stale drags and removed listeners cannot fire again",
         "tests/axis-format-annotation-api.test.ts::annotation position bounds and style aliases affect one annotation without changing the axis interval",
         "tests/axis-format-annotation-api.test.ts::documented axis annotation and tick placeholders accept compatibility calls without promising visual changes",
+        "tests/axis-log-positive-fit.test.ts::default logarithmic axis without scroll margins preserves decade minimum end policy",
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for affine auto-X spectra without dense materialization",
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for dense FFT spectra and preserves raw DC samples",
+        "tests/axis-log-positive-fit.test.ts::logarithmic pending fit and auto-update wait for first positive point and honor visibility and dynamic range",
+        "tests/axis-log-positive-fit.test.ts::visible-range fitting on logarithmic axis excludes non-positive samples and isolates cache from linear axes",
+        "tests/axis-log-positive-fit.test.ts::visible-range logarithmic fitting covers >1024-sample cached blocks, unordered filters and one-sided scroll margins",
         "tests/axis-pending-empty-fit.test.ts::a new explicit false empty fit replaces pending stop and continues real data following",
         "tests/axis-pending-empty-fit.test.ts::a newly configured default interval cancels the old deferred fit",
         "tests/axis-pending-empty-fit.test.ts::another fit with actual data replaces an old pending request and does not run twice",
@@ -6384,6 +6425,7 @@
         "tests/webgl-context-lifecycle.test.ts::owned SharedWebGLContext shrinks backing canvas to 1x1 when last client unregisters while external canvas preserves size",
         "tests/webgl-context-lifecycle.test.ts::standalone ChartXY and Chart3D call WEBGL_lose_context.loseContext on dispose while shared ChartXY does not",
         "tests/webgl-context-lifecycle.test.ts::standalone ChartXY swaps locked lost-WebGL2 canvas for a fresh Canvas2D canvas and throws cleanly if 2D fallback is also unavailable",
+        "tests/webgl-context-lifecycle.test.ts::sub-renderers handle lost-context construction, init-before-listen rollback, restore order, and 3D lazy worldProgram failure",
         "tests/xy-default-raw-fit.test.ts::Legacy compatibility: explicit XY fit margins retain padding instead of using the new default policy",
         "tests/xy-default-raw-fit.test.ts::default XY Y-fit matches observed Native TimeWave ${observed.channel} raw extrema and stays stable",
         "tests/xy-default-raw-fit.test.ts::default XY multiple points keep raw data bounds through automatic frames and fit requests",
@@ -6463,6 +6505,12 @@
         "tests/axis-format-annotation-api.test.ts::annotation interaction revisions disable stale drags and removed listeners cannot fire again",
         "tests/axis-format-annotation-api.test.ts::annotation position bounds and style aliases affect one annotation without changing the axis interval",
         "tests/axis-format-annotation-api.test.ts::documented axis annotation and tick placeholders accept compatibility calls without promising visual changes",
+        "tests/axis-log-positive-fit.test.ts::default logarithmic axis without scroll margins preserves decade minimum end policy",
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for affine auto-X spectra without dense materialization",
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for dense FFT spectra and preserves raw DC samples",
+        "tests/axis-log-positive-fit.test.ts::logarithmic pending fit and auto-update wait for first positive point and honor visibility and dynamic range",
+        "tests/axis-log-positive-fit.test.ts::visible-range fitting on logarithmic axis excludes non-positive samples and isolates cache from linear axes",
+        "tests/axis-log-positive-fit.test.ts::visible-range logarithmic fitting covers >1024-sample cached blocks, unordered filters and one-sided scroll margins",
         "tests/axis-pending-empty-fit.test.ts::a new explicit false empty fit replaces pending stop and continues real data following",
         "tests/axis-pending-empty-fit.test.ts::a newly configured default interval cancels the old deferred fit",
         "tests/axis-pending-empty-fit.test.ts::another fit with actual data replaces an old pending request and does not run twice",
@@ -6850,6 +6898,7 @@
         "tests/webgl-context-lifecycle.test.ts::owned SharedWebGLContext shrinks backing canvas to 1x1 when last client unregisters while external canvas preserves size",
         "tests/webgl-context-lifecycle.test.ts::standalone ChartXY and Chart3D call WEBGL_lose_context.loseContext on dispose while shared ChartXY does not",
         "tests/webgl-context-lifecycle.test.ts::standalone ChartXY swaps locked lost-WebGL2 canvas for a fresh Canvas2D canvas and throws cleanly if 2D fallback is also unavailable",
+        "tests/webgl-context-lifecycle.test.ts::sub-renderers handle lost-context construction, init-before-listen rollback, restore order, and 3D lazy worldProgram failure",
         "tests/xy-default-raw-fit.test.ts::Legacy compatibility: explicit XY fit margins retain padding instead of using the new default policy",
         "tests/xy-default-raw-fit.test.ts::default XY Y-fit matches observed Native TimeWave ${observed.channel} raw extrema and stays stable",
         "tests/xy-default-raw-fit.test.ts::default XY multiple points keep raw data bounds through automatic frames and fit requests",
@@ -7332,6 +7381,9 @@
         "tests/axis-default-geometry-margins.test.ts::explicit interval/default and existing false/true/custom scroll margins never receive the new automatic geometry layer twice",
         "tests/axis-font-inheritance.test.ts::XY major and minor mutators receive the theme font before changing size",
         "tests/axis-font-inheritance.test.ts::chart recreation with a second theme does not retain the first font seed",
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for affine auto-X spectra without dense materialization",
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for dense FFT spectra and preserves raw DC samples",
+        "tests/axis-log-positive-fit.test.ts::logarithmic pending fit and auto-update wait for first positive point and honor visibility and dynamic range",
         "tests/axis-pixel-length.test.ts::over-budget fixed request retains observed clipping to available length",
         "tests/axis-pixel-length.test.ts::relative and mixed groups still fill their own available space",
         "tests/axis-scroll-animation.test.ts::a manual override inside an interval listener wins over the pending animation",
@@ -7455,6 +7507,7 @@
         "tests/axis-empty-title-metrics.test.ts::live CustomTicks retain the existing branch and hide/dispose restores only the title-only budget",
         "tests/axis-empty-title-metrics.test.ts::two Empty titled stacks retain visible stroke, axis identity and unchanged physical stack allocation",
         "tests/axis-font-inheritance.test.ts::XY major and minor mutators receive the theme font before changing size",
+        "tests/axis-log-positive-fit.test.ts::visible-range fitting on logarithmic axis excludes non-positive samples and isolates cache from linear axes",
         "tests/axis-pixel-length.test.ts::over-budget fixed request retains observed clipping to available length",
         "tests/axis-pixel-length.test.ts::relative and mixed groups still fill their own available space",
         "tests/axis-stacks.test.ts::128 axis stacks share one plot and retain exact ordering, data counts, screen coordinates and clipping",
@@ -8026,6 +8079,7 @@
         "tests/axis-default-geometry-margins.test.ts::explicit interval/default and existing false/true/custom scroll margins never receive the new automatic geometry layer twice",
         "tests/axis-empty-title-metrics.test.ts::Empty title-only axes measure real title content without automatic tick or label budgets",
         "tests/axis-empty-title-metrics.test.ts::two Empty titled stacks retain visible stroke, axis identity and unchanged physical stack allocation",
+        "tests/axis-log-positive-fit.test.ts::logarithmic pending fit and auto-update wait for first positive point and honor visibility and dynamic range",
         "tests/axis-pending-empty-fit.test.ts::a new explicit false empty fit replaces pending stop and continues real data following",
         "tests/axis-pending-empty-fit.test.ts::a newly configured default interval cancels the old deferred fit",
         "tests/axis-pending-empty-fit.test.ts::another fit with actual data replaces an old pending request and does not run twice",
@@ -11090,6 +11144,9 @@
         "tests/axis-fit-visible-range.test.ts::monotonic histories reuse immutable extrema blocks without readBack or full-column copies on each append",
         "tests/axis-fit-visible-range.test.ts::unordered and NaN sources filter actual finite sample pairs; empty windows keep the previous interval",
         "tests/axis-fit-visible-range.test.ts::visible fitting honors actual per-series mappings, independent other axes and hidden series",
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for affine auto-X spectra without dense materialization",
+        "tests/axis-log-positive-fit.test.ts::visible-range fitting on logarithmic axis excludes non-positive samples and isolates cache from linear axes",
+        "tests/axis-log-positive-fit.test.ts::visible-range logarithmic fitting covers >1024-sample cached blocks, unordered filters and one-sided scroll margins",
         "tests/chart-contract.test.ts::replacing an equal-revision dataset invalidates GPU and nearest-point caches",
         "tests/chart-contract.test.ts::series removal preserves a dataset shared by another chart",
         "tests/chart-ownership.test.ts::a long-lived chart context releases disposed charts and keeps shared sample data usable",
@@ -11149,6 +11206,7 @@
         "tests/data-bounds.test.ts::full rolling rings scan new points plus one partial first block across multiple appends per query",
         "tests/data-bounds.test.ts::minima and maxima expire correctly inside a truncated block, including signed zero",
         "tests/data-bounds.test.ts::oversized appends read only retained rows and obsolete extrema queues stay bounded",
+        "tests/data-bounds.test.ts::positive bounds exclude non-positive samples across rolling dense, paged and affine columns without altering raw bounds stats",
         "tests/data-bounds.test.ts::random retention, resizing, sparse samples and skipped render frames match a direct numeric oracle",
         "tests/data-bounds.test.ts::three thousand affine batches use only global endpoints after incremental order validation",
         "tests/data-finite.test.ts::changed affine steps and gaps revoke extrema admission until a fresh uniform source is established",
@@ -11265,6 +11323,7 @@
         "tests/data-bounds.test.ts::affine bounds retain exact signed-zero and reversal fallbacks then recover the endpoint path",
         "tests/data-bounds.test.ts::content epochs invalidate clear-refill identities while additions and capacity changes retain cache",
         "tests/data-bounds.test.ts::minima and maxima expire correctly inside a truncated block, including signed zero",
+        "tests/data-bounds.test.ts::positive bounds exclude non-positive samples across rolling dense, paged and affine columns without altering raw bounds stats",
         "tests/data-bounds.test.ts::random retention, resizing, sparse samples and skipped render frames match a direct numeric oracle",
         "tests/data-finite.test.ts::changed affine steps and gaps revoke extrema admission until a fresh uniform source is established",
         "tests/data-finite.test.ts::extrema admission uses real finite-only Y evidence while retaining X order and nonfinite fallback",
@@ -11303,6 +11362,9 @@
         "tests/axis-fit-visible-range.test.ts::monotonic histories reuse immutable extrema blocks without readBack or full-column copies on each append",
         "tests/axis-fit-visible-range.test.ts::unordered and NaN sources filter actual finite sample pairs; empty windows keep the previous interval",
         "tests/axis-fit-visible-range.test.ts::visible fitting honors actual per-series mappings, independent other axes and hidden series",
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for affine auto-X spectra without dense materialization",
+        "tests/axis-log-positive-fit.test.ts::visible-range fitting on logarithmic axis excludes non-positive samples and isolates cache from linear axes",
+        "tests/axis-log-positive-fit.test.ts::visible-range logarithmic fitting covers >1024-sample cached blocks, unordered filters and one-sided scroll margins",
         "tests/axis-pending-empty-fit.test.ts::a new explicit false empty fit replaces pending stop and continues real data following",
         "tests/axis-pending-empty-fit.test.ts::a newly configured default interval cancels the old deferred fit",
         "tests/axis-pending-empty-fit.test.ts::another fit with actual data replaces an old pending request and does not run twice",
@@ -11375,6 +11437,7 @@
         "tests/data-bounds.test.ts::full rolling rings scan new points plus one partial first block across multiple appends per query",
         "tests/data-bounds.test.ts::minima and maxima expire correctly inside a truncated block, including signed zero",
         "tests/data-bounds.test.ts::oversized appends read only retained rows and obsolete extrema queues stay bounded",
+        "tests/data-bounds.test.ts::positive bounds exclude non-positive samples across rolling dense, paged and affine columns without altering raw bounds stats",
         "tests/data-bounds.test.ts::random retention, resizing, sparse samples and skipped render frames match a direct numeric oracle",
         "tests/data-bounds.test.ts::three thousand affine batches use only global endpoints after incremental order validation",
         "tests/data-finite.test.ts::changed affine steps and gaps revoke extrema admission until a fresh uniform source is established",
@@ -11482,6 +11545,9 @@
         "tests/axis-fit-visible-range.test.ts::monotonic histories reuse immutable extrema blocks without readBack or full-column copies on each append",
         "tests/axis-fit-visible-range.test.ts::unordered and NaN sources filter actual finite sample pairs; empty windows keep the previous interval",
         "tests/axis-fit-visible-range.test.ts::visible fitting honors actual per-series mappings, independent other axes and hidden series",
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for affine auto-X spectra without dense materialization",
+        "tests/axis-log-positive-fit.test.ts::visible-range fitting on logarithmic axis excludes non-positive samples and isolates cache from linear axes",
+        "tests/axis-log-positive-fit.test.ts::visible-range logarithmic fitting covers >1024-sample cached blocks, unordered filters and one-sided scroll margins",
         "tests/chart-ownership.test.ts::rebinding releases an unshared internal source but never disposes an external dataset",
         "tests/chart3d-public-projection.test.ts::Z extrema honor mapping changes without mutating data or revision",
         "tests/chart3d-public-projection.test.ts::Z extrema remain exact under finite filtering, ring eviction, replacement and clear",
@@ -11497,6 +11563,7 @@
         "tests/cursor-order.test.ts::cursor lookup in a full streaming ring examines only newly appended X values",
         "tests/cursor-order.test.ts::implicit time cursor does not materialize X and preserves exact batch arithmetic",
         "tests/data-bounds.test.ts::content epochs invalidate clear-refill identities while additions and capacity changes retain cache",
+        "tests/data-bounds.test.ts::positive bounds exclude non-positive samples across rolling dense, paged and affine columns without altering raw bounds stats",
         "tests/data-finite.test.ts::changed affine steps and gaps revoke extrema admission until a fresh uniform source is established",
         "tests/data-finite.test.ts::extrema admission uses real finite-only Y evidence while retaining X order and nonfinite fallback",
         "tests/data-finite.test.ts::extrema proof reuses unchanged evidence and checks only appended affine runs through retention wrap",
@@ -11598,6 +11665,7 @@
       "signature": "aee3ea55dd0b31556787a3daa8737d6d1927ca295e15c139da05701bb6202c69",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for affine auto-X spectra without dense materialization",
         "tests/core-data-memory.test.ts::X slices promote to an aligned dense ring once; value, runs and owned snapshots do not",
         "tests/core-data-memory.test.ts::affine X preserves original per-batch IEEE results through wrap, resize, jumps and overflow",
         "tests/core-data-memory.test.ts::fragmented single-sample streams promote before run metadata dominates a dense column",
@@ -11615,6 +11683,7 @@
         "tests/core-data-replace.test.ts::replace publishes one complete new sequence while retaining identity, schema and fixed policy",
         "tests/cursor-order.test.ts::implicit time cursor does not materialize X and preserves exact batch arithmetic",
         "tests/data-bounds.test.ts::affine coordinates keep original finite endpoint precision without dense materialization",
+        "tests/data-bounds.test.ts::positive bounds exclude non-positive samples across rolling dense, paged and affine columns without altering raw bounds stats",
         "tests/data-bounds.test.ts::three thousand affine batches use only global endpoints after incremental order validation",
         "tests/data-finite.test.ts::extrema proofs are bound to issued identity, revision, epoch and the exact retained window",
         "tests/data-order.test.ts::ordinary uniform X uses a conservative IEEE certificate while cross-batch jumps remain visible",
@@ -11927,6 +11996,7 @@
         "tests/data-bounds.test.ts::affine bounds retain exact signed-zero and reversal fallbacks then recover the endpoint path",
         "tests/data-bounds.test.ts::affine coordinates keep original finite endpoint precision without dense materialization",
         "tests/data-bounds.test.ts::full rolling rings scan new points plus one partial first block across multiple appends per query",
+        "tests/data-bounds.test.ts::positive bounds exclude non-positive samples across rolling dense, paged and affine columns without altering raw bounds stats",
         "tests/data-bounds.test.ts::random retention, resizing, sparse samples and skipped render frames match a direct numeric oracle",
         "tests/data-bounds.test.ts::three thousand affine batches use only global endpoints after incremental order validation",
         "tests/data-finite.test.ts::extrema proof reuses unchanged evidence and checks only appended affine runs through retention wrap",
@@ -12093,6 +12163,7 @@
         "tests/data-bounds.test.ts::affine bounds retain exact signed-zero and reversal fallbacks then recover the endpoint path",
         "tests/data-bounds.test.ts::affine coordinates keep original finite endpoint precision without dense materialization",
         "tests/data-bounds.test.ts::full rolling rings scan new points plus one partial first block across multiple appends per query",
+        "tests/data-bounds.test.ts::positive bounds exclude non-positive samples across rolling dense, paged and affine columns without altering raw bounds stats",
         "tests/data-bounds.test.ts::random retention, resizing, sparse samples and skipped render frames match a direct numeric oracle",
         "tests/data-bounds.test.ts::three thousand affine batches use only global endpoints after incremental order validation",
         "tests/data-finite.test.ts::failed dense writes taint same-header cached finite evidence and require complete rescans until a new epoch",
@@ -12234,6 +12305,7 @@
       "status": "mapped",
       "scenarios": [
         "tests/axis-fit-visible-range.test.ts::explicit visible fitting uses only original samples inside the other bound axis interval and leaves full source intact",
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for dense FFT spectra and preserves raw DC samples",
         "tests/axis-pending-empty-fit.test.ts::omitted empty fit stops transiently, fits first rendered data and then follows the second feed",
         "tests/axis-scroll-animation.test.ts::enabled automatic scrolling paints intermediate intervals, retargets live data and terminates exactly",
         "tests/canvas-area-fallback.test.ts::Canvas area gradients use finite data and baseline bounds while preserving source values",
@@ -12468,6 +12540,7 @@
       "status": "mapped",
       "scenarios": [
         "tests/axis-fit-visible-range.test.ts::monotonic histories reuse immutable extrema blocks without readBack or full-column copies on each append",
+        "tests/axis-log-positive-fit.test.ts::visible-range logarithmic fitting covers >1024-sample cached blocks, unordered filters and one-sided scroll margins",
         "tests/chart3d-public-projection.test.ts::Z extrema remain exact under finite filtering, ring eviction, replacement and clear",
         "tests/core-data-memory.test.ts::X slices promote to an aligned dense ring once; value, runs and owned snapshots do not",
         "tests/core-data-memory.test.ts::affine X preserves original per-batch IEEE results through wrap, resize, jumps and overflow",
@@ -12519,6 +12592,7 @@
         "tests/data-bounds.test.ts::full rolling rings scan new points plus one partial first block across multiple appends per query",
         "tests/data-bounds.test.ts::minima and maxima expire correctly inside a truncated block, including signed zero",
         "tests/data-bounds.test.ts::oversized appends read only retained rows and obsolete extrema queues stay bounded",
+        "tests/data-bounds.test.ts::positive bounds exclude non-positive samples across rolling dense, paged and affine columns without altering raw bounds stats",
         "tests/data-bounds.test.ts::random retention, resizing, sparse samples and skipped render frames match a direct numeric oracle",
         "tests/data-bounds.test.ts::three thousand affine batches use only global endpoints after incremental order validation",
         "tests/data-finite.test.ts::changed affine steps and gaps revoke extrema admission until a fresh uniform source is established",
@@ -20864,6 +20938,10 @@
         "tests/axis-consumer.test.ts::reapplying consumer configuration preserves a stopped manual interval",
         "tests/axis-consumer.test.ts::regressive auto-scrolling keeps the existing immediate target arithmetic",
         "tests/axis-consumer.test.ts::stop/resume follows the latest data in one render and disabled strategy remains stopped in place",
+        "tests/axis-log-positive-fit.test.ts::default logarithmic axis without scroll margins preserves decade minimum end policy",
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for dense FFT spectra and preserves raw DC samples",
+        "tests/axis-log-positive-fit.test.ts::logarithmic pending fit and auto-update wait for first positive point and honor visibility and dynamic range",
+        "tests/axis-log-positive-fit.test.ts::visible-range logarithmic fitting covers >1024-sample cached blocks, unordered filters and one-sided scroll margins",
         "tests/axis-scroll-animation.test.ts::a manual override inside an interval listener wins over the pending animation",
         "tests/axis-scroll-animation.test.ts::enabled automatic scrolling paints intermediate intervals, retargets live data and terminates exactly",
         "tests/axis-scroll-animation.test.ts::hidden charts, empty source data, removed axes and disposed charts stop scheduling scrolling frames",
@@ -20993,6 +21071,7 @@
       "signature": "cf282416c93188d5e005fd1bce6fde762e7c055b5f8507b90e65b870000f854b",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-log-positive-fit.test.ts::logarithmic pending fit and auto-update wait for first positive point and honor visibility and dynamic range",
         "tests/axis-scroll-animation.test.ts::hidden charts, empty source data, removed axes and disposed charts stop scheduling scrolling frames",
         "tests/canvas-area-fallback.test.ts::invalid area baselines and all-missing gradient data restore Canvas state without painting",
         "tests/chart-annotation-custom-cursor.test.ts::normal data update without an annotation gesture still publishes custom cursor hits",
@@ -21456,6 +21535,7 @@
         "tests/axis-fit-empty-stop.test.ts::existing nonempty raw bounds and explicit fit-stop paths stay independent of empty-stop handling",
         "tests/axis-fit-empty-stop.test.ts::fit explicit stop overrides a defaultInterval stop flag and omitted generic fit stops",
         "tests/axis-fit-empty-stop.test.ts::the original empty Source schema observes transient Y stop then deferred auto following",
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for dense FFT spectra and preserves raw DC samples",
         "tests/axis-public-api.test.ts::Axis numeric precision configures cursor and tick text without rounding source data",
         "tests/axis-scroll-animation.test.ts::enabled automatic scrolling paints intermediate intervals, retargets live data and terminates exactly",
         "tests/canvas-area-fallback.test.ts::Canvas area gradients use finite data and baseline bounds while preserving source values",
@@ -22159,6 +22239,7 @@
       "signature": "6a85075437ab73b782d5c99cca2f86f12656f775240350cf59588037ed8edb08",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for dense FFT spectra and preserves raw DC samples",
         "tests/line-palette-3d.test.ts::public XY extrema and last point reflect retained raw samples including a final extreme",
         "tests/opentest-monitor-heavy-contract.test.ts::Scope has two actual replace-frame lines on ordinary X, while six scalar contexts retain high-precision X",
         "tests/opentest-monitor-heavy-contract.test.ts::actual monitored acquired/filtered class uses two F32 active channels and two empty hidden interpolation companions",
@@ -22181,6 +22262,8 @@
       "signature": "6a85075437ab73b782d5c99cca2f86f12656f775240350cf59588037ed8edb08",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for affine auto-X spectra without dense materialization",
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for dense FFT spectra and preserves raw DC samples",
         "tests/line-palette-3d.test.ts::public XY extrema and last point reflect retained raw samples including a final extreme",
         "tests/opentest-monitor-heavy-contract.test.ts::Scope has two actual replace-frame lines on ordinary X, while six scalar contexts retain high-precision X",
         "tests/opentest-monitor-heavy-contract.test.ts::actual monitored acquired/filtered class uses two F32 active channels and two empty hidden interpolation companions",
@@ -22248,6 +22331,7 @@
       "signature": "6a85075437ab73b782d5c99cca2f86f12656f775240350cf59588037ed8edb08",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-log-positive-fit.test.ts::visible-range fitting on logarithmic axis excludes non-positive samples and isolates cache from linear axes",
         "tests/line-palette-3d.test.ts::public XY extrema and last point reflect retained raw samples including a final extreme",
         "tests/opentest-monitor-heavy-contract.test.ts::Scope has two actual replace-frame lines on ordinary X, while six scalar contexts retain high-precision X",
         "tests/opentest-monitor-heavy-contract.test.ts::actual monitored acquired/filtered class uses two F32 active channels and two empty hidden interpolation companions",
@@ -22615,6 +22699,8 @@
         "tests/axis-fit-visible-range.test.ts::monotonic histories reuse immutable extrema blocks without readBack or full-column copies on each append",
         "tests/axis-fit-visible-range.test.ts::unordered and NaN sources filter actual finite sample pairs; empty windows keep the previous interval",
         "tests/axis-fit-visible-range.test.ts::visible fitting honors actual per-series mappings, independent other axes and hidden series",
+        "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for affine auto-X spectra without dense materialization",
+        "tests/axis-log-positive-fit.test.ts::visible-range fitting on logarithmic axis excludes non-positive samples and isolates cache from linear axes",
         "tests/axis-pending-empty-fit.test.ts::a new explicit false empty fit replaces pending stop and continues real data following",
         "tests/axis-pending-empty-fit.test.ts::a newly configured default interval cancels the old deferred fit",
         "tests/axis-pending-empty-fit.test.ts::another fit with actual data replaces an old pending request and does not run twice",
@@ -23248,6 +23334,7 @@
       "scenarios": [
         "tests/axis-default-geometry-margins.test.ts::dynamic constant marker size, resize, hidden state and external clear refresh automatic geometry without stale data bounds",
         "tests/axis-fit-visible-range.test.ts::visible fitting honors actual per-series mappings, independent other axes and hidden series",
+        "tests/axis-log-positive-fit.test.ts::logarithmic pending fit and auto-update wait for first positive point and honor visibility and dynamic range",
         "tests/chart-axis-fit-stop-policy.test.ts::empty and hidden but still bound non-disposed series keep actual schema metadata",
         "tests/chart-default-geometry-margins.test.ts::hidden disposed and cleared series have no default footprint",
         "tests/line-display-integration.test.ts::display caches release on hide, remapping, external clear, fallback and series disposal",
@@ -26443,7 +26530,8 @@
         "tests/shared-webgl-renderer.test.ts::two DataRenderers share one WebGL2 context and compile independent programs",
         "tests/webgl-context-lifecycle.test.ts::SharedWebGLContext lost on initial and cached acquire degrades ChartXY to canvas2d without Shader compilation failed and restores capabilities",
         "tests/webgl-context-lifecycle.test.ts::owned SharedWebGLContext shrinks backing canvas to 1x1 when last client unregisters while external canvas preserves size",
-        "tests/webgl-context-lifecycle.test.ts::standalone ChartXY and Chart3D call WEBGL_lose_context.loseContext on dispose while shared ChartXY does not"
+        "tests/webgl-context-lifecycle.test.ts::standalone ChartXY and Chart3D call WEBGL_lose_context.loseContext on dispose while shared ChartXY does not",
+        "tests/webgl-context-lifecycle.test.ts::sub-renderers handle lost-context construction, init-before-listen rollback, restore order, and 3D lazy worldProgram failure"
       ]
     },
     {
@@ -26497,7 +26585,8 @@
         "tests/shared-webgl-renderer.test.ts::two DataRenderers share one WebGL2 context and compile independent programs",
         "tests/webgl-context-lifecycle.test.ts::SharedWebGLContext lost on initial and cached acquire degrades ChartXY to canvas2d without Shader compilation failed and restores capabilities",
         "tests/webgl-context-lifecycle.test.ts::owned SharedWebGLContext shrinks backing canvas to 1x1 when last client unregisters while external canvas preserves size",
-        "tests/webgl-context-lifecycle.test.ts::standalone ChartXY and Chart3D call WEBGL_lose_context.loseContext on dispose while shared ChartXY does not"
+        "tests/webgl-context-lifecycle.test.ts::standalone ChartXY and Chart3D call WEBGL_lose_context.loseContext on dispose while shared ChartXY does not",
+        "tests/webgl-context-lifecycle.test.ts::sub-renderers handle lost-context construction, init-before-listen rollback, restore order, and 3D lazy worldProgram failure"
       ]
     },
     {
@@ -35398,6 +35487,7 @@
         "tests/axis-fit-visible-range.test.ts::monotonic histories reuse immutable extrema blocks without readBack or full-column copies on each append",
         "tests/axis-fit-visible-range.test.ts::unordered and NaN sources filter actual finite sample pairs; empty windows keep the previous interval",
         "tests/axis-fit-visible-range.test.ts::visible fitting honors actual per-series mappings, independent other axes and hidden series",
+        "tests/axis-log-positive-fit.test.ts::visible-range fitting on logarithmic axis excludes non-positive samples and isolates cache from linear axes",
         "tests/axis-public-api.test.ts::exposed scroll frame hooks advance bounded animations and cancellation preserves the current range",
         "tests/axis-scroll-animation.test.ts::a manual override inside an interval listener wins over the pending animation",
         "tests/axis-scroll-animation.test.ts::enabled automatic scrolling paints intermediate intervals, retargets live data and terminates exactly",
@@ -36204,7 +36294,8 @@
       "scenarios": [
         "tests/chart-public-values.test.ts::public chart surfaces own their DOM layers backing dimensions engine aliases and visual lifecycle",
         "tests/webgl-context-lifecycle.test.ts::SharedWebGLContext lost on initial and cached acquire degrades ChartXY to canvas2d without Shader compilation failed and restores capabilities",
-        "tests/webgl-context-lifecycle.test.ts::standalone ChartXY swaps locked lost-WebGL2 canvas for a fresh Canvas2D canvas and throws cleanly if 2D fallback is also unavailable"
+        "tests/webgl-context-lifecycle.test.ts::standalone ChartXY swaps locked lost-WebGL2 canvas for a fresh Canvas2D canvas and throws cleanly if 2D fallback is also unavailable",
+        "tests/webgl-context-lifecycle.test.ts::sub-renderers handle lost-context construction, init-before-listen rollback, restore order, and 3D lazy worldProgram failure"
       ]
     },
     {
@@ -42484,7 +42575,7 @@
       "paths": [
         "crychart:version"
       ],
-      "signature": "da19443367b83f00936a3f29a900390c1f06c18512167932bbee18daeb65b937",
+      "signature": "9c28db9f8fade242b8d8994734f8184c5a680b9f27476ab67cb6cbf89684bfa4",
       "status": "mapped",
       "scenarios": [
         "tests/gallery-catalog.test.ts::gallery identity follows the native package and points to its local entry"
@@ -45918,6 +46009,170 @@
         {
           "file": "tests/axis-hover-highlight.test.ts",
           "expression": "assert.equal(a.getEffectiveHighlight(),0)"
+        }
+      ]
+    },
+    "tests/axis-log-positive-fit.test.ts::default logarithmic axis without scroll margins preserves decade minimum end policy": {
+      "file": "tests/axis-log-positive-fit.test.ts",
+      "name": "default logarithmic axis without scroll margins preserves decade minimum end policy",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.deepEqual(chart.axisX.getInterval(), {start: 100, end: 1000})"
+        }
+      ]
+    },
+    "tests/axis-log-positive-fit.test.ts::logarithmic pending fit and auto-update wait for first positive point and honor visibility and dynamic range": {
+      "file": "tests/axis-log-positive-fit.test.ts",
+      "name": "logarithmic pending fit and auto-update wait for first positive point and honor visibility and dynamic range",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.equal(axisX.hasPendingFit(), true)"
+        },
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.deepEqual(axisX.getInterval(), {start: 10, end: 1000})"
+        },
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.equal(axisX.hasPendingFit(), false)"
+        },
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.deepEqual(axisX.getInterval(), {start: 0.0625, end: 100})"
+        },
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.equal(axisX.getStopped(), true)"
+        },
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.deepEqual(axisX.getInterval(), {start: 1e-4, end: 1e4})"
+        },
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.equal(axisX.getStopped(), false)"
+        },
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.ok(Math.abs(singleton.start - 5 / Math.sqrt(10)) < 1e-12)"
+        },
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.ok(Math.abs(singleton.end - 5 * Math.sqrt(10)) < 1e-12)"
+        }
+      ]
+    },
+    "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for affine auto-X spectra without dense materialization": {
+      "file": "tests/axis-log-positive-fit.test.ts",
+      "name": "logarithmic X fit excludes DC 0 Hz bin for affine auto-X spectra without dense materialization",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.deepEqual(axisX.getInterval(), {start: 1.5625, end: 10000})"
+        },
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.equal(data.getColumnRuns('xValues').kind, 'affine')"
+        },
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.equal(line.getXMin(), 0)"
+        }
+      ]
+    },
+    "tests/axis-log-positive-fit.test.ts::logarithmic X fit excludes DC 0 Hz bin for dense FFT spectra and preserves raw DC samples": {
+      "file": "tests/axis-log-positive-fit.test.ts",
+      "name": "logarithmic X fit excludes DC 0 Hz bin for dense FFT spectra and preserves raw DC samples",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.deepEqual(axisX.getInterval(), {start: 1.5625, end: 10000})"
+        },
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.equal(axisX.getStopped(), true)"
+        },
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.equal(line.getXMin(), 0)"
+        },
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.equal(line.getXMax(), 10000)"
+        },
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.equal(line.getDataSet().readBack().data.xValues[0], 0)"
+        }
+      ]
+    },
+    "tests/axis-log-positive-fit.test.ts::visible-range fitting on logarithmic axis excludes non-positive samples and isolates cache from linear axes": {
+      "file": "tests/axis-log-positive-fit.test.ts",
+      "name": "visible-range fitting on logarithmic axis excludes non-positive samples and isolates cache from linear axes",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.deepEqual(axisY.getInterval(), {start: 2.5, end: 50})"
+        },
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.deepEqual(linearY.getInterval(), {start: -10, end: 50})"
+        },
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.equal(logSeries.getYMin(), -10)"
+        },
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.equal(linSeries.getYMin(), -10)"
+        },
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.deepEqual(getColumnBoundsWithinOtherAxis(owner, data, 'y', 'x', {start: 0, end: 3}, false), {start: -10, end: 50})"
+        },
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.deepEqual(getColumnBoundsWithinOtherAxis(owner, data, 'y', 'x', {start: 0, end: 3}, true), {start: 2.5, end: 50})"
+        }
+      ]
+    },
+    "tests/axis-log-positive-fit.test.ts::visible-range logarithmic fitting covers >1024-sample cached blocks, unordered filters and one-sided scroll margins": {
+      "file": "tests/axis-log-positive-fit.test.ts",
+      "name": "visible-range logarithmic fitting covers >1024-sample cached blocks, unordered filters and one-sided scroll margins",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.deepEqual(getColumnBoundsWithinOtherAxis(owner, ordered, 'y', 'x', {start: 200, end: 2600}, true), {start: 0.5, end: 2609})"
+        },
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.deepEqual(getColumnBoundsWithinOtherAxis(owner, ordered, 'y', 'x', {start: 200, end: 2600}, false), {start: -4, end: 2609})"
+        },
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.deepEqual(getColumnBoundsWithinOtherAxis(owner, unordered, 'y', 'x', {start: 1, end: 3}, true), {start: 7.5, end: 7.5})"
+        },
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.equal(iv.start, 1.5625)"
+        },
+        {
+          "file": "tests/axis-log-positive-fit.test.ts",
+          "expression": "assert.ok(iv.end > 10000)"
         }
       ]
     },
@@ -55982,6 +56237,66 @@
         {
           "file": "tests/data-bounds.test.ts",
           "expression": "assert.ok(stats.retainedExtremaEntries <= stats.fullBlocksInWindow * 4 + 514, JSON.stringify(stats))"
+        }
+      ]
+    },
+    "tests/data-bounds.test.ts::positive bounds exclude non-positive samples across rolling dense, paged and affine columns without altering raw bounds stats": {
+      "file": "tests/data-bounds.test.ts",
+      "name": "positive bounds exclude non-positive samples across rolling dense, paged and affine columns without altering raw bounds stats",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/data-bounds.test.ts",
+          "expression": "assert.deepEqual(getColumnBounds(dense, 'y'), {start: -10, end: (capacity - 1) * 2})"
+        },
+        {
+          "file": "tests/data-bounds.test.ts",
+          "expression": "assert.deepEqual(getColumnPositiveBounds(dense, 'y'), positiveReference(dense, 'y'))"
+        },
+        {
+          "file": "tests/data-bounds.test.ts",
+          "expression": "assert.equal(getColumnPositiveBounds(dense, 'y')!.start, 0.125)"
+        },
+        {
+          "file": "tests/data-bounds.test.ts",
+          "expression": "assert.deepEqual(getColumnBoundsStats(dense, 'y'), linearStatsBefore)"
+        },
+        {
+          "file": "tests/data-bounds.test.ts",
+          "expression": "assert.equal(getColumnPositiveBounds(dense, 'y'), undefined)"
+        },
+        {
+          "file": "tests/data-bounds.test.ts",
+          "expression": "assert.deepEqual(getColumnBounds(dense, 'y'), {start: -5, end: 0})"
+        },
+        {
+          "file": "tests/data-bounds.test.ts",
+          "expression": "assert.deepEqual(getColumnPositiveBounds(paged, 'y'), positiveReference(paged, 'y'))"
+        },
+        {
+          "file": "tests/data-bounds.test.ts",
+          "expression": "assert.equal(getColumnPositiveBounds(paged, 'y')!.start, 0.5)"
+        },
+        {
+          "file": "tests/data-bounds.test.ts",
+          "expression": "assert.deepEqual(getColumnPositiveBounds(fft, 'x'), {start: 1.5625, end: 10000})"
+        },
+        {
+          "file": "tests/data-bounds.test.ts",
+          "expression": "assert.deepEqual(getColumnBounds(fft, 'x'), {start: 0, end: 10000})"
+        },
+        {
+          "file": "tests/data-bounds.test.ts",
+          "expression": "assert.equal(fft.getColumnRuns('x').kind, 'affine')"
+        },
+        {
+          "file": "tests/data-bounds.test.ts",
+          "expression": "assert.equal(getColumnPositiveBounds(affineEdge, 'x'), undefined)"
+        },
+        {
+          "file": "tests/data-bounds.test.ts",
+          "expression": "assert.deepEqual(getColumnPositiveBounds(affineEdge, 'x'), positiveReference(affineEdge, 'x'))"
         }
       ]
     },
@@ -80854,6 +81169,142 @@
         {
           "file": "tests/webgl-context-lifecycle.test.ts",
           "expression": "assert.equal((host as any).children.length, 0)"
+        }
+      ]
+    },
+    "tests/webgl-context-lifecycle.test.ts::sub-renderers handle lost-context construction, init-before-listen rollback, restore order, and 3D lazy worldProgram failure": {
+      "file": "tests/webgl-context-lifecycle.test.ts",
+      "name": "sub-renderers handle lost-context construction, init-before-listen rollback, restore order, and 3D lazy worldProgram failure",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.throws(() => new DataRendererHeatmap(gl as any, fake.canvas), /Heatmap shader compilation failed/)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.throws(() => new DataRendererSpectrogram(gl as any, fake.canvas), /Spectrogram shader compilation failed/)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.throws(() => new DataRenderer3D(gl as any, fake.canvas), /3D shader compilation failed/)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(fake.listeners.get(\"webglcontextlost\")?.size ?? 0, 0)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(fake.listeners.get(\"webglcontextrestored\")?.size ?? 0, 0)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(hm.stats.contextRestores, 1)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(sp.stats.contextRestores, 1)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(r3.stats.contextRestores, 1)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.ok(eventsOrder.includes(\"callback\"), \"spectrogram onContextRestored callback must fire\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.ok(eventsOrder.includes(\"event\"), \"crychartcontextrestored event must fire\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(eventsOrder.indexOf(\"callback\") < eventsOrder.lastIndexOf(\"event\"), true)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(hmCase.getFailedCompileCount(), 1, \"HeatmapRenderer must enter compile-failure branch\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(midHm.stats.contextRestores, 1)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(spCase.getFailedCompileCount(), 1, \"SpectrogramRenderer must enter compile-failure branch\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(midSp.stats.contextRestores, 1)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(r3Case.getFailedCompileCount(), 1, \"DataRenderer3D must enter compile-failure branch\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(mid3d.stats.contextRestores, 1)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(sharedMidCase.getFailedCompileCount(), 1, \"Shared DataRenderer must enter compile-failure branch\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(sharedMidChart.renderer.backend, \"canvas2d\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(sharedMidChart.renderer.hasCanvas2DContext, true)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(standaloneMidFails, 1, \"Standalone DataRenderer must enter compile-failure branch\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(standaloneMidChart.renderer.backend, \"canvas2d\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(standaloneMidChart.renderer.hasCanvas2DContext, true)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.throws( () => new ChartXY({ container: domMid.makeContainer(300, 200), renderer: \"webgl2\", sharedContext: explicitShared }), /Shader compilation failed/, )"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(explicitCase.getFailedCompileCount(), 1, \"Explicit webgl2 DataRenderer must enter compile-failure branch\")"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.throws( () => new ChartXY({ container: sharedNo2dHost, sharedContext: sharedNo2dCtx }), /Canvas2D fallback context is unavailable/, )"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(sharedNo2dCase.getFailedCompileCount(), 1)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal((sharedNo2dHost as any).children.length, 0)"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.doesNotThrow(() => { r3.render([], { left: 0, top: 0, width: 100, height: 100 }, 1, { azimuth: 0, elevation: 0, zoom: 1, worldFrame: { projection: \"perspective\", focal: 1, radius: 1, viewport: { left: 0, top: 0, width: 100, height: 100 }, clip: { left: 0, top: 0, width: 100, height: 100 }, matrix: new Float32Array(16), rotation: new Float32Array(9), scale: { x: 1, y: 1, z: 1 }, } as any, }); })"
+        },
+        {
+          "file": "tests/webgl-context-lifecycle.test.ts",
+          "expression": "assert.equal(r3.stats.drawCalls, 0)"
         }
       ]
     },

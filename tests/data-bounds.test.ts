@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DataSetXY, type NumericStorage} from '../src/core/data.js';
-import {getColumnBounds, getColumnBoundsStats, DATA_BOUNDS_BLOCK_SIZE as B} from '../src/data-bounds.js';
+import {getColumnBounds, getColumnPositiveBounds, getColumnBoundsStats, DATA_BOUNDS_BLOCK_SIZE as B} from '../src/data-bounds.js';
 import {getColumnOrder} from '../src/data-order.js';
 
 function makeData(capacity: number, storage: NumericStorage = Float64Array) {
@@ -205,4 +205,66 @@ test('dense bounds do not add an ordering pass', () => {
   assert.equal(getColumnBoundsStats(data, 'x')!.lastScannedSamples, 4096);
   const firstOrderRead = getColumnOrder(data, 'x');
   assert.equal(firstOrderRead.cacheHits, 0); assert.equal(firstOrderRead.lastScannedSamples, 4096);
+});
+
+function positiveReference(data: DataSetXY, name = 'y') {
+  let min = Infinity, max = -Infinity;
+  for (let i = 0; i < data.getSampleCount(); i++) {
+    const value = data.getValue(name, i)!;
+    if (Number.isFinite(value) && value > 0) { min = Math.min(min, value); max = Math.max(max, value); }
+  }
+  return min === Infinity ? undefined : {start: min, end: max};
+}
+
+test('positive bounds exclude non-positive samples across rolling dense, paged and affine columns without altering raw bounds stats', () => {
+  const capacity = B * 3 + 17;
+  const dense = makeData(capacity);
+  const initial = Float64Array.from({length: capacity}, (_, i) => i === 0 ? 0 : i === 5 ? -10 : i === B + 2 ? 0.125 : i * 2);
+  dense.appendSamples({y: initial});
+  assert.deepEqual(getColumnBounds(dense, 'y'), {start: -10, end: (capacity - 1) * 2});
+  const linearStatsBefore = {...getColumnBoundsStats(dense, 'y')!};
+  assert.deepEqual(getColumnPositiveBounds(dense, 'y'), positiveReference(dense, 'y'));
+  assert.equal(getColumnPositiveBounds(dense, 'y')!.start, 0.125);
+  // Querying positive bounds must not perturb linear stats.
+  assert.deepEqual(getColumnBoundsStats(dense, 'y'), linearStatsBefore);
+  // Roll past the 0.125 positive minimum in block 1 so it expires.
+  dense.appendSamples({y: Float64Array.from({length: B + 10}, (_, i) => i % 2 === 0 ? 0 : 100 + i)});
+  assert.deepEqual(getColumnPositiveBounds(dense, 'y'), positiveReference(dense, 'y'));
+  // Replace with all non-positive values -> undefined.
+  dense.clear().appendSamples({y: [-5, -0, 0, NaN, Infinity, -Infinity]});
+  assert.equal(getColumnPositiveBounds(dense, 'y'), undefined);
+  assert.deepEqual(getColumnBounds(dense, 'y'), {start: -5, end: 0});
+  dense.dispose();
+  assert.equal(getColumnPositiveBounds(dense, 'y'), undefined);
+
+  // Paged storage positive bounds.
+  const paged = new DataSetXY({
+    schema: {y: {storage: Float64Array}},
+    columnStorage: {mode: 'paged', pageSize: 256},
+  }).setMaxSampleCount(1500);
+  paged.appendSamples({y: Float64Array.from({length: 1200}, (_, i) => i < 10 ? -i : (i - 10) * 0.5)});
+  assert.deepEqual(getColumnPositiveBounds(paged, 'y'), positiveReference(paged, 'y'));
+  assert.equal(getColumnPositiveBounds(paged, 'y')!.start, 0.5);
+  paged.dispose();
+
+  // Affine columns: FFT ascending from 0, multi-run crossing zero, descending, zero-step, overflow, all non-positive.
+  const fft = makeData(16_000);
+  fft.appendSamples({y: new Float64Array(6401)}, {start: 0, step: 1.5625});
+  assert.deepEqual(getColumnPositiveBounds(fft, 'x'), {start: 1.5625, end: 10000});
+  assert.deepEqual(getColumnBounds(fft, 'x'), {start: 0, end: 10000});
+  assert.equal(fft.getColumnRuns('x').kind, 'affine');
+  fft.dispose();
+
+  const affineEdge = makeData(16_000);
+  affineEdge.appendSamples({y: new Float64Array(10)}, {start: -5, step: 0});
+  assert.equal(getColumnPositiveBounds(affineEdge, 'x'), undefined);
+  affineEdge.appendSamples({y: new Float64Array(10)}, {start: -3, step: 0.5});
+  assert.deepEqual(getColumnPositiveBounds(affineEdge, 'x'), positiveReference(affineEdge, 'x'));
+  affineEdge.appendSamples({y: new Float64Array(20)}, {start: 2, step: -0.25});
+  assert.deepEqual(getColumnPositiveBounds(affineEdge, 'x'), positiveReference(affineEdge, 'x'));
+  affineEdge.appendSamples({y: new Float64Array(5)}, {start: Number.MAX_VALUE / 2, step: Number.MAX_VALUE / 2});
+  assert.deepEqual(getColumnPositiveBounds(affineEdge, 'x'), positiveReference(affineEdge, 'x'));
+  affineEdge.setMaxSampleCount(12);
+  assert.deepEqual(getColumnPositiveBounds(affineEdge, 'x'), positiveReference(affineEdge, 'x'));
+  affineEdge.dispose();
 });
