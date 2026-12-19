@@ -754,8 +754,13 @@ export class Axis {
       if(this.type==='logarithmic'){
         start=Math.max(start,Number.MIN_VALUE);end=Math.max(end,start);
         if(start===end){start/=Math.sqrt(10);end*=Math.sqrt(10);}
-        const lo=Math.log10(Math.max(start,Number.MIN_VALUE)),hi=Math.log10(end),margin=this.pixelScrollMargins(),length=this.getPixelLength(),span=(hi-lo)/(1-(margin.start+margin.end)/length);
-        return {start:10**(lo-span*margin.start/length),end:10**(hi+span*margin.end/length)};
+        const margin=this.pixelScrollMargins();
+        if(margin.start===0&&margin.end===0)return {start,end};
+        const lo=Math.log10(Math.max(start,Number.MIN_VALUE)),hi=Math.log10(end),length=this.getPixelLength(),span=(hi-lo)/(1-(margin.start+margin.end)/length);
+        return {
+          start:margin.start===0?start:10**(lo-span*margin.start/length),
+          end:margin.end===0?end:10**(hi+span*margin.end/length),
+        };
       }
       if(start===end){const padding=Math.abs(start)*.05||1;start-=padding;end+=padding;}
       const margin=this.pixelScrollMargins(),length=this.getPixelLength(),span=(end-start)/(1-(margin.start+margin.end)/length);

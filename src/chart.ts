@@ -1,4 +1,11 @@
 import {getColumnOrder} from './data-order.js';
+import {getColumnPositiveBounds,getColumnBoundsWithinOtherAxis} from './data-bounds.js';
+
+function seriesPositiveBounds(series: PointLineAreaSeries, dimension: 'x' | 'y' | 'z'): Interval | undefined {
+  const key = series.getDataMapping()[dimension];
+  const data = series.getDataSet();
+  return key && data.hasColumn(key) ? getColumnPositiveBounds(data, key) : undefined;
+}
 import {CssTextFonts} from './css-text-fonts.js';
 import {pointStrokeRadius} from './point-stroke-geometry.js';
 import { Axis, PolarAxisRadial, mutate } from "./axis.js";
@@ -907,6 +914,7 @@ export class ChartXY {
   }
   boundsFor(axis: Axis,considerVisibleRangeOnly=false): Interval | undefined {
     if(considerVisibleRangeOnly&&(this.kind!=='xy'||axis.direction==='z'))throw new UnsupportedFeatureError('visible-range fitting outside ordinary XY series');
+    const log = axis.type === "logarithmic";
     let lo = Infinity,
       hi = -Infinity;
     for (const s of this.series) {
@@ -918,14 +926,20 @@ export class ChartXY {
         continue;
       if(considerVisibleRangeOnly&&!(s instanceof PointLineAreaSeries))throw new UnsupportedFeatureError('visible-range fitting for non-PointLineArea XY geometry');
       const b = considerVisibleRangeOnly
-        ?s.boundsWithinOtherAxis(axis.direction,s[axis.direction==='x'?'axisY':'axisX'].getInterval())
-        :s.bounds?.(axis.direction);
+        ? (() => {
+            const mapping = s.getDataMapping();
+            const dim = axis.direction as 'x' | 'y';
+            return getColumnBoundsWithinOtherAxis(s, s.getDataSet(), mapping[dim], mapping[dim === 'x' ? 'y' : 'x'], s[dim === 'x' ? 'axisY' : 'axisX'].getInterval(), log);
+          })()
+        : log && s instanceof PointLineAreaSeries
+          ? seriesPositiveBounds(s, axis.direction)
+          : s.bounds?.(axis.direction);
       if (b) {
-        if (axis.type === "logarithmic" && b.end <= 0) continue;
+        if (log && b.end <= 0) continue;
         lo = Math.min(
           lo,
-          axis.type === "logarithmic"
-            ? Math.max(b.start, b.end * 1e-6)
+          log
+            ? (b.start > 0 ? b.start : b.end * 1e-6)
             : b.start,
         );
         hi = Math.max(hi, b.end);
@@ -1301,7 +1315,7 @@ export class ChartXY {
             // Cull complete blocks only. Keep every retained sample, and leave
             // spline overshoot and arbitrary per-point sizes to GPU clipping.
             if (!(s instanceof SplineSeries) && !s.getIndividualPointSizeEnabled()) {
-              const bounds=s.bounds('x');
+              const bounds = s.axisX.type === 'logarithmic' ? seriesPositiveBounds(s, 'x') : s.bounds('x');
               if(bounds){
                 const a=s.axisX.valueToFraction(bounds.start),b=s.axisX.valueToFraction(bounds.end);
                 const margin=Math.max((s.stroke?.getThickness?.()??0)*2+2,pointStrokeRadius(s.pointSize,s.pointStroke?.getThickness?.()??0,s.getPointShape()))/Math.max(1,this.plot.width);

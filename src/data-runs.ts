@@ -21,6 +21,41 @@ export function boundsFromRuns(view:DataColumnRuns,from=0):Interval|undefined{
  }
  return min===Infinity?undefined:{start:min,end:max};
 }
+/** Scan finite strictly positive extrema (`> 0`) for logarithmic fitting without materializing affine runs. */
+export function positiveBoundsFromRuns(view:DataColumnRuns,from=0):Interval|undefined{
+ let min=Infinity,max=-Infinity;
+ const include=(value:number)=>{if(Number.isFinite(value)&&value>0){min=Math.min(min,value);max=Math.max(max,value);}};
+ if(view.kind==='dense'){
+  let offset=0;for(const values of view.slices){for(let i=Math.max(0,from-offset);i<values.length;i++)include(values[i]);offset+=values.length;}
+ }else if(view.kind==='paged'){
+  const cursor=new PagedColumnCursor(view,view.firstIndex+Math.max(0,from));
+  while(cursor.values){const values=cursor.values;for(let i=cursor.offset,end=i+cursor.length;i<end;i++)include(values[i]);cursor.next();}
+ }else{
+  const first=view.firstIndex+from,end=view.firstIndex+view.count;
+  for(let i=firstAffineRun(view,first);i<view.runs.length;i++){
+   const run=view.runs[i],lo=Math.max(first,run.firstIndex),hi=Math.min(end,run.firstIndex+run.count)-1;
+   if(hi<lo)continue;
+   const value=(index:number)=>run.start+(index-run.firstIndex)*run.step,a=value(lo),b=value(hi);
+   if(run.step===0){include(a);continue;}
+   if(run.step>0){
+    if(!Number.isFinite(a))continue;
+    let hiFin=hi;
+    if(!Number.isFinite(b)){let left=lo,right=hi;while(left<right){const middle=left+Math.ceil((right-left)/2);if(Number.isFinite(value(middle)))left=middle;else right=middle-1;}hiFin=left;}
+    const maxVal=value(hiFin);
+    if(!(maxVal>0))continue;
+    include(maxVal);
+    if(a>0)include(a);
+    else{let left=lo,right=hiFin;while(left<right){const middle=left+Math.floor((right-left)/2);if(value(middle)>0)right=middle;else left=middle+1;}include(value(left));}
+   }else{
+    if(!Number.isFinite(a)||!(a>0))continue;
+    include(a);
+    if(Number.isFinite(b)&&b>0)include(b);
+    else{let left=lo,right=hi;while(left<right){const middle=left+Math.ceil((right-left)/2);const v=value(middle);if(Number.isFinite(v)&&v>0)left=middle;else right=middle-1;}include(value(left));}
+   }
+  }
+ }
+ return min===Infinity?undefined:{start:min,end:max};
+}
 export function firstRunValue(view:DataColumnRuns|undefined){
  if(!view||!view.count)return NaN;
  if(view.kind==='dense')return view.slices[0]?.[0]??NaN;

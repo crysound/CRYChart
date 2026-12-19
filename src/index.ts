@@ -146,7 +146,7 @@ export function cryChart(options: CryChartOptions = {}) {
     getSharedContext: () => shared,
   };
 }
-export const version = "1.0.13";
+export const version = "1.0.14";
 export class Dashboard {
   readonly root: HTMLDivElement;
   private readonly sharedContext?: SharedWebGLContext | null;
