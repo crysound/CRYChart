@@ -223,6 +223,31 @@ export function measureAxisCanvasLayout(ctx:CanvasRenderingContext2D|undefined,a
   return result;
 }
 
+/** Merge two measured layouts conservatively by iParallel group, recomputing offsets and margins. */
+export function mergeConservativeAxisCanvasLayout(previous:AxisCanvasLayout,current:AxisCanvasLayout,axesX:readonly Axis[],axesY:readonly Axis[]):AxisCanvasLayout{
+  const result:AxisCanvasLayout={contentMargins:{left:0,right:0,top:0,bottom:0},extraMargins:{left:0,right:0,top:0,bottom:0},axes:new Map()};
+  for(const [horizontal,list]of[[true,axesX],[false,axesY]] as const)for(const opposite of[false,true]){
+    const groups=new Map<number,Axis[]>();
+    for(const axis of list)if(axis.visible&&!axis.disposed&&axis.opposite===opposite){const group=groups.get(axis.iParallel)??[];group.push(axis);groups.set(axis.iParallel,group);}
+    let offset=0,lane=0;
+    for(const [,axes]of[...groups].sort((a,b)=>a[0]-b[0])){
+      const merged:(readonly [Axis,AxisCanvasMetrics])[]=[];
+      for(const axis of axes){
+        const a=previous.axes.get(axis),b=current.axes.get(axis),base=b??a;
+        if(!base)continue;
+        merged.push([axis,a&&b?{...b,laneSize:Math.max(a.laneSize,b.laneSize),labelOffset:Math.max(a.labelOffset,b.labelOffset),titleOffset:Math.max(a.titleOffset,b.titleOffset),tickLength:Math.max(a.tickLength,b.tickLength),labelWidth:Math.max(a.labelWidth,b.labelWidth),labelAscent:Math.max(a.labelAscent,b.labelAscent),labelDescent:Math.max(a.labelDescent,b.labelDescent)}:base]);
+      }
+      const size=Math.max(0,...merged.map(([,m])=>m.laneSize));
+      for(const [axis,value]of merged)result.axes.set(axis,{...value,lane,laneOffset:offset,laneSize:size});
+      offset+=size;lane++;
+    }
+    const side=horizontal?(opposite?'top':'bottom'):(opposite?'right':'left');
+    result.extraMargins[side]=Math.max(0,offset-lane*(horizontal?44:54));
+    result.contentMargins![side]=offset;
+  }
+  return result;
+}
+
 export function axisCanvasLaneOffset(layout:AxisCanvasLayout,axis:Axis){return layout.axes.get(axis)?.laneOffset??axis.parallelLane*(axis.direction==='x'?44:54);}
 function paintStroke(ctx:CanvasRenderingContext2D,style:any,from:{x:number;y:number},to:{x:number;y:number}){
   paintStrokes(ctx,style,[[from,to]]);

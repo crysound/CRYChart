@@ -28,7 +28,11 @@ import {
   type ValueOrMutator,
 } from "./core/styles.js";
 import { EventHub } from "./core/events.js";
-import { registerDataInvalidator } from "./core/data-invalidation.js";
+import {
+  axisAutoFitInternals,
+  registerAutoFitInvalidator,
+  registerDataInvalidator,
+} from "./core/data-invalidation.js";
 import { DataRenderer } from "./render.js";
 import {rasterTargetForRect, type GpuClipPolicy} from './raster-clip.js';
 import { DataRenderer3D, cameraVolumeScale, projectNormalized3D, worldStylePixels3D, type DrawPacket3D } from "./render3d.js";
@@ -70,7 +74,7 @@ import {colorMappedLine3D} from './line-palette-3d.js';
 import {PolarHeatmapSeries,type PolarHeatmapOptions,type PolarHeatmapSolveResult} from './polar-heatmap.js';
 import {Series3DBase,SurfaceGrid3D,SurfaceMesh3D,MeshModel3D,BoxSeries3D} from './mesh3d.js';
 import {layoutAxisStacks,parallelAxisCount} from './axis-layout.js';
-import {drawAxisCanvas,measureAxisCanvasLayout,measureChartTitleContent,axisCanvasLaneOffset,resolvedTickFill,getAxisTextMetricsCache,type AxisCanvasLayout} from './axis-canvas.js';
+import {drawAxisCanvas,measureAxisCanvasLayout,mergeConservativeAxisCanvasLayout,measureChartTitleContent,axisCanvasLaneOffset,resolvedTickFill,getAxisTextMetricsCache,type AxisCanvasLayout} from './axis-canvas.js';
 import {layoutAxis3DTicks,type Axis3DTickRequest} from './axis3d-label-layout.js';
 import {computePolarLayout,polarPosition,polarInverseNormalized,type PolarLayout,type PolarInsets} from './polar-layout.js';
 import {PublicEventAdapter,getChartAxes,getChartSizePixels,type AxisPosition,type PublicEventListener,type ChartEventListenerOptions} from './chart-events.js';
@@ -179,6 +183,8 @@ export class ChartXY {
   private frame = 0;
   private readonly scrollingAxes=new Set<Axis>();
   private rendering = false;
+  private pendingRenderDuringFrame = false;
+  private absorbingAutoFitInvalidation = false;
   private notifyingLayout = false;
   private lastPublicLayout?:ChartXYLayoutInfo;
   private observer?: ResizeObserver;
@@ -406,6 +412,7 @@ export class ChartXY {
       getRenderStats: () => this.getRenderStats(),
     };
     registerDataInvalidator(this, () => this.invalidateDataOnly());
+    registerAutoFitInvalidator(this, () => this.invalidateFromAutoFit());
     this.invalidate();
   }
   getDefaultAxisX() {
@@ -988,35 +995,14 @@ export class ChartXY {
     return this;
   }
   protected usesWholeControl3DLayout(){return false;}
-  protected layout() {
-    const active = (axis: Axis) => axis.visible && !axis.disposed;
-    const axesX=this.axesX.filter(active),axesY=this.axesY.filter(active);
-    this.prepareCustomTickPlacementLengths(axesX,axesY);
-    // An Empty opposite axis can still carry a title or explicit CustomTicks.
-    // Keep its identity and coordinate range, but reserve an outside lane only
-    // when it has decorations to paint. In particular OpenTest creates an
-    // Empty/title-less top axis solely as an application coordinate surface.
-    const layoutAxesX=axesX.filter(axis=>this.hasAxisLaneContent(axis));
-    const layoutAxesY=axesY.filter(axis=>this.hasAxisLaneContent(axis));
-    // Compact content-measured axis lanes apply to all XY charts;
-    // htmlTextRenderer (CssTextFonts) only controls CSS font resolution.
-    const measureCtx = this.getMeasureContext();
-    this.axisCanvasLayout=this.kind==='xy'?measureAxisCanvasLayout(measureCtx,layoutAxesX,layoutAxesY,this.theme,this.resolveTextFont,getAxisTextMetricsCache(measureCtx)):undefined;
+  private applyPlotAndAxisRanges(
+    axesX: readonly Axis[],
+    axesY: readonly Axis[],
+    layoutAxesX: readonly Axis[],
+    layoutAxesY: readonly Axis[],
+    legendMargin: { left: number; right: number; top: number; bottom: number },
+  ) {
     const axisExtra=this.axisCanvasLayout?.extraMargins??{left:0,right:0,top:0,bottom:0};
-    const legendMargin=measureCtx?this.legend.getLayout(measureCtx,this.legendArea()).margin:{left:0,right:0,top:0,bottom:0};
-    if(this.kind==='polar'){
-      (this as unknown as Polar).updatePolarLayout(measureCtx,legendMargin,this.titleMargin);
-      return;
-    }
-    if(this.usesWholeControl3DLayout()){
-      // 3D decorations are projected around the box. Cartesian label lanes
-      // would cut the already fitted bottom/front edges off the scene.
-      const left=legendMargin.left+(this.padding.left??0),right=legendMargin.right+(this.padding.right??0);
-      const top=legendMargin.top+(this.padding.top??0)+(this.hasVisibleChartTitle()?52+this.titleMargin.top+this.titleMargin.bottom:0);
-      const bottom=legendMargin.bottom+(this.padding.bottom??0);
-      this.plot={left,top,width:Math.max(20,this.width-left-right),height:Math.max(20,this.height-top-bottom)};
-      return;
-    }
     const left =
         (axesY.some(axis=>!axis.opposite)&&!layoutAxesY.some(axis=>!axis.opposite)?0:66) + axisExtra.left + legendMargin.left +
         Math.max(0,parallelAxisCount(layoutAxesY,false)-1) *
@@ -1060,6 +1046,70 @@ export class ChartXY {
       const participants=axes.filter(axis=>!axis.disposed&&(axis.visible||used.has(axis))),length=axes===this.axesX?this.plot.width:this.plot.height;
       for(const [axis,item]of layoutAxisStacks(participants,length))axis.setScreenRange(item.range,item.lane);
     }
+  }
+  protected layout() {
+    const active = (axis: Axis) => axis.visible && !axis.disposed;
+    const axesX=this.axesX.filter(active),axesY=this.axesY.filter(active);
+    this.prepareCustomTickPlacementLengths(axesX,axesY);
+    // An Empty opposite axis can still carry a title or explicit CustomTicks.
+    // Keep its identity and coordinate range, but reserve an outside lane only
+    // when it has decorations to paint. In particular OpenTest creates an
+    // Empty/title-less top axis solely as an application coordinate surface.
+    const layoutAxesX=axesX.filter(axis=>this.hasAxisLaneContent(axis));
+    const layoutAxesY=axesY.filter(axis=>this.hasAxisLaneContent(axis));
+    // Compact content-measured axis lanes apply to all XY charts;
+    // htmlTextRenderer (CssTextFonts) only controls CSS font resolution.
+    const measureCtx = this.getMeasureContext();
+    const legendMargin=measureCtx?this.legend.getLayout(measureCtx,this.legendArea()).margin:{left:0,right:0,top:0,bottom:0};
+    if(this.kind==='polar'){
+      this.axisCanvasLayout=undefined;
+      (this as unknown as Polar).updatePolarLayout(measureCtx,legendMargin,this.titleMargin);
+      return;
+    }
+    if(this.usesWholeControl3DLayout()){
+      this.axisCanvasLayout=undefined;
+      // 3D decorations are projected around the box. Cartesian label lanes
+      // would cut the already fitted bottom/front edges off the scene.
+      const left=legendMargin.left+(this.padding.left??0),right=legendMargin.right+(this.padding.right??0);
+      const top=legendMargin.top+(this.padding.top??0)+(this.hasVisibleChartTitle()?52+this.titleMargin.top+this.titleMargin.bottom:0);
+      const bottom=legendMargin.bottom+(this.padding.bottom??0);
+      this.plot={left,top,width:Math.max(20,this.width-left-right),height:Math.max(20,this.height-top-bottom)};
+      return;
+    }
+    if(this.kind!=='xy'){
+      this.axisCanvasLayout=undefined;
+      this.applyPlotAndAxisRanges(axesX,axesY,layoutAxesX,layoutAxesY,legendMargin);
+      return;
+    }
+    const textCache=getAxisTextMetricsCache(measureCtx);
+    const snapshotLayoutState=()=>{
+      const ranges=new Map<Axis,Interval>();
+      for(const axis of layoutAxesX)ranges.set(axis,axis.getScreenRange());
+      for(const axis of layoutAxesY)ranges.set(axis,axis.getScreenRange());
+      return{width:this.plot.width,height:this.plot.height,ranges};
+    };
+    const layoutStateChanged=(prev:{width:number;height:number;ranges:Map<Axis,Interval>})=>{
+      if(Math.abs(this.plot.width-prev.width)>1e-6||Math.abs(this.plot.height-prev.height)>1e-6)return true;
+      for(const [axis,oldRange] of prev.ranges){
+        const nextRange=axis.getScreenRange();
+        if(Math.abs(nextRange.start-oldRange.start)>1e-9||Math.abs(nextRange.end-oldRange.end)>1e-9)return true;
+      }
+      return false;
+    };
+    const beforePass1=snapshotLayoutState();
+    this.axisCanvasLayout=measureAxisCanvasLayout(measureCtx,layoutAxesX,layoutAxesY,this.theme,this.resolveTextFont,textCache);
+    this.applyPlotAndAxisRanges(axesX,axesY,layoutAxesX,layoutAxesY,legendMargin);
+    if(!layoutStateChanged(beforePass1))return;
+    // Plot dimensions or stacked screenRanges shifted: re-measure once against
+    // the updated pixel lengths, falling back to a group-consistent conservative
+    // merge if pass 2 still shifts dimensions on a tick-density boundary.
+    const pass1Layout=this.axisCanvasLayout;
+    const beforePass2=snapshotLayoutState();
+    this.axisCanvasLayout=measureAxisCanvasLayout(measureCtx,layoutAxesX,layoutAxesY,this.theme,this.resolveTextFont,textCache);
+    this.applyPlotAndAxisRanges(axesX,axesY,layoutAxesX,layoutAxesY,legendMargin);
+    if(!layoutStateChanged(beforePass2))return;
+    this.axisCanvasLayout=mergeConservativeAxisCanvasLayout(pass1Layout,this.axisCanvasLayout,layoutAxesX,layoutAxesY);
+    this.applyPlotAndAxisRanges(axesX,axesY,layoutAxesX,layoutAxesY,legendMargin);
   }
   private legendArea():Rect{
     const top=this.hasVisibleChartTitle()?44+this.titleMargin.top+this.titleMargin.bottom:0;
@@ -1150,12 +1200,21 @@ export class ChartXY {
     this.underlayRevision++;
     this.scheduleFrame();
   }
+  private invalidateFromAutoFit() {
+    if (this.disposed) return;
+    this.underlayRevision++;
+    if (!this.rendering || !this.absorbingAutoFitInvalidation) this.scheduleFrame();
+  }
   private invalidateDataOnly() {
     if (this.disposed) return;
     this.scheduleFrame();
   }
   private scheduleFrame() {
-    if (this.frame || this.rendering || !this.root) return;
+    if (this.rendering) {
+      if (this.root && !this.disposed) this.pendingRenderDuringFrame = true;
+      return;
+    }
+    if (this.frame || !this.root) return;
     if (this.sharedOffscreen) {
       this.sharedDeferred = true;
       return;
@@ -1245,11 +1304,53 @@ export class ChartXY {
       cancelAnimationFrame(this.frame);
     this.frame = 0;
     this.rendering = true;
+    this.pendingRenderDuringFrame = false;
     try {
       this.layout();
+      const revisionBeforeAuto = this.underlayRevision;
+      let pixelLengthAxes: { axis: Axis; prevLength: number; hadPendingFit: boolean }[] | undefined;
+      this.absorbingAutoFitInvalidation = true;
+      try {
+        for (const a of [...this.axesX, ...this.axesY, ...this.axesZ]) {
+          if (a.disposed || (a.stopped && !a.hasPendingFit())) continue;
+          const internals = axisAutoFitInternals(a);
+          if (this.kind === "xy" && internals?.hasPixelScrollMarginsConfigured()) {
+            (pixelLengthAxes ??= []).push({
+              axis: a,
+              prevLength: a.getPixelLength(),
+              hadPendingFit: a.hasPendingFit(),
+            });
+          }
+          if (internals) internals.updateAutoFromRender();
+          else a.updateAuto();
+        }
+      } finally {
+        this.absorbingAutoFitInvalidation = false;
+      }
+      if (this.disposed) return;
+      if (this.underlayRevision !== revisionBeforeAuto) {
+        this.layout();
+        if (this.kind === "xy" && pixelLengthAxes) {
+          const revisionBeforeAdjust = this.underlayRevision;
+          this.absorbingAutoFitInvalidation = true;
+          try {
+            for (const entry of pixelLengthAxes) {
+              if (entry.axis.disposed) continue;
+              if (Math.abs(entry.axis.getPixelLength() - entry.prevLength) > 1e-6) {
+                axisAutoFitInternals(entry.axis)?.reapplyPixelLengthAutoFit(entry.hadPendingFit);
+              }
+            }
+          } finally {
+            this.absorbingAutoFitInvalidation = false;
+          }
+          if (this.disposed) return;
+          if (this.underlayRevision !== revisionBeforeAdjust) {
+            this.layout();
+          }
+        }
+      }
       this.publishLayoutChange();
-      for (const a of [...this.axesX, ...this.axesY, ...this.axesZ])
-        if (!a.disposed && (!a.stopped || a.hasPendingFit())) a.updateAuto();
+      if (this.disposed) return;
       const backdrop = this.underlayContext;
       if (this.root) {
         // Deduplicates chart-owned background writes; direct external mutations to root.style.background are not tracked.
@@ -1421,9 +1522,13 @@ export class ChartXY {
         }
       }
       this.events.emit("render", { chart: this, stats: this.getRenderStats() });
-    } catch(error){this.cancelScheduledAnimation();throw error;} finally {
+    } catch(error){this.pendingRenderDuringFrame=false;this.absorbingAutoFitInvalidation=false;this.cancelScheduledAnimation();throw error;} finally {
+      const pendingRender = this.pendingRenderDuringFrame;
+      this.pendingRenderDuringFrame = false;
+      this.absorbingAutoFitInvalidation = false;
       this.rendering = false;
       if(this.hasPendingAnimationFrame())this.invalidate();
+      else if(pendingRender && !this.disposed && this.visible)this.scheduleFrame();
     }
     this.afterRender();
   }
