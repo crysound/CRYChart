@@ -1,4 +1,5 @@
 import { EventHub } from "./core/events.js";
+import { invalidateChartAutoFit, registerAxisAutoFitInternals } from "./core/data-invalidation.js";
 import {
   FontSettings,
   SolidLine,
@@ -598,6 +599,7 @@ export class Axis {
   private scrollMarginsConfigured=false;
   private explicitlySetInterval=false;
   private settingAutomaticInterval=false;
+  private inRenderAutoUpdate=false;
   private pendingFitStop: boolean | undefined;
   private defaultGeometryMargins:{start:number;end:number}|undefined;
   private defaultGeometryRendering:{start:number;end:number;rawStart:number;rawEnd:number;length:number;marginStart:number;marginEnd:number}|undefined;
@@ -621,6 +623,11 @@ export class Axis {
     if(initial){this.interval={...initial};this.defaultInterval={...initial};}
     registerPublicEventListenerHook(this.publicEvents,type=>{if(type==='wheel')notifyChartWheelSync(this.chart);});
     registerAxisWheelListenerQuery(this,()=>!this.disposed&&this.publicEvents.listenerCount('wheel')>0);
+    registerAxisAutoFitInternals(this,{
+      hasPixelScrollMarginsConfigured:()=>!this.disposed&&this.scrollMarginsConfigured&&this.scrollMargins!==false,
+      updateAutoFromRender:()=>{this.runUpdateAuto(true);},
+      reapplyPixelLengthAutoFit:(hadPendingFit:boolean)=>{this.reapplyPixelLengthAutoFitInternal(hadPendingFit,true);},
+    });
   }
   setInterval(config: any, end?: number) {
     if (typeof config === "number") config = { start: config, end };
@@ -640,9 +647,11 @@ export class Axis {
       if(!Number.isFinite(start)||!Number.isFinite(finish)||start===finish)
         throw new RangeError('Restricted axis interval requires two distinct finite endpoints');
     }
+    const isAutoInterval=this.settingAutomaticInterval;
+    const fromRenderAuto=isAutoInterval&&this.inRenderAutoUpdate;
     const conversionChanged=this.chart.onAxisIntervalRequested?.(this,{start,end:finish})??false;
-    const defaultGeometryChanged=!this.settingAutomaticInterval&&this.defaultGeometryMargins!==undefined;
-    if(!this.settingAutomaticInterval){this.pendingFitStop=undefined;this.explicitlySetInterval=true;this.defaultGeometryMargins=undefined;this.defaultGeometryRendering=undefined;this.cancelScrollAnimation();}
+    const defaultGeometryChanged=!isAutoInterval&&this.defaultGeometryMargins!==undefined;
+    if(!isAutoInterval){this.pendingFitStop=undefined;this.explicitlySetInterval=true;this.defaultGeometryMargins=undefined;this.defaultGeometryRendering=undefined;this.cancelScrollAnimation();}
     const changed =
       start !== this.interval.start || finish !== this.interval.end;
     this.interval = { start, end: finish };
@@ -650,13 +659,18 @@ export class Axis {
     const nextStopped = config.stopAxisAfter ?? true;
     const stoppedChanged = this.stopped !== nextStopped;
     this.stopped = nextStopped;
+    this.settingAutomaticInterval=false;
+    this.inRenderAutoUpdate=false;
     try {
       if (stoppedChanged) this.events.emit("stoppedchange", { isStopped: nextStopped });
       if (changed) this.events.emit("intervalchange", { axis: this, start, end: finish });
     } finally {
       // Resume-only requests must wake fitting/progressive scrolling even when
       // the caller deliberately omits the current endpoints (saved history).
-      if (changed || stoppedChanged || conversionChanged || defaultGeometryChanged) this.chart.invalidate();
+      if (changed || stoppedChanged || conversionChanged || defaultGeometryChanged) {
+        if (fromRenderAuto) invalidateChartAutoFit(this.chart);
+        else this.chart.invalidate();
+      }
     }
     return this;
   }
@@ -708,12 +722,13 @@ export class Axis {
   }
   setDefaultInterval(value:any){this.pendingFitStop=undefined;this.defaultInterval=value;this.hasDefaultInterval=true;const interval=this.defaultConfiguration();if(interval)this.setInterval(interval);return this}
   getDefaultInterval(){return this.hasDefaultInterval?this.defaultInterval:undefined}
-  private automaticInterval(interval:Interval & {stopAxisAfter?:boolean}) {
+  private automaticInterval(interval:Interval & {stopAxisAfter?:boolean},fromRender=false) {
     this.settingAutomaticInterval=true;
-    try{return this.setInterval(interval);}finally{this.settingAutomaticInterval=false;}
+    this.inRenderAutoUpdate=fromRender;
+    try{return this.setInterval(interval);}finally{this.settingAutomaticInterval=false;this.inRenderAutoUpdate=false;}
   }
-  private scheduleAutomaticInterval(interval:Interval){
-    if(!this.animationScroll||!this.visible||!this.chart.requestAxisScrollAnimation)return this.automaticInterval({...interval,stopAxisAfter:false});
+  private scheduleAutomaticInterval(interval:Interval,fromRender=false){
+    if(!this.animationScroll||!this.visible||!this.chart.requestAxisScrollAnimation)return this.automaticInterval({...interval,stopAxisAfter:false},fromRender);
     if(interval.start===this.interval.start&&interval.end===this.interval.end){this.cancelScrollAnimation();return this;}
     this.scrollAnimation??=new AxisScrollAnimation();
     this.scrollAnimation.request(interval);this.chart.requestAxisScrollAnimation(this);return this;
@@ -793,6 +808,9 @@ export class Axis {
     return this.chart.boundsFor(this,strategy?.kind==='fitting'&&strategy.considerVisibleRangeOnly===true);
   }
   updateAuto(){
+    return this.runUpdateAuto(false);
+  }
+  private runUpdateAuto(fromRender:boolean){
     // An explicit empty fit still stops immediately, but its requested fit can
     // only use actual bounds once data exists. Consume it once, preserving an
     // explicit final stop while omitted/false resumes following. No data is retained.
@@ -801,7 +819,7 @@ export class Axis {
       if(bounds){
         const stopAxisAfter=this.pendingFitStop;this.pendingFitStop=undefined;
         this.explicitlySetInterval=false;
-        this.automaticInterval({...this.fittedBounds(bounds),stopAxisAfter});
+        this.automaticInterval({...this.fittedBounds(bounds),stopAxisAfter},fromRender);
         return this;
       }
     }
@@ -813,14 +831,30 @@ export class Axis {
     const margins=this.pixelScrollMargins(),length=this.getPixelLength();
     if(name==='progressive'||name==='scrolling'){
       const edge=this.type==='logarithmic'?bounds.end*10**(Math.log10(end/start)*margins.end/length):bounds.end+span*margins.end/length;
-      if(edge>end)this.scheduleAutomaticInterval({start:this.type==='logarithmic'?edge/(end/start):edge-span,end:edge});
+      if(edge>end)this.scheduleAutomaticInterval({start:this.type==='logarithmic'?edge/(end/start):edge-span,end:edge},fromRender);
     }
     else if(name==='regressive'){
       const edge=this.type==='logarithmic'?bounds.start/10**(Math.log10(end/start)*margins.start/length):bounds.start-span*margins.start/length;
-      if(edge<start)this.scheduleAutomaticInterval({start:edge,end:this.type==='logarithmic'?edge*(end/start):edge+span});
+      if(edge<start)this.scheduleAutomaticInterval({start:edge,end:this.type==='logarithmic'?edge*(end/start):edge+span},fromRender);
     }
-    else {const fitted=this.fittedBounds(bounds);if(name==='expansion'){fitted.start=Math.min(start,fitted.start);fitted.end=Math.max(end,fitted.end)}this.scheduleAutomaticInterval(fitted)}
+    else {const fitted=this.fittedBounds(bounds);if(name==='expansion'){fitted.start=Math.min(start,fitted.start);fitted.end=Math.max(end,fitted.end)}this.scheduleAutomaticInterval(fitted,fromRender)}
     return this;
+  }
+  private reapplyPixelLengthAutoFitInternal(hadPendingFit:boolean,fromRender:boolean){
+    if(this.disposed)return this;
+    if(hadPendingFit){
+      if(this.hasPendingFit()||this.explicitlySetInterval||this.hasDefaultInterval)return this;
+      const margins=this.pixelScrollMargins();
+      if(margins.start<=0&&margins.end<=0)return this;
+      const bounds=this.fittingBounds();
+      if(!bounds)return this;
+      this.automaticInterval({...this.fittedBounds(bounds),stopAxisAfter:this.stopped},fromRender);
+      return this;
+    }
+    if(this.stopped||this.scrollStrategy==null||this.scrollStrategy===false)return this;
+    const margins=this.pixelScrollMargins();
+    if(margins.start<=0&&margins.end<=0)return this;
+    return this.runUpdateAuto(fromRender);
   }
   setStopped(value: boolean) {
     this.stopped = value;
