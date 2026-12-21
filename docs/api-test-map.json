@@ -1047,6 +1047,7 @@
       "signature": "f04404e97a5592d3a6142f62e6d5610aa4d8ba36fbf368059cd2d55fbead0055",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::first-frame/resize height change stabilizes layout and mergeConservativeAxisCanvasLayout preserves multi-parallel invariants",
         "tests/axis-canvas.test.ts::HTML chart axis text keeps endpoint ink inside the frame and leaves a gutter outside titles",
         "tests/axis-canvas.test.ts::calendar layout measures the configured font and keeps a visible great context label separate from major labels",
         "tests/axis-canvas.test.ts::calibration Time labels with explicit14px HH:mm:ss stay disjoint after endpoint clamping without removing grid ticks",
@@ -1194,6 +1195,8 @@
       "status": "mapped",
       "limitation": "支持范围适配和 stopAxisAfter；animate 参数不提供动画插值。",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::cross-axis pixel scroll margins recalibrate when Y-axis auto-fit narrows plot.width",
+        "tests/axis-auto-layout-sync.test.ts::listener invalidations during intervalchange, layoutchange, and render are preserved and error-safe",
         "tests/axis-consumer.test.ts::cleared restriction permits manual restore and auto fit without stale intervalMax",
         "tests/axis-default-geometry-margins.test.ts::Polar and world3D retain their independent coordinate policies without the XY geometry layer",
         "tests/axis-default-geometry-margins.test.ts::automatic raw XY fit retains actual point geometry in both public projection and render packet domain",
@@ -1451,6 +1454,8 @@
       "status": "mapped",
       "scenarios": [
         "tests/annotation-interaction.test.ts::playback progress drag updates the original constant line and emits the native value-change contract without zooming axes",
+        "tests/axis-auto-layout-sync.test.ts::cross-axis pixel scroll margins recalibrate when Y-axis auto-fit narrows plot.width",
+        "tests/axis-auto-layout-sync.test.ts::listener invalidations during intervalchange, layoutchange, and render are preserved and error-safe",
         "tests/axis-canvas.test.ts::calendar layout measures the configured font and keeps a visible great context label separate from major labels",
         "tests/axis-canvas.test.ts::calibration Time labels with explicit14px HH:mm:ss stay disjoint after endpoint clamping without removing grid ticks",
         "tests/axis-canvas.test.ts::long timestamp labels stay disjoint through resizes and precision changes while every grid tick remains",
@@ -1740,6 +1745,8 @@
       "signature": "55b00798214f7ca00db3cedeaa2e5b18478b4fa47291e459cfb4e415bc8061dc",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::cross-axis pixel scroll margins recalibrate when Y-axis auto-fit narrows plot.width",
+        "tests/axis-auto-layout-sync.test.ts::listener invalidations during intervalchange, layoutchange, and render are preserved and error-safe",
         "tests/axis-consumer.test.ts::TimeWaveform recovery reads Preview intervalMax and restores an explicit zero-origin window",
         "tests/axis-consumer.test.ts::animated/default flags are accepted without changing a stopped interval and invalid flags still fail",
         "tests/axis-consumer.test.ts::callback errors propagate without replacing stored restrictions or changing axis state",
@@ -2038,6 +2045,7 @@
       "signature": "a5d886af5f21d2239ac1257093929bb09ecba14a16137c66eee9cfdd90124218",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::listener invalidations during intervalchange, layoutchange, and render are preserved and error-safe",
         "tests/axis-opentest-styles.test.ts::disabled zoom animation commits immediately while unimplemented enabled easing is explicit",
         "tests/axis-public-api.test.ts::invalid ranges do not publish interval or stopped-state changes",
         "tests/axis-scroll-animation.test.ts::a manual override inside an interval listener wins over the pending animation",
@@ -2240,6 +2248,10 @@
         "tests/annotation-native-contract.test.ts::pointer-disabled covers are penetrable; re-enabling cannot revive a cancelled drag",
         "tests/annotation-native-contract.test.ts::transparent bands paint their actual stroke, with manual/hover effects disabled exactly",
         "tests/annotation-native-contract.test.ts::unprotected Preview and Judgment calls execute and undefined interactions disable the existing slider",
+        "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
+        "tests/axis-auto-layout-sync.test.ts::first-frame/resize height change stabilizes layout and mergeConservativeAxisCanvasLayout preserves multi-parallel invariants",
+        "tests/axis-auto-layout-sync.test.ts::listener invalidations during intervalchange, layoutchange, and render are preserved and error-safe",
+        "tests/axis-auto-layout-sync.test.ts::steady-state stacked axes stay single-pass with underlay cache hits and zero redundant rAF",
         "tests/axis-canvas.test.ts::HTML chart axis text keeps endpoint ink inside the frame and leaves a gutter outside titles",
         "tests/axis-canvas.test.ts::calendar layout measures the configured font and keeps a visible great context label separate from major labels",
         "tests/axis-canvas.test.ts::calibration Time labels with explicit14px HH:mm:ss stay disjoint after endpoint clamping without removing grid ticks",
@@ -2663,6 +2675,8 @@
       "signature": "e83fd7b92a92c4305b788b98e9d3c2a5e51798a432b0357fbde5a87e90419127",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
+        "tests/axis-auto-layout-sync.test.ts::first-frame/resize height change stabilizes layout and mergeConservativeAxisCanvasLayout preserves multi-parallel invariants",
         "tests/axis-canvas.test.ts::HTML chart axis text keeps endpoint ink inside the frame and leaves a gutter outside titles",
         "tests/axis-canvas.test.ts::large fonts, margins, and parallel axes reserve separate lanes while stacked axes share a lane",
         "tests/axis-canvas.test.ts::non-HTML and HTML XY charts share compact axis margins and title offsets",
@@ -2796,6 +2810,8 @@
       "signature": "d439e78cc8e4b124a0d79f664c13ddc83a26d6f588da663a3326843b9220cf89",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
+        "tests/axis-auto-layout-sync.test.ts::cross-axis pixel scroll margins recalibrate when Y-axis auto-fit narrows plot.width",
         "tests/axis-consumer.test.ts::TimeWaveform recovery reads Preview intervalMax and restores an explicit zero-origin window",
         "tests/axis-consumer.test.ts::cleared restriction permits manual restore and auto fit without stale intervalMax",
         "tests/axis-consumer.test.ts::consumer initialization disables zoom and scroll animation without changing auto-scroll target",
@@ -2844,6 +2860,9 @@
       "signature": "0702e5758042bc9c6b963416279ac65bb88ba93454cc6ff5b6ca07bd712fabf8",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
+        "tests/axis-auto-layout-sync.test.ts::cross-axis pixel scroll margins recalibrate when Y-axis auto-fit narrows plot.width",
+        "tests/axis-auto-layout-sync.test.ts::listener invalidations during intervalchange, layoutchange, and render are preserved and error-safe",
         "tests/axis-consumer.test.ts::TimeWaveform recovery reads Preview intervalMax and restores an explicit zero-origin window",
         "tests/axis-consumer.test.ts::animated/default flags are accepted without changing a stopped interval and invalid flags still fail",
         "tests/axis-consumer.test.ts::cleared restriction permits manual restore and auto fit without stale intervalMax",
@@ -2949,6 +2968,9 @@
       "signature": "d1c9b6f0f107f6dc186e67926275f3a96bfea17688d149f5ebbed57903c4ed80",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
+        "tests/axis-auto-layout-sync.test.ts::cross-axis pixel scroll margins recalibrate when Y-axis auto-fit narrows plot.width",
+        "tests/axis-auto-layout-sync.test.ts::first-frame/resize height change stabilizes layout and mergeConservativeAxisCanvasLayout preserves multi-parallel invariants",
         "tests/axis-canvas.test.ts::calendar layout measures the configured font and keeps a visible great context label separate from major labels",
         "tests/axis-canvas.test.ts::calibration Time labels with explicit14px HH:mm:ss stay disjoint after endpoint clamping without removing grid ticks",
         "tests/axis-canvas.test.ts::long timestamp labels stay disjoint through resizes and precision changes while every grid tick remains",
@@ -3044,6 +3066,9 @@
       "signature": "f564d79cf7a779edf4f359221eea0a65b3d6a45a5671b8a48d8867f5fb97aaa7",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
+        "tests/axis-auto-layout-sync.test.ts::cross-axis pixel scroll margins recalibrate when Y-axis auto-fit narrows plot.width",
+        "tests/axis-auto-layout-sync.test.ts::first-frame/resize height change stabilizes layout and mergeConservativeAxisCanvasLayout preserves multi-parallel invariants",
         "tests/axis-canvas.test.ts::HTML chart axis text keeps endpoint ink inside the frame and leaves a gutter outside titles",
         "tests/axis-canvas.test.ts::custom precision and visible minor labels reserve their full measured widths",
         "tests/axis-canvas.test.ts::default labels and titles keep their established screen coordinates and restore Canvas state",
@@ -3128,6 +3153,7 @@
       "signature": "0702e5758042bc9c6b963416279ac65bb88ba93454cc6ff5b6ca07bd712fabf8",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
         "tests/axis-canvas.test.ts::large fonts, margins, and parallel axes reserve separate lanes while stacked axes share a lane",
         "tests/axis-canvas.test.ts::non-HTML and HTML XY charts share compact axis margins and title offsets",
         "tests/axis-empty-title-metrics.test.ts::Empty title-only axes measure real title content without automatic tick or label budgets",
@@ -3270,6 +3296,7 @@
       "signature": "5ca115e1e068b2f7eee130f7da0bc803a9d06cce4284f5dfc17d804fb0ca32b8",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::steady-state stacked axes stay single-pass with underlay cache hits and zero redundant rAF",
         "tests/axis-canvas.test.ts::calendar layout measures the configured font and keeps a visible great context label separate from major labels",
         "tests/axis-canvas.test.ts::calibration Time labels with explicit14px HH:mm:ss stay disjoint after endpoint clamping without removing grid ticks",
         "tests/axis-canvas.test.ts::long timestamp labels stay disjoint through resizes and precision changes while every grid tick remains",
@@ -4793,6 +4820,7 @@
       "signature": "8bf920bda06d2dc77c132fec31d9ea94d2ea01cf811e325d009ea8735ead92e5",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::steady-state stacked axes stay single-pass with underlay cache hits and zero redundant rAF",
         "tests/axis-contextmenu.test.ts::DOM contextmenu routes once to the actual bottom, top, left and right axis with the original event",
         "tests/axis-contextmenu.test.ts::DOM hover transfers to the uniquely hit axis and clears over the plot",
         "tests/axis-contextmenu.test.ts::hidden, disposed and non-axis regions do not emit axis menus and dispose detaches DOM routing",
@@ -4881,6 +4909,8 @@
       "signature": "0f7445d970a1eedd3d0c34c9dc62c16586f58b782923f754a374ad39a3435732",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
+        "tests/axis-auto-layout-sync.test.ts::listener invalidations during intervalchange, layoutchange, and render are preserved and error-safe",
         "tests/chart-gestures.test.ts::XY rectangle selection, restore cancellation and independent cursor do not invoke implicit pan",
         "tests/chart-layout-event.test.ts::padding/render and resize events plus Promise getLayout remain current independent snapshots",
         "tests/chart-layout-event.test.ts::real layoutchange payload supports original calibration viewport bounds and actual axis positions",
@@ -5022,6 +5052,10 @@
       "signature": "f3874713f7de79f5afaec84b74fe78a0854822aa53c3fc898c53b8c6e236745f",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
+        "tests/axis-auto-layout-sync.test.ts::cross-axis pixel scroll margins recalibrate when Y-axis auto-fit narrows plot.width",
+        "tests/axis-auto-layout-sync.test.ts::listener invalidations during intervalchange, layoutchange, and render are preserved and error-safe",
+        "tests/axis-auto-layout-sync.test.ts::steady-state stacked axes stay single-pass with underlay cache hits and zero redundant rAF",
         "tests/axis-consumer.test.ts::TimeWaveform recovery reads Preview intervalMax and restores an explicit zero-origin window",
         "tests/axis-consumer.test.ts::animated/default flags are accepted without changing a stopped interval and invalid flags still fail",
         "tests/axis-consumer.test.ts::callback errors propagate without replacing stored restrictions or changing axis state",
@@ -5977,6 +6011,11 @@
         "tests/annotation-native-contract.test.ts::pointer-disabled covers are penetrable; re-enabling cannot revive a cancelled drag",
         "tests/annotation-native-contract.test.ts::transparent bands paint their actual stroke, with manual/hover effects disabled exactly",
         "tests/annotation-native-contract.test.ts::unprotected Preview and Judgment calls execute and undefined interactions disable the existing slider",
+        "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
+        "tests/axis-auto-layout-sync.test.ts::cross-axis pixel scroll margins recalibrate when Y-axis auto-fit narrows plot.width",
+        "tests/axis-auto-layout-sync.test.ts::first-frame/resize height change stabilizes layout and mergeConservativeAxisCanvasLayout preserves multi-parallel invariants",
+        "tests/axis-auto-layout-sync.test.ts::listener invalidations during intervalchange, layoutchange, and render are preserved and error-safe",
+        "tests/axis-auto-layout-sync.test.ts::steady-state stacked axes stay single-pass with underlay cache hits and zero redundant rAF",
         "tests/axis-canvas.test.ts::non-HTML and HTML XY charts share compact axis margins and title offsets",
         "tests/axis-consumer.test.ts::TimeWaveform recovery reads Preview intervalMax and restores an explicit zero-origin window",
         "tests/axis-consumer.test.ts::animated/default flags are accepted without changing a stopped interval and invalid flags still fail",
@@ -6457,6 +6496,11 @@
         "tests/annotation-native-contract.test.ts::pointer-disabled covers are penetrable; re-enabling cannot revive a cancelled drag",
         "tests/annotation-native-contract.test.ts::transparent bands paint their actual stroke, with manual/hover effects disabled exactly",
         "tests/annotation-native-contract.test.ts::unprotected Preview and Judgment calls execute and undefined interactions disable the existing slider",
+        "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
+        "tests/axis-auto-layout-sync.test.ts::cross-axis pixel scroll margins recalibrate when Y-axis auto-fit narrows plot.width",
+        "tests/axis-auto-layout-sync.test.ts::first-frame/resize height change stabilizes layout and mergeConservativeAxisCanvasLayout preserves multi-parallel invariants",
+        "tests/axis-auto-layout-sync.test.ts::listener invalidations during intervalchange, layoutchange, and render are preserved and error-safe",
+        "tests/axis-auto-layout-sync.test.ts::steady-state stacked axes stay single-pass with underlay cache hits and zero redundant rAF",
         "tests/axis-canvas.test.ts::non-HTML and HTML XY charts share compact axis margins and title offsets",
         "tests/axis-consumer.test.ts::TimeWaveform recovery reads Preview intervalMax and restores an explicit zero-origin window",
         "tests/axis-consumer.test.ts::animated/default flags are accepted without changing a stopped interval and invalid flags still fail",
@@ -7362,6 +7406,11 @@
       "signature": "d30f1598846fe846a6c18063c136dcfe9e8c67abeaac042714761b2471556987",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
+        "tests/axis-auto-layout-sync.test.ts::cross-axis pixel scroll margins recalibrate when Y-axis auto-fit narrows plot.width",
+        "tests/axis-auto-layout-sync.test.ts::first-frame/resize height change stabilizes layout and mergeConservativeAxisCanvasLayout preserves multi-parallel invariants",
+        "tests/axis-auto-layout-sync.test.ts::listener invalidations during intervalchange, layoutchange, and render are preserved and error-safe",
+        "tests/axis-auto-layout-sync.test.ts::steady-state stacked axes stay single-pass with underlay cache hits and zero redundant rAF",
         "tests/axis-canvas.test.ts::non-HTML and HTML XY charts share compact axis margins and title offsets",
         "tests/axis-consumer.test.ts::TimeWaveform recovery reads Preview intervalMax and restores an explicit zero-origin window",
         "tests/axis-consumer.test.ts::animated/default flags are accepted without changing a stopped interval and invalid flags still fail",
@@ -7495,6 +7544,11 @@
       "signature": "d30f1598846fe846a6c18063c136dcfe9e8c67abeaac042714761b2471556987",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
+        "tests/axis-auto-layout-sync.test.ts::cross-axis pixel scroll margins recalibrate when Y-axis auto-fit narrows plot.width",
+        "tests/axis-auto-layout-sync.test.ts::first-frame/resize height change stabilizes layout and mergeConservativeAxisCanvasLayout preserves multi-parallel invariants",
+        "tests/axis-auto-layout-sync.test.ts::listener invalidations during intervalchange, layoutchange, and render are preserved and error-safe",
+        "tests/axis-auto-layout-sync.test.ts::steady-state stacked axes stay single-pass with underlay cache hits and zero redundant rAF",
         "tests/axis-canvas.test.ts::non-HTML and HTML XY charts share compact axis margins and title offsets",
         "tests/axis-default-geometry-margins.test.ts::Polar and world3D retain their independent coordinate policies without the XY geometry layer",
         "tests/axis-default-geometry-margins.test.ts::automatic raw XY fit retains actual point geometry in both public projection and render packet domain",
@@ -7882,6 +7936,7 @@
       "signature": "bb294253172c400781d8bd25c82fb55482e36696d3c6bf70d184f7c7c2a6c501",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::listener invalidations during intervalchange, layoutchange, and render are preserved and error-safe",
         "tests/axis-resume-notification.test.ts::resuming a saved interval notifies once and schedules an automatic-fit frame",
         "tests/chart3d-camera-change-event.test.ts::camera changes publish the actual copied cameraLocation after effective rendering, not on unchanged setters",
         "tests/chart3d-camera-change-event.test.ts::viewport and coordinate-domain changes publish once without looping on the page mesh updates or pure data changes",
@@ -7951,6 +8006,7 @@
       "signature": "e5e5c10bf55887b288fec684f8cc781f45cdfc57014457e64d593a320eb487fb",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::listener invalidations during intervalchange, layoutchange, and render are preserved and error-safe",
         "tests/chart-public-api-map.test.ts::chart aliases update title backgrounds cursor visibility events and series ordering",
         "tests/scroll-passive-wheel-and-pointermove.test.ts::ChartXY skips redundant redraws on pointermove when cursor is disabled and hover is unchanged"
       ]
@@ -8064,6 +8120,11 @@
         "tests/annotation-interaction.test.ts::difference bands move as one range and resize either boundary without crossing, including inverted axes",
         "tests/annotation-interaction.test.ts::logarithmic progress drag preserves the original grab offset multiplicatively",
         "tests/annotation-native-contract.test.ts::onTop=false is drawn on the underlay before area/data; top bands remain on the overlay afterwards",
+        "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
+        "tests/axis-auto-layout-sync.test.ts::cross-axis pixel scroll margins recalibrate when Y-axis auto-fit narrows plot.width",
+        "tests/axis-auto-layout-sync.test.ts::first-frame/resize height change stabilizes layout and mergeConservativeAxisCanvasLayout preserves multi-parallel invariants",
+        "tests/axis-auto-layout-sync.test.ts::listener invalidations during intervalchange, layoutchange, and render are preserved and error-safe",
+        "tests/axis-auto-layout-sync.test.ts::steady-state stacked axes stay single-pass with underlay cache hits and zero redundant rAF",
         "tests/axis-canvas.test.ts::non-HTML and HTML XY charts share compact axis margins and title offsets",
         "tests/axis-consumer.test.ts::TimeWaveform recovery reads Preview intervalMax and restores an explicit zero-origin window",
         "tests/axis-consumer.test.ts::cleared restriction permits manual restore and auto fit without stale intervalMax",
@@ -8270,6 +8331,9 @@
       "scenarios": [
         "tests/annotation-interaction.test.ts::playback progress drag updates the original constant line and emits the native value-change contract without zooming axes",
         "tests/annotation-native-contract.test.ts::native pointer routing cancels an active captured drag immediately when its configuration is disabled",
+        "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
+        "tests/axis-auto-layout-sync.test.ts::cross-axis pixel scroll margins recalibrate when Y-axis auto-fit narrows plot.width",
+        "tests/axis-auto-layout-sync.test.ts::first-frame/resize height change stabilizes layout and mergeConservativeAxisCanvasLayout preserves multi-parallel invariants",
         "tests/axis-canvas.test.ts::non-HTML and HTML XY charts share compact axis margins and title offsets",
         "tests/axis-contextmenu.test.ts::DOM contextmenu routes once to the actual bottom, top, left and right axis with the original event",
         "tests/axis-contextmenu.test.ts::DOM hover transfers to the uniquely hit axis and clears over the plot",
@@ -8585,6 +8649,7 @@
       "signature": "dc3cebee8f1eec0ba11fae4101a67242e966247cce9c016e9850490943ca1343",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::listener invalidations during intervalchange, layoutchange, and render are preserved and error-safe",
         "tests/axis-canvas.test.ts::non-HTML and HTML XY charts share compact axis margins and title offsets",
         "tests/chart-contract.test.ts::polar decibels map to radius and north-clockwise orientation preserves cardinal angles",
         "tests/chart-layout-event.test.ts::padding/render and resize events plus Promise getLayout remain current independent snapshots",
@@ -8634,6 +8699,11 @@
       "signature": "71a524c79e156b022d31b536e14728ff4883a38c3d9001ce32e00462f5cae42d",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
+        "tests/axis-auto-layout-sync.test.ts::cross-axis pixel scroll margins recalibrate when Y-axis auto-fit narrows plot.width",
+        "tests/axis-auto-layout-sync.test.ts::first-frame/resize height change stabilizes layout and mergeConservativeAxisCanvasLayout preserves multi-parallel invariants",
+        "tests/axis-auto-layout-sync.test.ts::listener invalidations during intervalchange, layoutchange, and render are preserved and error-safe",
+        "tests/axis-auto-layout-sync.test.ts::steady-state stacked axes stay single-pass with underlay cache hits and zero redundant rAF",
         "tests/axis-canvas.test.ts::non-HTML and HTML XY charts share compact axis margins and title offsets",
         "tests/axis-contextmenu.test.ts::DOM contextmenu routes once to the actual bottom, top, left and right axis with the original event",
         "tests/axis-contextmenu.test.ts::DOM hover transfers to the uniquely hit axis and clears over the plot",
@@ -13296,6 +13366,8 @@
       "signature": "c2bd0eb5b9f9c8f92508c69da6752bc18b17e53cbe5f4e32bcbfa84fbbd7f828",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
+        "tests/axis-auto-layout-sync.test.ts::first-frame/resize height change stabilizes layout and mergeConservativeAxisCanvasLayout preserves multi-parallel invariants",
         "tests/axis-canvas.test.ts::calendar layout measures the configured font and keeps a visible great context label separate from major labels",
         "tests/axis-canvas.test.ts::custom precision and visible minor labels reserve their full measured widths",
         "tests/axis-canvas.test.ts::custom theme tick font is measured and drawn identically, with its real label and grid colors",
@@ -20702,6 +20774,10 @@
       "status": "mapped",
       "scenarios": [
         "tests/annotation-native-contract.test.ts::onTop=false is drawn on the underlay before area/data; top bands remain on the overlay afterwards",
+        "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
+        "tests/axis-auto-layout-sync.test.ts::cross-axis pixel scroll margins recalibrate when Y-axis auto-fit narrows plot.width",
+        "tests/axis-auto-layout-sync.test.ts::listener invalidations during intervalchange, layoutchange, and render are preserved and error-safe",
+        "tests/axis-auto-layout-sync.test.ts::steady-state stacked axes stay single-pass with underlay cache hits and zero redundant rAF",
         "tests/axis-default-geometry-margins.test.ts::Polar and world3D retain their independent coordinate policies without the XY geometry layer",
         "tests/axis-default-geometry-margins.test.ts::automatic raw XY fit retains actual point geometry in both public projection and render packet domain",
         "tests/axis-default-geometry-margins.test.ts::dynamic constant marker size, resize, hidden state and external clear refresh automatic geometry without stale data bounds",
@@ -21071,6 +21147,7 @@
       "signature": "cf282416c93188d5e005fd1bce6fde762e7c055b5f8507b90e65b870000f854b",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
         "tests/axis-log-positive-fit.test.ts::logarithmic pending fit and auto-update wait for first positive point and honor visibility and dynamic range",
         "tests/axis-scroll-animation.test.ts::hidden charts, empty source data, removed axes and disposed charts stop scheduling scrolling frames",
         "tests/canvas-area-fallback.test.ts::invalid area baselines and all-missing gradient data restore Canvas state without painting",
@@ -35474,6 +35551,9 @@
       "signature": "6157a057889faee5f58d9f920d64d95969d5956bc818f700ba7d9613e927277b",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
+        "tests/axis-auto-layout-sync.test.ts::cross-axis pixel scroll margins recalibrate when Y-axis auto-fit narrows plot.width",
+        "tests/axis-auto-layout-sync.test.ts::listener invalidations during intervalchange, layoutchange, and render are preserved and error-safe",
         "tests/axis-consumer.test.ts::animated/default flags are accepted without changing a stopped interval and invalid flags still fail",
         "tests/axis-consumer.test.ts::cleared restriction permits manual restore and auto fit without stale intervalMax",
         "tests/axis-consumer.test.ts::consumer initialization disables zoom and scroll animation without changing auto-scroll target",
@@ -35508,6 +35588,9 @@
       "signature": "457213e3372a6125fb6a8560dc7725116413512c6e627fe6eba851f0f13f760a",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
+        "tests/axis-auto-layout-sync.test.ts::cross-axis pixel scroll margins recalibrate when Y-axis auto-fit narrows plot.width",
+        "tests/axis-auto-layout-sync.test.ts::first-frame/resize height change stabilizes layout and mergeConservativeAxisCanvasLayout preserves multi-parallel invariants",
         "tests/axis-empty-title-metrics.test.ts::Empty title-only axes measure real title content without automatic tick or label budgets",
         "tests/axis-empty-title-metrics.test.ts::Numeric metrics restore exactly after a temporary Empty title-only strategy",
         "tests/axis-empty-title-metrics.test.ts::default-font Empty titles also use measured title-only metrics instead of the Numeric fast-path budget",
@@ -35601,6 +35684,9 @@
       "signature": "880d6aa0f28bdf084c6d5d55cfa60bbf091f707d89f148557b4f741fdf8397e7",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
+        "tests/axis-auto-layout-sync.test.ts::cross-axis pixel scroll margins recalibrate when Y-axis auto-fit narrows plot.width",
+        "tests/axis-auto-layout-sync.test.ts::first-frame/resize height change stabilizes layout and mergeConservativeAxisCanvasLayout preserves multi-parallel invariants",
         "tests/axis-empty-title-metrics.test.ts::Numeric metrics restore exactly after a temporary Empty title-only strategy",
         "tests/axis-empty-title-metrics.test.ts::two Empty titled stacks retain visible stroke, axis identity and unchanged physical stack allocation",
         "tests/axis-font-inheritance.test.ts::Empty, Numeric, Time and DateTime construction resolves current theme before styler callbacks",
@@ -36037,6 +36123,7 @@
       "signature": "bf84d3d60e93cc959793d5c9d8308fbcf868f673cb032f461c9676f0480cc29e",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::listener invalidations during intervalchange, layoutchange, and render are preserved and error-safe",
         "tests/chart-public-values.test.ts::public chart surfaces own their DOM layers backing dimensions engine aliases and visual lifecycle"
       ]
     },
@@ -36225,6 +36312,8 @@
         "tests/annotation-interaction.test.ts::logarithmic progress drag preserves the original grab offset multiplicatively",
         "tests/annotation-interaction.test.ts::playback progress drag updates the original constant line and emits the native value-change contract without zooming axes",
         "tests/annotation-native-contract.test.ts::native pointer routing cancels an active captured drag immediately when its configuration is disabled",
+        "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
+        "tests/axis-auto-layout-sync.test.ts::cross-axis pixel scroll margins recalibrate when Y-axis auto-fit narrows plot.width",
         "tests/axis-canvas.test.ts::non-HTML and HTML XY charts share compact axis margins and title offsets",
         "tests/axis-contextmenu.test.ts::DOM hover transfers to the uniquely hit axis and clears over the plot",
         "tests/axis-contextmenu.test.ts::axis listeners can stop the original event before it reaches the card host",
@@ -36425,6 +36514,9 @@
       "signature": "5997129ebfcf9e87af32b892b58207bd4df281c1080296e6fba33552cb86a886",
       "status": "mapped",
       "scenarios": [
+        "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
+        "tests/axis-auto-layout-sync.test.ts::first-frame/resize height change stabilizes layout and mergeConservativeAxisCanvasLayout preserves multi-parallel invariants",
+        "tests/axis-auto-layout-sync.test.ts::steady-state stacked axes stay single-pass with underlay cache hits and zero redundant rAF",
         "tests/chart-layer-caching.test.ts::ChartXY skips redundant overlay clearRect and underlay axis redraws on fixed-axis data frames",
         "tests/chart-layer-caching.test.ts::underlay cache bypasses backdrop data series and recovers cleanly on 2D contextrestored and resize",
         "tests/chart-layer-caching.test.ts::visual invalidation arriving while a data frame is queued still refreshes underlay",
@@ -42575,7 +42667,7 @@
       "paths": [
         "crychart:version"
       ],
-      "signature": "9c28db9f8fade242b8d8994734f8184c5a680b9f27476ab67cb6cbf89684bfa4",
+      "signature": "d50f9af3f583ab1158ecdc775da8583ad605357be95578c743a1e2f2005a6a90",
       "status": "mapped",
       "scenarios": [
         "tests/gallery-catalog.test.ts::gallery identity follows the native package and points to its local entry"
@@ -43433,6 +43525,286 @@
         {
           "file": "tests/annotation-native-contract.test.ts",
           "expression": "assert.equal(line.getHighlightOnHover(),false)"
+        }
+      ]
+    },
+    "tests/axis-auto-layout-sync.test.ts::cross-axis pixel scroll margins recalibrate when Y-axis auto-fit narrows plot.width": {
+      "file": "tests/axis-auto-layout-sync.test.ts",
+      "name": "cross-axis pixel scroll margins recalibrate when Y-axis auto-fit narrows plot.width",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.ok( chart.plot.width < widthBefore - 30, `${scenario.name}: expected plot.width (${chart.plot.width}) to shrink substantially from ${widthBefore}`, )"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(axisX.getStopped(), scenario.expectedStopped, `${scenario.name}: stopped state`)"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.ok( Math.abs(startMarginPx - 20) < 0.05 && Math.abs(endMarginPx - 20) < 0.05, `${scenario.name}: expected ~20px margins, got start=${startMarginPx.toFixed(3)}, end=${endMarginPx.toFixed(3)}`, )"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(frames.size, 0, `${scenario.name}: no redundant rAF`)"
+        }
+      ]
+    },
+    "tests/axis-auto-layout-sync.test.ts::first-frame/resize height change stabilizes layout and mergeConservativeAxisCanvasLayout preserves multi-parallel invariants": {
+      "file": "tests/axis-auto-layout-sync.test.ts",
+      "name": "first-frame/resize height change stabilizes layout and mergeConservativeAxisCanvasLayout preserves multi-parallel invariants",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.ok(titlePos, \"expected Y-axis title\")"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.ok(widestLabel, \"expected Y-axis tick labels\")"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.ok( titleRightEdge <= labelLeftEdge - 6 + 1e-6, `converged layout title right (${titleRightEdge}) must clear label left (${labelLeftEdge})`, )"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(merged.axes.get(inner)!.laneSize, 80)"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(merged.axes.get(inner)!.laneOffset, 0)"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(merged.axes.get(outer)!.laneSize, 80)"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(merged.axes.get(outer)!.laneOffset, 80)"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(merged.contentMargins!.left, 160)"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(merged.extraMargins.left, 160 - 2 * 54)"
+        }
+      ]
+    },
+    "tests/axis-auto-layout-sync.test.ts::listener invalidations during intervalchange, layoutchange, and render are preserved and error-safe": {
+      "file": "tests/axis-auto-layout-sync.test.ts",
+      "name": "listener invalidations during intervalchange, layoutchange, and render are preserved and error-safe",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(appended, true)"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(frames.size, 1, \"data append inside intervalchange must schedule a follow-up rAF\")"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.ok(axisX.getInterval().end >= 100, \"follow-up frame must fit X to data appended in intervalchange\")"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.deepEqual(axisY.getInterval(), { start: -50, end: 50 })"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(axisY.getStopped(), true)"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(frames.size, 1, \"nested setInterval inside intervalchange must not be suppressed\")"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(ran, true)"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.ok(axisY.getInterval().end >= 500)"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(frames.size, 1, \"axis.fit() inside render listener must schedule a follow-up rAF\")"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(updated, true)"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(frames.size, 1, \"setPadding() inside layoutchange must schedule a follow-up rAF\")"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.doesNotThrow(() => chart.renderNow())"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(chart.disposed, true)"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(frames.size, 0)"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.throws(() => chart.renderNow(), /boom/)"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(frames.size, 0, \"throwing render must clear pending follow-up render\")"
+        }
+      ]
+    },
+    "tests/axis-auto-layout-sync.test.ts::Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame": {
+      "file": "tests/axis-auto-layout-sync.test.ts",
+      "name": "Scope auto-fit transition from single '0' tick to '-500µ/0/500µ' and back stays overlap-free in one frame",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.deepEqual([...frame1.labels.keys()].filter((k) => k === \"0\" || k.includes(\"µ\")), [\"0\"])"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.ok(frame2.labels.has(\"-500µ\"), \"expected -500µ tick label\")"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.ok(frame2.labels.has(\"500µ\"), \"expected 500µ tick label\")"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.ok(titlePos, \"expected Y-axis title\")"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.ok( titleRightEdge <= widestTickLeftEdge - 7 + 1e-6, `title right edge (${titleRightEdge}) must clear widest tick left edge (${widestTickLeftEdge}) by marginAfterTicks=7`, )"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.ok( chart.plot.left > narrowPlotLeft, `plot.left (${chart.plot.left}) should expand in the same frame from ${narrowPlotLeft}`, )"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(layoutEvents.length, 1, \"renderNow() should publish final layoutchange once\")"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(layoutEvents[0]!.margins.left, chart.plot.left)"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal( frames.size, 0, \"normal auto-fit consumed in renderNow() must not schedule a redundant rAF\", )"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal( chart.plot.left, narrowPlotLeft, \"plot.left should tighten back in the same frame when returning to single '0' tick\", )"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(layoutEvents.length, 1)"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(layoutEvents[0]!.margins.left, narrowPlotLeft)"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(frames.size, 0)"
+        }
+      ]
+    },
+    "tests/axis-auto-layout-sync.test.ts::steady-state stacked axes stay single-pass with underlay cache hits and zero redundant rAF": {
+      "file": "tests/axis-auto-layout-sync.test.ts",
+      "name": "steady-state stacked axes stay single-pass with underlay cache hits and zero redundant rAF",
+      "dynamic": false,
+      "explicit": false,
+      "assertions": [
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(Number.isFinite(value), `${name} received ${value}`)"
+        },
+        {
+          "file": "tests/helpers/recording-chart-context.ts",
+          "expression": "assert.ok(saved.length, \"balanced Canvas save/restore\")"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(topTickCalls, 1, \"steady stacked topY must not trigger a second layout pass\")"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(bottomTickCalls, 1, \"steady stacked bottomY must not trigger a second layout pass\")"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal( underlay.drawing.of(\"clearRect\").length, clearsBefore, \"steady frame must hit underlay cache\", )"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(frames.size, 0, \"steady frame must not schedule a follow-up rAF\")"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(topTickCalls, 2)"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(bottomTickCalls, 2)"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(underlay.drawing.of(\"clearRect\").length, clearsBefore)"
+        },
+        {
+          "file": "tests/axis-auto-layout-sync.test.ts",
+          "expression": "assert.equal(frames.size, 0)"
         }
       ]
     },
