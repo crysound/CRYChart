@@ -2,6 +2,11 @@
 
 All notable changes to `@crysound/crychart` are documented in this file.
 
+## [1.0.15] - 2026-12-21
+
+### Fixes
+- **Axis layout synchronization after auto-fit interval updates (`ChartXY`, `Axis`, `axis-canvas`, `data-invalidation`)**: Re-runs `Chart.layout()` after `Axis.updateAuto()` mutates axis intervals in `Chart.renderNow()` (with bounded cross-axis pixel-scroll-margin recalibration and single post-auto `layoutchange` publication), adds bounded two-pass XY layout stabilization with group-consistent multi-parallel conservative fallback (`mergeConservativeAxisCanvasLayout`), and preserves `intervalchange` / `layoutchange` / `render` listener invalidations triggered during rendering without scheduling redundant rAF frames for absorbed auto-fit updates. Eliminates Y-axis tick label and axis title overlap during real-time streaming auto-fit transitions.
+
 ## [1.0.14] - 2026-12-19
 
 ### Fixes
