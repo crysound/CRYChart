@@ -2,6 +2,11 @@
 
 All notable changes to `@crysound/crychart` are documented in this file.
 
+## [1.0.16] - 2026-12-22
+
+### Fixes
+- **Single-row polar amplitude tick labels (`polar-layout`)**: Keeps all polar amplitude axis tick labels aligned on a single line along the radial axis instead of staggering colliding labels into multiple rows. Prioritizes the inner and outer amplitude endpoints and hides any intermediate tick label that overlaps previously placed labels (`reason: 'overlap'`), while preserving all concentric grid circles and keeping `amplitudeTitle` cleanly offset below the tick row.
+
 ## [1.0.15] - 2026-12-21
 
 ### Fixes

@@ -70,3 +70,28 @@ test('dense labels have explicit overlap diagnostics and tiny containers stay fi
   const visible=layout.labels.filter(l=>l.visible);for(let i=0;i<visible.length;i++)for(let j=i+1;j<visible.length;j++)assert.equal(overlaps(visible[i]!,visible[j]!),false);
   const tiny=computePolarLayout(context(),{...options,width:20,height:15,padding:50,angularFont:new FontSettings({size:40})});assert.equal(tiny.dataRadius,0);assert.ok(tiny.labels.every(l=>!l.visible));assert.ok(Object.values(tiny.plot).every(Number.isFinite));assert.deepEqual(polarViewportUniforms(tiny).scale,{x:0,y:0});
 });
+
+test('dense amplitude ticks stay on a single line and hide overlapping labels without dropping grid ticks',()=>{
+  const denseAmplitude=Array.from({length:11},(_,i)=>({fraction:i/10,text:i===0?'0':i===10?'1':`${i*100}m`}));
+  const layout=computePolarLayout(context(),{...options,width:420,height:320,amplitudeTicks:denseAmplitude,amplitudeTitle:undefined});
+  const allAmplitude=layout.labels.filter(l=>l.kind==='amplitude');
+  const visibleAmplitude=allAmplitude.filter(l=>l.visible);
+  const hiddenAmplitude=allAmplitude.filter(l=>!l.visible);
+  assert.equal(allAmplitude.length,denseAmplitude.length,'all ticks remain in layout for concentric grid circles');
+  assert.ok(visibleAmplitude.length>=2,'at least two non-overlapping amplitude ticks stay visible');
+  assert.equal(allAmplitude[0]!.visible,true,'innermost amplitude endpoint stays visible');
+  assert.equal(allAmplitude[allAmplitude.length-1]!.visible,true,'outermost amplitude endpoint stays visible');
+  assert.ok(hiddenAmplitude.length>0,'crowded intermediate ticks are hidden instead of staggered into extra rows');
+  assert.ok(hiddenAmplitude.every(l=>l.reason==='overlap'));
+  const baselineY=visibleAmplitude[0]!.y;
+  for(const label of visibleAmplitude)close(label.y,baselineY);
+  for(let i=0;i<visibleAmplitude.length;i++)for(let j=i+1;j<visibleAmplitude.length;j++)assert.equal(overlaps(visibleAmplitude[i]!,visibleAmplitude[j]!),false);
+
+  // Also verify single-line alignment on a rotated radial axis and mixed glyph heights.
+  const tallCtx={font:'before',measureText(this:{font:string},text:string){const size=Number(this.font.match(/([\d.]+)px/)?.[1]??12);return{width:text.length*size*.55,actualBoundingBoxAscent:size*.8,actualBoundingBoxDescent:text.includes('µ')?size*.45:size*.2};}} as unknown as CanvasRenderingContext2D;
+  const mixedTicks=[{fraction:0,text:'0'},{fraction:0.25,text:'250µ'},{fraction:0.5,text:'500µ'},{fraction:0.75,text:'750µ'},{fraction:1,text:'1m'}];
+  const rotated=computePolarLayout(tallCtx,{...options,width:420,height:320,radialAxisAngleRadians:Math.PI/2,amplitudeTicks:mixedTicks,amplitudeTitle:undefined});
+  const rotatedVisible=rotated.labels.filter(l=>l.kind==='amplitude'&&l.visible);
+  assert.ok(rotatedVisible.length>=2);
+  for(const label of rotatedVisible)close(label.x,rotatedVisible[0]!.x);
+});
