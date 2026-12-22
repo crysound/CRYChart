@@ -94,23 +94,34 @@ export function placePolarLabels(ctx:CanvasRenderingContext2D|undefined,layout:P
     const rotation=upright(Math.PI/2-label.angleRadians),offset=tickLength+gap+angularFont.getSize()/2+positive(options.marginAfterAngularTicks),p=polarPosition(layout,label.angleRadians,layout.dataRadius>0?1+offset/layout.dataRadius:0);
     insert(make('angle',label.text,angularFont,p.x,p.y,rotation,{angleRadians:label.angleRadians}));
   }
-  for(const tick of options.amplitudeTicks??[]){
-    if(!Number.isFinite(tick.fraction)||tick.fraction<0||tick.fraction>1)continue;
+  const validAmplitudeTicks=(options.amplitudeTicks??[]).filter(tick=>Number.isFinite(tick.fraction)&&tick.fraction>=0&&tick.fraction<=1);
+  const amplitudeRowHeight=Math.max(amplitudeFont.getSize(),...validAmplitudeTicks.map(tick=>textSize(ctx,tick.text,amplitudeFont,cache).height));
+  const amplitudeOffset=tickLength+gap+amplitudeRowHeight/2;
+  const edgeInset=Math.min(gap,1);
+  const amplitudePlaced:PolarLabelPlacement[]=new Array(validAmplitudeTicks.length);
+  const acceptedAmplitude:PolarLabelPlacement[]=[];
+  const placementOrder=validAmplitudeTicks.length<=2
+    ?validAmplitudeTicks.map((_,i)=>i)
+    :[0,validAmplitudeTicks.length-1,...Array.from({length:validAmplitudeTicks.length-2},(_,i)=>i+1)];
+  for(const index of placementOrder){
+    const tick=validAmplitudeTicks[index]!;
     const size=textSize(ctx,tick.text,amplitudeFont,cache),rotation=upright(-radial);
     // End labels stay inside the circle along the amplitude axis, so the last
     // amplitude and the angular label at the same spoke cannot collide.
-    const distance=Math.min(layout.dataRadius*tick.fraction,Math.max(0,layout.dataRadius-size.width/2-gap));
-    const offset=tickLength+gap+size.height/2;
-    let label=make('amplitude',tick.text,amplitudeFont,layout.center.x+along.x*distance+normal.x*offset,layout.center.y+along.y*distance+normal.y*offset,rotation,{fraction:tick.fraction});
-    for(let attempt=0;attempt<3&&label.visible&&labels.some(prior=>prior.visible&&intersection(prior.bounds,label.bounds,gap));attempt++){
-      const shift=(attempt+1)*(size.height+gap);
-      label=make('amplitude',tick.text,amplitudeFont,layout.center.x+along.x*distance+normal.x*(offset+shift),layout.center.y+along.y*distance+normal.y*(offset+shift),rotation,{fraction:tick.fraction});
+    const distance=Math.min(layout.dataRadius*tick.fraction,Math.max(0,layout.dataRadius-size.width/2-edgeInset));
+    // Amplitude ticks stay on a single line along the radial axis; endpoints
+    // are placed first and any overlapping intermediate tick is hidden.
+    let label=make('amplitude',tick.text,amplitudeFont,layout.center.x+along.x*distance+normal.x*amplitudeOffset,layout.center.y+along.y*distance+normal.y*amplitudeOffset,rotation,{fraction:tick.fraction});
+    if(label.visible&&(labels.some(prior=>prior.visible&&intersection(prior.bounds,label.bounds,gap))||acceptedAmplitude.some(prior=>intersection(prior.bounds,label.bounds,gap)))){
+      label={...label,visible:false,reason:'overlap'};
     }
-    insert(label);
+    if(label.visible)acceptedAmplitude.push(label);
+    amplitudePlaced[index]=label;
   }
+  labels.push(...amplitudePlaced);
   const amplitudeTitle=options.amplitudeTitle;
   if(amplitudeTitle?.text){
-    const font=amplitudeTitle.font??defaultTitleFont,size=textSize(ctx,amplitudeTitle.text,font,cache),base=tickLength+gap+amplitudeFont.getSize()+gap+size.height/2+positive(options.marginAfterAmplitudeTicks);
+    const font=amplitudeTitle.font??defaultTitleFont,size=textSize(ctx,amplitudeTitle.text,font,cache),base=tickLength+gap+amplitudeRowHeight+gap+size.height/2+positive(options.marginAfterAmplitudeTicks);
     let title=make('amplitude-title',amplitudeTitle.text,font,layout.center.x+along.x*layout.dataRadius/2+normal.x*base,layout.center.y+along.y*layout.dataRadius/2+normal.y*base,upright(-radial));
     for(let attempt=0;attempt<3&&title.visible&&labels.some(prior=>prior.visible&&intersection(prior.bounds,title.bounds,gap));attempt++){
       const offset=base+(attempt+1)*(size.height+gap);title=make('amplitude-title',amplitudeTitle.text,font,layout.center.x+along.x*layout.dataRadius/2+normal.x*offset,layout.center.y+along.y*layout.dataRadius/2+normal.y*offset,upright(-radial));

@@ -42667,7 +42667,7 @@
       "paths": [
         "crychart:version"
       ],
-      "signature": "d50f9af3f583ab1158ecdc775da8583ad605357be95578c743a1e2f2005a6a90",
+      "signature": "3f10a50c28e6136b8aa4ca40c737b1bf75c2b74e95e039e281258bb171be28f5",
       "status": "mapped",
       "scenarios": [
         "tests/gallery-catalog.test.ts::gallery identity follows the native package and points to its local entry"
